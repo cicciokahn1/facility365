@@ -47,6 +47,7 @@ import {
   packageLabelKey,
   packageTargetKey,
 } from '@/lib/packages/packages';
+import { ADDON_PRICES, addonModulesOf } from '@/lib/packages/catalog';
 import { SUPPORT_EMAIL } from '@/lib/branding/support';
 import { useSettings } from '@/lib/settings/provider';
 import { supabase } from '@/lib/supabase/client';
@@ -88,6 +89,7 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
   const [usage] = useState(() => storageUsage());
   const [resetOpen, setResetOpen] = useState(false);
   const [subscribeOpen, setSubscribeOpen] = useState(false);
+  const [buyModule, setBuyModule] = useState<ModuleKey | null>(null);
   const subscription: OrganizationSubscription = draft.subscription ?? {
     package: draft.industryPackage,
     yearlyPrice: packagePrice(draft.industryPackage)?.yearly ?? 0,
@@ -156,8 +158,16 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
     ? new Set<ModuleKey>([
         ...packageModules(draft.license.package),
         ...draft.license.addons,
+        /** Die Pikett-Einheit deckt Plan und Meldungen mit ab. */
+        ...(draft.license.addons.includes('oncall')
+          ? (['oncallperiods', 'oncallincidents'] as ModuleKey[])
+          : []),
       ])
     : null;
+  /** Zubuchbare Zusatzmodule des gebuchten Pakets mit ihrem Monatspreis. */
+  const purchasableAddons = draft.license
+    ? new Set<ModuleKey>(addonModulesOf(draft.license.package))
+    : new Set<ModuleKey>();
   const presetAllowed = (key: IndustryPackage) =>
     licensedModules === null ||
     packageModules(key).every((module) => licensedModules.has(module));
@@ -225,6 +235,20 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
     }
     setSubscribeOpen(false);
     toast.success(t('settings.subscribed'));
+  };
+
+  /** Zusatzmodul direkt buchen: landet in der Lizenz und wird sofort aktiv. */
+  const buyAddon = (module: ModuleKey) => {
+    if (!draft.license) return;
+    const license: LicenseConfig = {
+      ...draft.license,
+      addons: [...new Set([...draft.license.addons, module])],
+    };
+    const disabledModules = draft.disabledModules.filter((key) => key !== module);
+    setDraft((current) => ({ ...current, disabledModules, license }));
+    void persist({ ...live, disabledModules, license });
+    setBuyModule(null);
+    toast.success(t('settings.addonBooked', { module: t(moduleByKey(module).labelKey) }));
   };
 
   /** Paket = Ausgangskonfiguration; Schalter darunter sind die Ueberschreibung und haben Vorrang. */
@@ -557,12 +581,24 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
                 )}
               >
                 <span className="text-sm">{t(moduleByKey(module).labelKey)}</span>
-                <Switch
-                  checked={!draft.disabledModules.includes(module)}
-                  onCheckedChange={(checked) => toggleModule(module, checked)}
-                  disabled={!moduleLicensed(module)}
-                  data-testid={`package-module-${module}`}
-                />
+                {moduleLicensed(module) ? (
+                  <Switch
+                    checked={!draft.disabledModules.includes(module)}
+                    onCheckedChange={(checked) => toggleModule(module, checked)}
+                    data-testid={`package-module-${module}`}
+                  />
+                ) : purchasableAddons.has(module) && ADDON_PRICES[module] !== undefined ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setBuyModule(module)}
+                    data-testid={`addon-buy-${module}`}
+                  >
+                    {t('settings.buyAddon', { price: formatMoney(ADDON_PRICES[module]!) })}
+                  </Button>
+                ) : (
+                  <Switch checked={false} disabled data-testid={`package-module-${module}`} />
+                )}
               </label>
             ))}
           </div>
@@ -853,6 +889,30 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
             <AlertDialogCancel>{t('action.cancel')}</AlertDialogCancel>
             <AlertDialogAction onClick={subscribe} data-testid="settings-subscribe-confirm">
               {t('settings.subscribeConfirm')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={buyModule !== null} onOpenChange={(open) => !open && setBuyModule(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('settings.buyAddonTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {buyModule &&
+                t('settings.buyAddonText', {
+                  module: t(moduleByKey(buyModule).labelKey),
+                  price: formatMoney(ADDON_PRICES[buyModule] ?? 0),
+                })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('action.cancel')}</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => buyModule && buyAddon(buyModule)}
+              data-testid="settings-addon-confirm"
+            >
+              {t('settings.buyAddonConfirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

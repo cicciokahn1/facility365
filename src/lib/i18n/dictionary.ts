@@ -8494,6 +8494,36 @@ export const dictionary = {
     it: "individuale",
     en: "individual",
   },
+  "settings.buyAddon": {
+    de: "{price} / Mt. buchen",
+    fr: "Réserver pour {price} / mois",
+    it: "Prenota a {price} / mese",
+    en: "Add for {price} / mo",
+  },
+  "settings.buyAddonTitle": {
+    de: "Zusatzmodul buchen",
+    fr: "Réserver un module supplémentaire",
+    it: "Prenota un modulo aggiuntivo",
+    en: "Add a module",
+  },
+  "settings.buyAddonText": {
+    de: "{module} für {price} pro Monat. Das Modul ist sofort aktiv und wird mit dem Abo verrechnet.",
+    fr: "{module} pour {price} par mois. Le module est actif immédiatement et facturé avec l’abonnement.",
+    it: "{module} a {price} al mese. Il modulo è subito attivo e fatturato con l’abbonamento.",
+    en: "{module} at {price} per month. The module is active immediately and billed with the subscription.",
+  },
+  "settings.buyAddonConfirm": {
+    de: "Jetzt buchen",
+    fr: "Réserver maintenant",
+    it: "Prenota ora",
+    en: "Add now",
+  },
+  "settings.addonBooked": {
+    de: "{module} ist jetzt aktiv.",
+    fr: "{module} est maintenant actif.",
+    it: "{module} è ora attivo.",
+    en: "{module} is now active.",
+  },
   "settings.subscribe": {
     de: "Paket abonnieren",
     fr: "S’abonner au pack",
