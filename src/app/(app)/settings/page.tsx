@@ -240,13 +240,24 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
   /** Zusatzmodul direkt buchen: landet in der Lizenz und wird sofort aktiv. */
   const buyAddon = (module: ModuleKey) => {
     if (!draft.license) return;
-    const license: LicenseConfig = {
-      ...draft.license,
-      addons: [...new Set([...draft.license.addons, module])],
+    const addons = [...new Set([...draft.license.addons, module])];
+    const license: LicenseConfig = { ...draft.license, addons };
+    /** Einzeln zusammengestellte Module = individuelles Paket: das Abo wechselt
+     *  auf Enterprise, der Jahrespreis ist Paketpreis plus 12x Modulpreise. */
+    const addonYear = 12 * addons.reduce((sum, key) => sum + (ADDON_PRICES[key] ?? 0), 0);
+    const nextSubscription: OrganizationSubscription = {
+      ...(draft.subscription ?? subscription),
+      package: 'enterprise',
+      yearlyPrice: (packagePrice(license.package)?.yearly ?? 0) + addonYear,
     };
     const disabledModules = draft.disabledModules.filter((key) => key !== module);
-    setDraft((current) => ({ ...current, disabledModules, license }));
-    void persist({ ...live, disabledModules, license });
+    setDraft((current) => ({
+      ...current,
+      disabledModules,
+      license,
+      subscription: nextSubscription,
+    }));
+    void persist({ ...live, disabledModules, license, subscription: nextSubscription });
     setBuyModule(null);
     toast.success(t('settings.addonBooked', { module: t(moduleByKey(module).labelKey) }));
   };
@@ -610,7 +621,11 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
                 data-testid="subscription-active"
               >
                 {t('settings.subscriptionActive', {
-                  package: t(packageLabelKey(draft.license?.package ?? '')),
+                  package: t(
+                    packageLabelKey(
+                      draft.subscription?.package ?? draft.license?.package ?? '',
+                    ),
+                  ),
                   price: formatMoney(
                     draft.subscription?.yearlyPrice ??
                       packagePrice(draft.license?.package ?? '')?.yearly ??
