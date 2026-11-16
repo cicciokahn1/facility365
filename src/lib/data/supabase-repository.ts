@@ -127,6 +127,25 @@ export const supabaseRepository: Repository = {
         .select('id');
       if (updateError) throw new Error(updateError.message);
       if (!updated || updated.length === 0) {
+        /** Kennung ist frei, aber die Nummer ist schon vergeben (z. B. durch
+         *  einen Datensatz im Papierkorb): dann wird die Nummer eindeutig
+         *  gemacht und der Datensatz regulär angelegt statt verworfen. */
+        const { data: clash } = await (await client())
+          .from(tableOf(collection))
+          .select('id')
+          .eq('tenant_id', tenantId)
+          .eq('number', item.number)
+          .limit(1);
+        if (clash && clash.length > 0 && clash[0].id !== item.id) {
+          const freed = {
+            ...item,
+            number: `${item.number}-${item.id.slice(-4)}`,
+          };
+          const { error: insertError } = await (await client())
+            .from(tableOf(collection))
+            .insert(rowOf(freed as EntityOf<K>, userId, tenantId));
+          if (!insertError) return;
+        }
         throw new Error('fremder Datensatz mit gleicher id');
       }
     }
