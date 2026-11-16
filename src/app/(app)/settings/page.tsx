@@ -49,18 +49,20 @@ import {
 } from '@/lib/packages/packages';
 import { SUPPORT_EMAIL } from '@/lib/branding/support';
 import { useSettings } from '@/lib/settings/provider';
+import { supabase } from '@/lib/supabase/client';
 import { useAccess } from '@/lib/auth/scope';
 import {
   AppSettings,
   IndustryPackage,
   Language,
+  LicenseConfig,
   ModuleKey,
   NotifyEvent,
   OrganizationSubscription,
   ThemeMode,
 } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { formatBytes } from '@/lib/utils/format';
+import { formatBytes, formatMoney } from '@/lib/utils/format';
 
 /** Das Formular wird erst eingehaengt, wenn die gespeicherten Werte vorliegen. */
 const NOTIFY_EVENTS: NotifyEvent[] = ['assigned', 'newOrders', 'maintenance', 'reports', 'status'];
@@ -85,6 +87,7 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [usage] = useState(() => storageUsage());
   const [resetOpen, setResetOpen] = useState(false);
+  const [subscribeOpen, setSubscribeOpen] = useState(false);
   const subscription: OrganizationSubscription = draft.subscription ?? {
     package: draft.industryPackage,
     yearlyPrice: packagePrice(draft.industryPackage)?.yearly ?? 0,
@@ -161,6 +164,68 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
   const moduleLicensed = (module: ModuleKey) =>
     licensedModules === null || licensedModules.has(module);
   const upgradeMail = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(t('settings.upgradeSubject'))}`;
+
+  /**
+   * Selbstbedienungs-Abo wie bei Spotify: Paket waehlen, bestaetigen, sofort
+   * aktiv. Die Buchung legt die Lizenz auf das gewaehlte Paket fest; zusaetzlich
+   * eingeschaltete Module bleiben als Zusatzmodule gebucht.
+   */
+  const subscribe = () => {
+    const pkg = draft.industryPackage;
+    if (!pkg || pkg === 'custom' || packagePrice(pkg)?.yearly === undefined) {
+      toast.error(t('settings.subscribeNeedsPackage'));
+      return;
+    }
+    const now = new Date();
+    const renewal = new Date(now);
+    renewal.setFullYear(renewal.getFullYear() + 1);
+    const addons = OPTIONAL_MODULES.filter(
+      (module) =>
+        !draft.disabledModules.includes(module) && !packageModules(pkg).includes(module),
+    );
+    const nextSubscription: OrganizationSubscription = {
+      package: pkg,
+      yearlyPrice: packagePrice(pkg)?.yearly ?? 0,
+      setupFee: 0,
+      contractStart: now.toISOString(),
+      nextRenewal: renewal.toISOString(),
+      currency: 'CHF',
+    };
+    const license: LicenseConfig = { package: pkg, addons };
+    const disabledModules = OPTIONAL_MODULES.filter(
+      (module) => !packageModules(pkg).includes(module) && !addons.includes(module),
+    );
+    setDraft((current) => ({
+      ...current,
+      industryPackage: pkg,
+      disabledModules,
+      subscription: nextSubscription,
+      license,
+    }));
+    void persist({
+      ...live,
+      industryPackage: pkg,
+      disabledModules,
+      subscription: nextSubscription,
+      license,
+    });
+    /** Buchung hebt die Testversion auf; schlaegt der Mandantenzugriff fehl,
+     *  bleibt die Lizenz die fuehrende Sperre. */
+    const tenantId = access.scope.organizationId;
+    if (tenantId) {
+      void supabase().then((client) =>
+        client
+          ? client
+              .from('tenants')
+              .update({ plan: 'licensed' })
+              .eq('id', tenantId)
+              .then(() => undefined)
+          : undefined,
+      );
+    }
+    setSubscribeOpen(false);
+    toast.success(t('settings.subscribed'));
+  };
 
   /** Paket = Ausgangskonfiguration; Schalter darunter sind die Ueberschreibung und haben Vorrang. */
   const choosePackage = (key: IndustryPackage) => {
@@ -503,13 +568,44 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
           </div>
           <p className="text-xs text-muted-foreground">{t('settings.moduleOverrideHint')}</p>
           {licensedModules !== null ? (
-            <p className="text-xs text-muted-foreground">
-              {t('settings.licenseHint')}{' '}
-              <a className="text-primary underline" href={upgradeMail}>
-                {t('settings.upgradeRequest')}
-              </a>
-            </p>
-          ) : null}
+            <>
+              <p
+                className="rounded-lg border border-success/40 bg-success/5 px-3 py-2 text-sm"
+                data-testid="subscription-active"
+              >
+                {t('settings.subscriptionActive', {
+                  package: t(packageLabelKey(draft.license?.package ?? '')),
+                  price: formatMoney(
+                    draft.subscription?.yearlyPrice ??
+                      packagePrice(draft.license?.package ?? '')?.yearly ??
+                      0,
+                  ),
+                })}
+                {draft.subscription?.nextRenewal
+                  ? ` ${t('settings.renewsAt', {
+                      date: new Date(draft.subscription.nextRenewal).toLocaleDateString('de-CH'),
+                    })}`
+                  : ''}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {t('settings.licenseHint')}{' '}
+                <a className="text-primary underline" href={upgradeMail}>
+                  {t('settings.upgradeRequest')}
+                </a>
+              </p>
+            </>
+          ) : (
+            <div className="flex flex-col gap-2 rounded-lg border px-3 py-2">
+              <Button
+                className="w-fit"
+                onClick={() => setSubscribeOpen(true)}
+                data-testid="settings-subscribe"
+              >
+                {t('settings.subscribe')}
+              </Button>
+              <p className="text-xs text-muted-foreground">{t('settings.subscribeHint')}</p>
+            </div>
+          )}
           <label className="mt-2 flex items-center justify-between gap-4 rounded-lg border px-3 py-2">
             <span className="text-sm">
               <span className="block font-medium">{t('settings.simpleMode')}</span>
@@ -737,6 +833,26 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
               }}
             >
               {t('action.confirm')}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog open={subscribeOpen} onOpenChange={setSubscribeOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t('settings.subscribeTitle')}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t('settings.subscribeText', {
+                package: t(packageLabelKey(draft.industryPackage)),
+                price: formatMoney(packagePrice(draft.industryPackage)?.yearly ?? 0),
+              })}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t('action.cancel')}</AlertDialogCancel>
+            <AlertDialogAction onClick={subscribe} data-testid="settings-subscribe-confirm">
+              {t('settings.subscribeConfirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
