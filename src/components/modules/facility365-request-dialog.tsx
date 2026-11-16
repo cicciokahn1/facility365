@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
-import { Send } from 'lucide-react';
+import { Send, ShoppingCart } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -52,9 +52,9 @@ export function Facility365RequestDialog({ customer }: { customer: Customer }) {
     }
     const price = packagePrice(selectedPackage)?.yearly;
     const packageName = t(packageLabelKey(selectedPackage));
-    const subject = `Facility365 Anfrage – ${organization.trim()}`;
+    const subject = `Facility365 Bestellung – ${organization.trim()}`;
     const body = [
-      'Facility365 Anfrage',
+      'Facility365 Bestellung',
       '',
       `Organisation: ${organization.trim()}`,
       `Ansprechperson: ${contact.trim()}`,
@@ -69,7 +69,7 @@ export function Facility365RequestDialog({ customer }: { customer: Customer }) {
   return (
     <>
       <Button size="lg" onClick={() => setOpen(true)} data-testid="facility365-request">
-        <Send className="size-4" aria-hidden />
+        <ShoppingCart className="size-4" aria-hidden />
         {t('customer.requestFacility365')}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
