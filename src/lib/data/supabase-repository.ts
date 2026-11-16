@@ -13,7 +13,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 import { COLLECTIONS } from '@/lib/data/collections';
+import { NUMBER_PAD, NUMBER_PREFIX } from '@/lib/data/factories';
 import { Repository } from '@/lib/data/repository';
+import { nextNumber } from '@/lib/utils/id';
 import { supabase } from '@/lib/supabase/client';
 import {
   AppSettings,
@@ -117,6 +119,29 @@ export const supabaseRepository: Repository = {
         ignoreDuplicates: true,
       })
       .select('id');
+    /** Die Nummer ist im Mandanten schon vergeben (z. B. durch einen Datensatz
+     *  im Papierkorb): naechste freie Nummer vom Server nehmen und anlegen,
+     *  statt den neuen Datensatz zu verlieren. */
+    if (error?.code === '23505' && error.message.includes('number')) {
+      const { data: taken, error: readError } = await (await client())
+        .from(tableOf(collection))
+        .select('number')
+        .eq('tenant_id', tenantId);
+      if (readError) throw new Error(readError.message);
+      const renumbered = {
+        ...item,
+        number: nextNumber(
+          NUMBER_PREFIX[collection],
+          (taken ?? []).map((row) => String(row.number ?? '')),
+          NUMBER_PAD[collection],
+        ),
+      };
+      const { error: retryError } = await (await client())
+        .from(tableOf(collection))
+        .insert(rowOf(renumbered, userId, tenantId));
+      if (retryError) throw new Error(retryError.message);
+      return;
+    }
     if (error) throw new Error(error.message);
     if (!written || written.length === 0) {
       const { data: updated, error: updateError } = await (await client())
@@ -127,25 +152,6 @@ export const supabaseRepository: Repository = {
         .select('id');
       if (updateError) throw new Error(updateError.message);
       if (!updated || updated.length === 0) {
-        /** Kennung ist frei, aber die Nummer ist schon vergeben (z. B. durch
-         *  einen Datensatz im Papierkorb): dann wird die Nummer eindeutig
-         *  gemacht und der Datensatz regulär angelegt statt verworfen. */
-        const { data: clash } = await (await client())
-          .from(tableOf(collection))
-          .select('id')
-          .eq('tenant_id', tenantId)
-          .eq('number', item.number)
-          .limit(1);
-        if (clash && clash.length > 0 && clash[0].id !== item.id) {
-          const freed = {
-            ...item,
-            number: `${item.number}-${item.id.slice(-4)}`,
-          };
-          const { error: insertError } = await (await client())
-            .from(tableOf(collection))
-            .insert(rowOf(freed as EntityOf<K>, userId, tenantId));
-          if (!insertError) return;
-        }
         throw new Error('fremder Datensatz mit gleicher id');
       }
     }

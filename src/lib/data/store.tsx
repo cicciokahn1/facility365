@@ -550,8 +550,15 @@ export interface CollectionApi<K extends CollectionKey> {
 export function useCollection<K extends CollectionKey>(
   collection: K,
 ): CollectionApi<K> {
-  const { ready, setCollection, saveItem, removeItem, logActivity, getStore } =
-    useData();
+  const {
+    ready,
+    setCollection,
+    saveItem,
+    removeItem,
+    logActivity,
+    getStore,
+    getTrash,
+  } = useData();
   const items = useCollectionItems(collection);
   const index = useEntityIndex(collection);
   /** Bereits vergebene Nummern, solange der neue Stand noch nicht angezeigt wird. */
@@ -571,7 +578,12 @@ export function useCollection<K extends CollectionKey>(
         id: newId(collection),
         number: nextNumber(
           NUMBER_PREFIX[collection],
-          [...items.map((item) => item.number), ...issued.current],
+          [
+            ...items.map((item) => item.number),
+            /** Auch der Papierkorb haelt seine Nummern besetzt. */
+            ...getTrash()[collection].map((item) => item.number),
+            ...issued.current,
+          ],
           NUMBER_PAD[collection],
         ),
         createdAt: now,
@@ -583,7 +595,7 @@ export function useCollection<K extends CollectionKey>(
       logActivity(collection, entity, "history.created");
       return entity;
     },
-    [collection, items, logActivity, saveItem],
+    [collection, getTrash, items, logActivity, saveItem],
   );
 
   const update = useCallback(
