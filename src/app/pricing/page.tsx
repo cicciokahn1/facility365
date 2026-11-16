@@ -9,7 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Check, Plus } from 'lucide-react';
+import { ArrowLeft, Check, Plus } from 'lucide-react';
 import { SUPPORT_EMAIL } from '@/lib/branding/support';
 import {
   addonModulesOf,
@@ -137,6 +137,14 @@ export default function PricingPage() {
   return (
     <main className="min-h-screen bg-muted/30 px-4 py-10">
       <div className="mx-auto flex max-w-6xl flex-col gap-10">
+        <div>
+          <Button asChild variant="ghost" size="sm" className="-ml-2">
+            <Link href="/login" data-testid="pricing-back">
+              <ArrowLeft className="size-4" aria-hidden />
+              {t('action.back')}
+            </Link>
+          </Button>
+        </div>
         <header className="text-center">
           <p className="text-sm font-medium text-primary">Facility365</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">Preise und Pakete</h1>
