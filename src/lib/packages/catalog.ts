@@ -249,6 +249,7 @@ export const ADDON_PRICES: Partial<Record<ModuleKey, number>> = {
   sources: 25,
   keys: 25,
   inventory: 25,
+  waste: 25,
   tools: 25,
   stock: 25,
   visitors: 25,
@@ -290,9 +291,9 @@ export const ADDON_PRICES: Partial<Record<ModuleKey, number>> = {
 
 /**
  * Diese Module werden nicht als kostenpflichtige Zusatzmodule angeboten:
- * waste ist Grundleistung, die Pikett-Untermodule sind im oncall-Preis enthalten.
+ * die Pikett-Untermodule sind im oncall-Preis enthalten.
  */
-const NO_ADDON: ModuleKey[] = ['waste', 'oncallperiods', 'oncallincidents'];
+const NO_ADDON: ModuleKey[] = ['oncallperiods', 'oncallincidents'];
 
 /**
  * Module, die NICHT im gewaehlten Paket sind = zubuchbare Zusatzmodule.

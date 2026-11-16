@@ -79,6 +79,11 @@ export default function PricingPage() {
   );
   const packageMonthly = monthlyPrice(selectedPackage);
   const estimateMonthly = (packageMonthly ?? 0) + addonMonthly;
+  /** Jahresschaetzung: echter Jahrespreis des Pakets + 12x Zusatzmodule,
+      nicht gerundeter Monatsbetrag mal 12 (sonst weicht das Jahr ab). */
+  const packageYearly = yearlyPrice(selectedPackage);
+  const estimateYearly =
+    (packageYearly ?? (packageMonthly ?? 0) * 12) + addonMonthly * 12;
 
   const offerHref = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(
     `Facility365 Angebot – ${t(packageLabelKey(selectedPackage))}`,
@@ -467,7 +472,7 @@ export default function PricingPage() {
                 <p>Zusatzmodule: + {formatMoney(addonMonthly)}/Mt.</p>
                 <p className="pt-1 text-lg font-semibold">
                   Total: {formatMoney(estimateMonthly)}/Mt. ·{' '}
-                  {formatMoney(estimateMonthly * 12)}/Jahr
+                  {formatMoney(estimateYearly)}/Jahr
                 </p>
               </>
             ) : (
