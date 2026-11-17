@@ -7,21 +7,13 @@ import { AreaOverview } from '@/components/modules/area-overview';
 import { PlanManager } from '@/components/modules/plan-manager';
 import { MapCard, NavigateButton } from '@/components/module/map-card';
 import { TenantReportQr } from '@/components/modules/tenant-report-qr';
-import { OncallReportQr } from '@/components/modules/oncall-report-qr';
-import { WalkthroughQr } from '@/components/modules/walkthrough-qr';
 import { TenantNotice } from '@/components/modules/tenant-notice';
-import { useSettings } from '@/lib/settings/provider';
-import { useT } from '@/lib/i18n/provider';
 import { YearReport } from '@/components/modules/year-report';
 
-function ReportQrs({ property }: { property: { id: string } & Parameters<typeof TenantReportQr>[0]['property'] }) {
-  const { settings } = useSettings();
-  const disabled = new Set(settings.disabledModules ?? []);
+function ReportQrs({ property }: { property: Parameters<typeof TenantReportQr>[0]['property'] }) {
   return (
     <div className="grid gap-4">
       <TenantReportQr property={property} />
-      {!disabled.has('oncall') && <OncallReportQr property={property} />}
-      {!disabled.has('walkthrough') && <WalkthroughQr property={property} />}
       <TenantNotice property={property} />
     </div>
   );
