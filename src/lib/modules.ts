@@ -102,8 +102,6 @@ export const SIMPLE_HIDDEN_KEYS: ReadonlySet<ModuleKey> = new Set([
   "appointments",
   "organizations",
   "sites",
-  "plans",
-  "rooms",
   "legionella",
   "rcd",
   "firechecks",
@@ -343,6 +341,7 @@ export const MODULES: ModuleDefinition[] = [
   },
   {
     key: "plans",
+    hideFromNav: true,
     path: "/plans",
     icon: MapIcon,
     group: "objects",
@@ -352,6 +351,7 @@ export const MODULES: ModuleDefinition[] = [
   {
     key: "rooms",
     collection: "rooms",
+    hideFromNav: true,
     path: "/rooms",
     icon: DoorClosed,
     group: "objects",
