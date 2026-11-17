@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { logoOf } from '@/lib/branding/logo';
 import { useT } from '@/lib/i18n/provider';
 import { useSettings } from '@/lib/settings/provider';
+import { printHtml } from '@/lib/print';
 
 export function RecordQr({ path, number, title, note }: { path: string; number: string; title: string; note?: string }) {
   const t = useT();
@@ -36,9 +37,7 @@ export function RecordQr({ path, number, title, note }: { path: string; number: 
     const element = canvas();
     if (!element) return;
     const image = element.toDataURL('image/png');
-    const printWindow = window.open('', '_blank', 'width=480,height=640');
-    if (!printWindow) return;
-    printWindow.document.write(
+    printHtml(
       `<html><head><title>${number}</title><style>
         body{font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;
         justify-content:center;height:100vh;margin:0}
@@ -53,9 +52,6 @@ export function RecordQr({ path, number, title, note }: { path: string; number: 
         <p>${number}</p>
        </body></html>`,
     );
-    printWindow.document.close();
-    printWindow.focus();
-    printWindow.print();
   };
 
   return (

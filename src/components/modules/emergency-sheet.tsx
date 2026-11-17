@@ -15,6 +15,7 @@ import { useT } from '@/lib/i18n/provider';
 import { useCollectionItems } from '@/lib/data/store';
 import { useSettings } from '@/lib/settings/provider';
 import { Property } from '@/lib/types';
+import { printHtml } from '@/lib/print';
 
 const CONTACT_ROLES = new Set(['caretaker', 'sitemanager', 'orgadmin']);
 
@@ -41,8 +42,7 @@ export function EmergencySheetButton({ property }: { property: Property }) {
   ] as const;
 
   const print = () => {
-    const w = window.open('', '_blank', 'width=800,height=1100');
-    if (!w) return;
+
     const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const address = [property.address?.street, [property.address?.zip, property.address?.city].filter(Boolean).join(' ')]
       .filter(Boolean)
@@ -57,7 +57,7 @@ export function EmergencySheetButton({ property }: { property: Property }) {
     const items = guides
       .map(([title, text]) => `<div class="case"><h3>${esc(t(title))}</h3><p>${esc(t(text))}</p></div>`)
       .join('');
-    w.document.write(`<html><head><title>${esc(t('emergency.sheet'))} – ${esc(property.name)}</title><style>
+        printHtml(`<html><head><title>${esc(t('emergency.sheet'))} – ${esc(property.name)}</title><style>
       @page{margin:18mm}
       body{font-family:system-ui,sans-serif;color:#111;max-width:170mm;margin:auto}
       .head{display:flex;align-items:center;gap:6mm;border-bottom:3px solid #b91c1c;padding-bottom:5mm}
@@ -85,9 +85,7 @@ export function EmergencySheetButton({ property }: { property: Property }) {
       ${items}
       <div class="foot"><span>${esc(settings.companyName)}</span><span>${esc(t('emergency.printed'))} ${new Date().toLocaleDateString('de-CH')}</span></div>
       </body></html>`);
-    w.document.close();
-    w.focus();
-    w.print();
+
   };
 
   return (

@@ -16,6 +16,7 @@ import { useCollectionItems } from '@/lib/data/store';
 import { useSettings } from '@/lib/settings/provider';
 import { Property } from '@/lib/types';
 import { dutyRosterRows } from '@/lib/duty-roster';
+import { printHtml } from '@/lib/print';
 
 /** Intervall -> Markierung in der passenden Spalte (Woche/Monat/Jahr). */
 export function DutyRosterButton({ property }: { property: Property }) {
@@ -26,8 +27,7 @@ export function DutyRosterButton({ property }: { property: Property }) {
   const assets = useCollectionItems('assets');
 
   const print = () => {
-    const w = window.open('', '_blank', 'width=800,height=1100');
-    if (!w) return;
+
     const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const address = [property.address?.street, [property.address?.zip, property.address?.city].filter(Boolean).join(' ')]
       .filter(Boolean)
@@ -35,7 +35,7 @@ export function DutyRosterButton({ property }: { property: Property }) {
     const tasks = maintenances.filter((m) => m.propertyId === property.id);
     const rows = dutyRosterRows(tasks, buildings, assets, t('dutyRoster.empty'));
 
-    w.document.write(`<html><head><title>${esc(t('dutyRoster.title'))} – ${esc(property.name)}</title><style>
+        printHtml(`<html><head><title>${esc(t('dutyRoster.title'))} – ${esc(property.name)}</title><style>
       @page{margin:18mm}
       body{font-family:system-ui,sans-serif;color:#111;max-width:170mm;margin:auto}
       .head{display:flex;align-items:center;gap:6mm;border-bottom:3px solid #1b7a4a;padding-bottom:5mm}
@@ -64,9 +64,7 @@ export function DutyRosterButton({ property }: { property: Property }) {
       </tr></thead><tbody>${rows}</tbody></table>
       <div class="foot"><span>${esc(settings.companyName)}</span><span>${esc(t('emergency.printed'))} ${new Date().toLocaleDateString('de-CH')}</span></div>
       </body></html>`);
-    w.document.close();
-    w.focus();
-    w.print();
+
   };
 
   return (

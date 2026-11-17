@@ -9,6 +9,7 @@ import type { TranslationKey } from '@/lib/i18n/dictionary';
 import { logoOf } from '@/lib/branding/logo';
 import { formatMoney } from '@/lib/utils/format';
 import { dutyRosterRows, escHtml } from '@/lib/duty-roster';
+import { printHtml } from '@/lib/print';
 
 export interface OfferPrintInput {
   quote: Quote;
@@ -85,7 +86,7 @@ export function openOfferPrint(input: OfferPrintInput): void {
         </tr></thead><tbody>${dutyRosterRows(input.tasks, input.buildings ?? [], input.assets ?? [], t('dutyRoster.empty'))}</tbody></table>`
       : '';
 
-  w.document.write(`<html><head><title>${esc(t('offer.title'))} ${esc(quote.number)}</title><style>
+      printHtml(`<html><head><title>${esc(t('offer.title'))} ${esc(quote.number)}</title><style>
     @page{margin:18mm}
     body{font-family:system-ui,sans-serif;color:#111;max-width:170mm;margin:auto}
     .head{display:flex;align-items:center;gap:6mm;border-bottom:3px solid #1b7a4a;padding-bottom:5mm}
