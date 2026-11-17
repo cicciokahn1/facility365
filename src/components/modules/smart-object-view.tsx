@@ -154,25 +154,7 @@ export function SmartObjectView({
     const due = dueOf(item);
     return Boolean(due) && due < today;
   });
-  const upcomingMaintenances = objectMaintenances
-    .filter((item) => !isDone('maintenances', item.status) && dueOf(item) >= today)
-    .sort((a, b) => dueOf(a).localeCompare(dueOf(b)))
-    .slice(0, 5);
-  const upcomingInspections = objectInspections
-    .filter((item) => !isDone('inspections', item.status) && dueOf(item) >= today)
-    .sort((a, b) => dueOf(a).localeCompare(dueOf(b)))
-    .slice(0, 5);
-  const upcomingAppointments = objectAppointments
-    .filter((item) => item.status === 'planned' && dueOf(item) >= today)
-    .sort((a, b) => dueOf(a).localeCompare(dueOf(b)))
-    .slice(0, 5);
-  const latest = dossier.entries
-    .slice()
-    .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 3);
   const actions = ACTIONS[collection].filter((action) => access.canWrite(action.module));
-  const area = stringField(entity, 'area');
-  const condition = stringField(entity, 'conditionStatus');
 
   return (
     <section className="flex flex-col gap-4 rounded-xl border-2 border-primary/15 bg-primary/[0.03] p-4">
@@ -197,23 +179,7 @@ export function SmartObjectView({
           tone={overdue.length > 0 ? 'danger' : undefined}
           onClick={onOpenTab ? () => onOpenTab('dossier') : undefined}
         />
-        {area ? <InfoCard label={t('smart.area')} value={`${area} m²`} /> : null}
-        {condition ? <InfoCard label={t('smart.condition')} value={condition} /> : null}
-        <InfoCard
-          label={t('smart.documents')}
-          value={String(entity.documents.length)}
-          onClick={onOpenTab ? () => onOpenTab('documents') : undefined}
-        />
-        <InfoCard
-          label={t('smart.photos')}
-          value={String(entity.photos.length)}
-          onClick={onOpenTab ? () => onOpenTab('photos') : undefined}
-        />
-        <InfoCard
-          label={t('smart.costs')}
-          value={formatMoney(dossier.cost, settings.currency)}
-          onClick={onOpenTab ? () => onOpenTab('dossier') : undefined}
-        />
+
       </div>
 
       {actions.length > 0 ? (
@@ -271,61 +237,6 @@ export function SmartObjectView({
             )}
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader className="pb-2"><CardTitle className="flex items-center gap-2 text-sm"><History className="size-4" aria-hidden />{t('smart.lastWork')}</CardTitle></CardHeader>
-          <CardContent>
-            {latest.length === 0 ? <p className="text-sm text-muted-foreground">{t('smart.noHistory')}</p> : (
-              <ul className="divide-y">
-                {latest.map((item) => (
-                  <li key={item.key}>
-                    <Link href={item.path} className="block py-2 text-sm font-medium hover:text-primary">
-                      {item.title}
-                      <span className="ml-2 text-xs font-normal text-muted-foreground">
-                        {formatDate(item.date, settings.language)}
-                      </span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
-        <OverviewList
-          title={t('smart.upcomingMaintenance')}
-          icon={Wrench}
-          empty={t('smart.noUpcoming')}
-          items={upcomingMaintenances}
-          path="/maintenances"
-          dateOf={dueOf}
-          language={settings.language}
-        />
-        <OverviewList
-          title={t('smart.upcomingInspections')}
-          icon={ClipboardCheck}
-          empty={t('smart.noUpcoming')}
-          items={upcomingInspections}
-          path="/inspections"
-          dateOf={dueOf}
-          language={settings.language}
-        />
-        <OverviewList
-          title={t('smart.nextAppointments')}
-          icon={CalendarClock}
-          empty={t('smart.noUpcoming')}
-          items={upcomingAppointments}
-          path="/appointments"
-          dateOf={dueOf}
-          language={settings.language}
-        />
-        <OverviewList
-          title={t('module.damages')}
-          icon={ShieldAlert}
-          empty={t('smart.noOpenItems')}
-          items={objectDamages}
-          path="/damages"
-          dateOf={(item) => stringField(item, 'reportedAt') || item.createdAt}
-          language={settings.language}
-        />
       </div>
     </section>
   );
