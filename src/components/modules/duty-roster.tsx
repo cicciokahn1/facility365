@@ -14,17 +14,10 @@ import { logoOf } from '@/lib/branding/logo';
 import { useT } from '@/lib/i18n/provider';
 import { useCollectionItems } from '@/lib/data/store';
 import { useSettings } from '@/lib/settings/provider';
-import { MaintenanceInterval, Property } from '@/lib/types';
+import { Property } from '@/lib/types';
+import { dutyRosterRows } from '@/lib/duty-roster';
 
 /** Intervall -> Markierung in der passenden Spalte (Woche/Monat/Jahr). */
-const FREQUENCY: Record<MaintenanceInterval, { week: string; month: string; year: string }> = {
-  monthly: { week: '', month: '1×', year: '' },
-  quarterly: { week: '', month: '', year: '4×' },
-  semiannual: { week: '', month: '', year: '2×' },
-  annual: { week: '', month: '', year: '1×' },
-  biennial: { week: '', month: '', year: '0.5×' },
-};
-
 export function DutyRosterButton({ property }: { property: Property }) {
   const t = useT();
   const { settings } = useSettings();
@@ -39,36 +32,8 @@ export function DutyRosterButton({ property }: { property: Property }) {
     const address = [property.address?.street, [property.address?.zip, property.address?.city].filter(Boolean).join(' ')]
       .filter(Boolean)
       .join(', ');
-    const buildingName = (id: string) => buildings.find((b) => b.id === id)?.name ?? '';
-    const assetName = (id: string) => assets.find((a) => a.id === id)?.name ?? '';
-
-    const tasks = maintenances
-      .filter((m) => m.propertyId === property.id)
-      .sort((a, b) => a.title.localeCompare(b.title, 'de'))
-      .sort((a, b) => (a.dutyCategory ?? '').localeCompare(b.dutyCategory ?? '', 'de'));
-
-    let rows = '';
-    if (tasks.length) {
-      const groups = new Map<string, typeof tasks>();
-      tasks.forEach((m) => {
-        const key = m.dutyCategory || '';
-        groups.set(key, [...(groups.get(key) ?? []), m]);
-      });
-      let pos = 0;
-      groups.forEach((groupTasks, category) => {
-        if (category) {
-          rows += `<tr class="grp"><td colspan="6">${esc(category)}</td></tr>`;
-        }
-        groupTasks.forEach((m) => {
-          pos += 1;
-          const f = FREQUENCY[m.interval] ?? { week: '', month: '', year: '' };
-          const area = [buildingName(m.buildingId), assetName(m.assetId)].filter(Boolean).join(' · ');
-          rows += `<tr><td class="num">${pos}</td><td>${esc(m.title)}</td><td>${esc(area)}</td><td class="mark">${f.week}</td><td class="mark">${f.month}</td><td class="mark">${f.year}</td></tr>`;
-        });
-      });
-    } else {
-      rows = `<tr><td colspan="6" class="muted">${esc(t('dutyRoster.empty'))}</td></tr>`;
-    }
+    const tasks = maintenances.filter((m) => m.propertyId === property.id);
+    const rows = dutyRosterRows(tasks, buildings, assets, t('dutyRoster.empty'));
 
     w.document.write(`<html><head><title>${esc(t('dutyRoster.title'))} – ${esc(property.name)}</title><style>
       @page{margin:18mm}
