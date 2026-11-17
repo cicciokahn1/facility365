@@ -104,14 +104,6 @@ const EMERGENCY_EQUIPMENT = [
 
 const SAFETY = ["suva.safety.ppe", "suva.safety.hazards", "suva.safety.cleanliness"];
 
-const AMOK = [
-  "suva.amok.alarm",
-  "suva.amok.plans",
-  "suva.amok.routes",
-  "suva.amok.rules",
-  "suva.amok.assembly",
-  "suva.amok.drill",
-];
 
 const CHECKLISTS: Partial<
   Record<"playgroundchecks" | "inspections", Record<string, string[]>>
@@ -130,7 +122,6 @@ const CHECKLISTS: Partial<
     fire: FIRE,
     emergencyEquipment: EMERGENCY_EQUIPMENT,
     safety: SAFETY,
-    amok: AMOK,
   },
 };
 

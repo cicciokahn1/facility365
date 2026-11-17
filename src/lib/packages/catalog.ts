@@ -110,7 +110,7 @@ export const PACKAGE_INFO: Record<Exclude<IndustryPackage, '' | 'custom'>, Packa
     whyThis:
       'Das Komplettpaket: höchste Stufe mit festem Preis - alles enthalten, nichts dazubuchen, keine Überraschungen.',
     groups: ['structure', 'technics', 'controls', 'cleaning', 'commerce', 'oncall'],
-    extraModules: ['visitors', 'parking', 'waste', 'hazards', 'amok'],
+    extraModules: ['visitors', 'parking', 'waste', 'hazards'],
   },
   property: {
     summary: 'Das Paket für Immobilienverwaltungen und Bewirtschafter.',
@@ -167,7 +167,7 @@ export const PACKAGE_INFO: Record<Exclude<IndustryPackage, '' | 'custom'>, Packa
     whyThis:
       'Die breiteste Stufe nach Professional: enthält Reinigung und das Bürgermelde-Portal - die beiden Dinge, die eine Gemeinde braucht. Auch Flughäfen und Bahnhöfe sind mögliche Anwendungsfälle; sehr komplexe Betreiber betreuen wir über Enterprise.',
     groups: ['structure', 'technics', 'controls', 'cleaning', 'oncall'],
-    extraModules: ['vehicles', 'contracts', 'analytics', 'portal', 'hazards', 'amok'],
+    extraModules: ['vehicles', 'contracts', 'analytics', 'portal', 'hazards'],
   },
   hospital: {
     summary: 'Das Paket für Spitäler und Kliniken.',
@@ -285,8 +285,6 @@ export const ADDON_PRICES: Partial<Record<ModuleKey, number>> = {
   portal: 59,
   // Pikettdienst: ein Preis fuer die ganze Einheit (Uebersicht, Plan, Meldungen)
   oncall: 39,
-  // Amok-Alarm & Evakuierung: Sicherheitsmodul fuer Schulen und oeffentliche Bauten
-  amok: 29,
 };
 
 /**
