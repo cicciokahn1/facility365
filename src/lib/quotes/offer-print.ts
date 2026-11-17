@@ -29,8 +29,6 @@ const addressLine = (a?: { street?: string; zip?: string; city?: string }) =>
 
 export function openOfferPrint(input: OfferPrintInput): void {
   const { quote, customer, property, settings, t, includeRoster } = input;
-  const w = window.open('', '_blank', 'width=820,height=1150');
-  if (!w) return;
   const esc = escHtml;
   const currency = quote.currency || 'CHF';
 
@@ -138,7 +136,4 @@ export function openOfferPrint(input: OfferPrintInput): void {
     <div class="foot"><span>${esc(companyLine)}</span><span>${esc(t('offer.printed'))} ${new Date().toLocaleDateString('de-CH')}</span></div>
     ${roster}
     </body></html>`);
-  w.document.close();
-  w.focus();
-  w.print();
 }
