@@ -44,20 +44,31 @@ export function DutyRosterButton({ property }: { property: Property }) {
 
     const tasks = maintenances
       .filter((m) => m.propertyId === property.id)
-      .sort((a, b) => a.title.localeCompare(b.title, 'de'));
+      .sort((a, b) => a.title.localeCompare(b.title, 'de'))
+      .sort((a, b) => (a.dutyCategory ?? '').localeCompare(b.dutyCategory ?? '', 'de'));
 
-    const rows = tasks.length
-      ? tasks
-          .map((m, i) => {
-            const f = FREQUENCY[m.interval] ?? { week: '', month: '', year: '' };
-            const area =
-              [buildingName(m.buildingId), assetName(m.assetId)].filter(Boolean).join(' · ') ||
-              m.dutyCategory ||
-              '';
-            return `<tr><td class="num">${i + 1}</td><td>${esc(m.title)}</td><td>${esc(area)}</td><td class="mark">${f.week}</td><td class="mark">${f.month}</td><td class="mark">${f.year}</td></tr>`;
-          })
-          .join('')
-      : `<tr><td colspan="6" class="muted">${esc(t('dutyRoster.empty'))}</td></tr>`;
+    let rows = '';
+    if (tasks.length) {
+      const groups = new Map<string, typeof tasks>();
+      tasks.forEach((m) => {
+        const key = m.dutyCategory || '';
+        groups.set(key, [...(groups.get(key) ?? []), m]);
+      });
+      let pos = 0;
+      groups.forEach((groupTasks, category) => {
+        if (category) {
+          rows += `<tr class="grp"><td colspan="6">${esc(category)}</td></tr>`;
+        }
+        groupTasks.forEach((m) => {
+          pos += 1;
+          const f = FREQUENCY[m.interval] ?? { week: '', month: '', year: '' };
+          const area = [buildingName(m.buildingId), assetName(m.assetId)].filter(Boolean).join(' · ');
+          rows += `<tr><td class="num">${pos}</td><td>${esc(m.title)}</td><td>${esc(area)}</td><td class="mark">${f.week}</td><td class="mark">${f.month}</td><td class="mark">${f.year}</td></tr>`;
+        });
+      });
+    } else {
+      rows = `<tr><td colspan="6" class="muted">${esc(t('dutyRoster.empty'))}</td></tr>`;
+    }
 
     w.document.write(`<html><head><title>${esc(t('dutyRoster.title'))} – ${esc(property.name)}</title><style>
       @page{margin:18mm}
@@ -72,6 +83,7 @@ export function DutyRosterButton({ property }: { property: Property }) {
       td{border:1px solid #ccc;padding:2.5mm;font-size:10pt;vertical-align:top}
       td.num{width:7mm;text-align:right;color:#555}
       td.mark{width:11mm;text-align:center;font-weight:700}
+      .grp td{background:#eef2f0;font-weight:700;font-size:9.5pt;text-transform:uppercase;letter-spacing:.04em}
       .muted{color:#777}
       .foot{margin-top:8mm;font-size:9pt;color:#777;display:flex;justify-content:space-between}
       </style></head><body>

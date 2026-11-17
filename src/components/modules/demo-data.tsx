@@ -111,6 +111,8 @@ interface AssetSeed {
 
 interface MaintenanceSeed {
   title: string;
+  /** Bereichsgruppe fuer das Pflichtenheft (z. B. Gebaeudereinigung). */
+  category?: string;
   interval: MaintenanceInterval;
   status: MaintenanceStatus;
   next: number;
@@ -181,8 +183,15 @@ const PROPERTIES: PropertySeed[] = [
     ],
     outdoor: { name: 'Innenhof mit Spielplatz', type: 'playground', area: 420, plants: 'Rasen, Hainbuchenhecke, 2 Linden', tasks: 'Rasen mähen, Hecke schneiden im Juni, Spielgeräte prüfen', nextCare: 2 },
     maintenances: [
-      { title: 'Heizungsservice jährlich', interval: 'annual', status: 'due', next: 2, company: 'Hoval AG', asset: 0 },
-      { title: 'Liftwartung Haus A', interval: 'quarterly', status: 'overdue', next: -4, company: 'Schindler Aufzüge AG', asset: 1 },
+      { title: 'Heizungsservice jährlich', category: 'Technische Anlagen', interval: 'annual', status: 'due', next: 2, company: 'Hoval AG', asset: 0 },
+      { title: 'Liftwartung Haus A', category: 'Technische Anlagen', interval: 'quarterly', status: 'overdue', next: -4, company: 'Schindler Aufzüge AG', asset: 1 },
+      { title: 'Rasen mähen und Pflege Innenhof', category: 'Grünanlagen / Aussenpflege', interval: 'monthly', status: 'due', next: 4, company: '', asset: -1 },
+      { title: 'Hecke schneiden', category: 'Grünanlagen / Aussenpflege', interval: 'annual', status: 'planned', next: 170, company: '', asset: -1 },
+      { title: 'Laub entfernen', category: 'Arealreinigung', interval: 'semiannual', status: 'planned', next: 60, company: '', asset: -1 },
+      { title: 'Umgebungspflege (wischen, Abfall einsammeln)', category: 'Arealreinigung', interval: 'monthly', status: 'due', next: 6, company: '', asset: -1 },
+      { title: 'Treppenhaus Unterhaltsreinigung', category: 'Gebäudereinigung', interval: 'monthly', status: 'due', next: 7, company: '', asset: -1 },
+      { title: 'Einstellhalle reinigen', category: 'Gebäudereinigung', interval: 'annual', status: 'planned', next: 90, company: '', asset: -1 },
+      { title: 'Garagentor Funktionsprüfung', category: 'Technische Anlagen', interval: 'semiannual', status: 'overdue', next: -3, company: 'Hörmann Schweiz', asset: 2 },
     ],
     damages: [
       { title: 'Garagentor schliesst nicht', description: 'Tor bleibt auf halber Höhe stehen, Lichtschranke prüfen.', status: 'inProgress', priority: 'high', reported: -1, cost: 650, asset: 2 },
@@ -494,6 +503,7 @@ const seed = (c: DemoCollections) => {
         propertyId: property.id,
         buildingId: mainBuilding,
         assetId: assets[maintenance.asset]?.id ?? '',
+        dutyCategory: maintenance.category ?? '',
         nextDate: day(maintenance.next),
         lastDate: day(maintenance.next - 365),
       }),
