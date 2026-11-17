@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { Copy } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
+import { DutyRosterButton } from '@/components/modules/duty-roster';
 import { EmergencySheetButton } from '@/components/modules/emergency-sheet';
 import { RecordQr } from '@/components/modules/record-qr';
 import { useT } from '@/lib/i18n/provider';
@@ -39,6 +40,7 @@ export function TenantReportQr({ property }: { property: Property }) {
         <Copy className="size-4" aria-hidden />
         {t('tenantReport.copyLink')}
       </Button>
+      <DutyRosterButton property={property} />
       <EmergencySheetButton property={property} />
     </div>
   );
