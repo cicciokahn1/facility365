@@ -85,6 +85,7 @@ export function ModuleList({
   exchangeOpen = false,
   moduleKey,
   defaults,
+  hiddenFields,
 }: {
   collection: CollectionKey;
   only?: ListRestriction;
@@ -98,6 +99,8 @@ export function ModuleList({
   moduleKey?: ModuleKey;
   /** Vorbelegte Feldwerte fuer neue Datensaetze in dieser Ansicht. */
   defaults?: FormValues;
+  /** Feldnamen, die im Formular und in den Filtern nicht erscheinen (z. B. fest gesetzte Art). */
+  hiddenFields?: string[];
 }) {
   const t = useT();
   const router = useRouter();
@@ -157,12 +160,19 @@ export function ModuleList({
       ),
     [config],
   );
+  const visibleFields = useMemo(
+    () =>
+      hiddenFields?.length
+        ? config.fields.filter((field) => !hiddenFields.includes(field.name))
+        : config.fields,
+    [config, hiddenFields],
+  );
   const relationFilterFields = useMemo(
     () =>
-      config.fields.filter(
+      visibleFields.filter(
         (field) => field.kind === "relation" && field.filter,
       ),
-    [config],
+    [visibleFields],
   );
 
   const filtered = useMemo(() => {
@@ -610,7 +620,7 @@ export function ModuleList({
         open={formOpen}
         onOpenChange={setFormOpen}
         title={`${t("action.new")} · ${t(moduleDef.singularKey)}`}
-        fields={config.fields}
+        fields={visibleFields}
         initialValues={initialValues}
         onSubmit={handleCreate}
       />

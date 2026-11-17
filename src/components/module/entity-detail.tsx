@@ -98,6 +98,8 @@ export interface EntityDetailProps<K extends CollectionKey> {
   /** Loeschen sperren, z. B. bei Benutzern mit vorhandenen Daten. */
   deleteBlocked?: boolean;
   deleteBlockedKey?: TranslationKey;
+  /** Feldnamen, die in Stammdaten und Bearbeiten ausgeblendet werden. */
+  hiddenFields?: string[];
 }
 
 export function EntityDetail<K extends CollectionKey>({
@@ -109,11 +111,15 @@ export function EntityDetail<K extends CollectionKey>({
   defaultTab = "master",
   deleteBlocked = false,
   deleteBlockedKey,
+  hiddenFields,
 }: EntityDetailProps<K>) {
   const t = useT();
   const router = useRouter();
   const moduleDef = moduleByCollection(collection);
   const config = configOf(collection);
+  const visibleFields = hiddenFields?.length
+    ? config.fields.filter((field) => !hiddenFields.includes(field.name))
+    : config.fields;
   const { get, update, remove, create, ready } = useCollection(collection);
   const cleaningTasks = useCollection("cleaningtasks");
   const { settings } = useSettings();
@@ -419,7 +425,7 @@ export function EntityDetail<K extends CollectionKey>({
         </div>
 
         <TabsContent value="master" className="mt-4">
-          <MasterData entity={entity} fields={config.fields} />
+          <MasterData entity={entity} fields={visibleFields} />
         </TabsContent>
 
         {tabs.map((tab) => (
@@ -469,7 +475,7 @@ export function EntityDetail<K extends CollectionKey>({
         open={editOpen}
         onOpenChange={setEditOpen}
         title={`${t("action.edit")} · ${t(moduleDef.singularKey)}`}
-        fields={config.fields}
+        fields={visibleFields}
         initialValues={initialValues}
         onSubmit={(values) => {
           applyUpdate(values as Partial<EntityOf<K>>);

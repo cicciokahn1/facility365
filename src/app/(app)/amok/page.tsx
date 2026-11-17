@@ -12,6 +12,7 @@ export default function AmokPage() {
       moduleKey="amok"
       only={{ field: "type", value: "amok" }}
       defaults={{ type: "amok" }}
+      hiddenFields={["type"]}
     />
   );
 }
