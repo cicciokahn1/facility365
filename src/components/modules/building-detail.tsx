@@ -5,7 +5,6 @@ import { Download, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { EntityDetail } from '@/components/module/entity-detail';
-import { FaultManager } from '@/components/modules/building-faults';
 import { YearPlan } from '@/components/modules/year-plan';
 import { RelatedList } from '@/components/module/related-list';
 import { AreaOverview } from '@/components/modules/area-overview';
@@ -133,16 +132,6 @@ export function BuildingDetail({ id }: { id: string }) {
           value: 'yearPlan',
           labelKey: 'tab.yearPlan',
           content: <YearPlan building={building} />,
-        },
-        {
-          value: 'faults',
-          labelKey: 'fault.manual',
-          content: (
-            <FaultManager
-              building={building}
-              onChange={(faults) => update({ faults })}
-            />
-          ),
         },
       ]}
     />
