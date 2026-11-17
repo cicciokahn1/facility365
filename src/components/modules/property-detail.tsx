@@ -10,7 +10,22 @@ import { TenantReportQr } from '@/components/modules/tenant-report-qr';
 import { OncallReportQr } from '@/components/modules/oncall-report-qr';
 import { WalkthroughQr } from '@/components/modules/walkthrough-qr';
 import { TenantNotice } from '@/components/modules/tenant-notice';
+import { useSettings } from '@/lib/settings/provider';
+import { useT } from '@/lib/i18n/provider';
 import { YearReport } from '@/components/modules/year-report';
+
+function ReportQrs({ property }: { property: { id: string } & Parameters<typeof TenantReportQr>[0]['property'] }) {
+  const { settings } = useSettings();
+  const disabled = new Set(settings.disabledModules ?? []);
+  return (
+    <div className="grid gap-4">
+      <TenantReportQr property={property} />
+      {!disabled.has('oncall') && <OncallReportQr property={property} />}
+      {!disabled.has('walkthrough') && <WalkthroughQr property={property} />}
+      <TenantNotice property={property} />
+    </div>
+  );
+}
 
 export function PropertyDetail({ id }: { id: string }) {
   return (
@@ -63,14 +78,7 @@ export function PropertyDetail({ id }: { id: string }) {
         {
           value: 'tenantReport',
           labelKey: 'tab.tenantReport',
-          content: (
-            <div className="grid gap-4">
-              <TenantReportQr property={property} />
-              <OncallReportQr property={property} />
-              <WalkthroughQr property={property} />
-              <TenantNotice property={property} />
-            </div>
-          ),
+          content: <ReportQrs property={property} />,
         },
         {
           value: 'mails',

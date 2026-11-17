@@ -8,6 +8,7 @@
  * Liegenschaft beilegen – fertig ist die druckbare Offerte.
  */
 import { useMemo, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { FileText, Printer } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -39,6 +40,7 @@ import { formatMoney, today } from '@/lib/utils/format';
 import { Quote } from '@/lib/types';
 
 export function OfferWizardButton() {
+  const router = useRouter();
   const t = useT();
   const { settings } = useSettings();
   const quotes = useCollection('quotes');
@@ -103,6 +105,7 @@ export function OfferWizardButton() {
     } as Omit<Quote, 'id' | 'number'>);
     setOpen(false);
     toast.success(t('offerWizard.created'));
+    router.push(`/quotes/${quote.id}`);
     openOfferPrint({
       quote,
       customer,

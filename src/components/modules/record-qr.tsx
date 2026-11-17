@@ -15,7 +15,7 @@ import { logoOf } from '@/lib/branding/logo';
 import { useT } from '@/lib/i18n/provider';
 import { useSettings } from '@/lib/settings/provider';
 
-export function RecordQr({ path, number, title }: { path: string; number: string; title: string }) {
+export function RecordQr({ path, number, title, note }: { path: string; number: string; title: string; note?: string }) {
   const t = useT();
   const { settings } = useSettings();
   const wrapperRef = useRef<HTMLDivElement>(null);
@@ -49,6 +49,7 @@ export function RecordQr({ path, number, title }: { path: string; number: string
         <img class="logo" src="${logoOf(settings.companyLogo)}" alt="" />
         <img src="${image}" alt="" />
         <p><strong>${title}</strong></p>
+        ${note ? `<p>${note}</p>` : ''}
         <p>${number}</p>
        </body></html>`,
     );

@@ -25,8 +25,9 @@ export function TenantReportQr({ property }: { property: Property }) {
       <p className="text-sm text-muted-foreground">{t('tenantReport.hint')}</p>
       <RecordQr
         path={path}
-        number={`${property.number}-meldung`}
+        number={property.number}
         title={property.name || property.number}
+        note={t('tenantReport.printNote')}
       />
       <Button
         variant="outline"
