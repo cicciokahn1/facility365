@@ -554,10 +554,10 @@ export const dictionary = {
     en: "Activity",
   },
   "role.superadmin": {
-    de: "Chef",
-    fr: "Chef",
-    it: "Capo",
-    en: "Boss",
+    de: "Inhaber",
+    fr: "Propriétaire",
+    it: "Proprietario",
+    en: "Owner",
   },
   "role.orgadmin": {
     de: "Admin",

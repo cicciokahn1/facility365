@@ -182,7 +182,7 @@ export const table: Record<string, string> = {
   "module.users.singular": "Utilisateur",
   "module.activities": "Activités",
   "module.activities.singular": "Activité",
-  "role.superadmin": "Chef",
+  "role.superadmin": "Propriétaire",
   "role.orgadmin": "Admin",
   "role.sitemanager": "Polyvalent",
   "role.caretaker": "Concierge",
