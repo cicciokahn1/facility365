@@ -172,13 +172,25 @@ const ROLES: Record<UserRole, RoleAccess> = {
     ownOnly: true,
     manageUsers: false,
   },
+  /** Lernende arbeiten mit: Reinigung und Tagesauftraege schreiben, Schaden-
+      und Pikettmeldungen erfassen - nur das, was ihnen zugewiesen ist. */
   reporter: {
     fallback: "none",
     modules: {
       ...COMMON,
       damages: "write",
       tickets: "write",
+      orders: "write",
+      maintenances: "write",
+      reports: "write",
+      cleaning: "read",
+      cleaningtasks: "write",
+      cleaningareas: "read",
+      cleaningplans: "read",
+      cleaningchecks: "write",
+      cleaningcomplaints: "write",
       oncall: "read",
+      oncallperiods: "read",
       oncallincidents: "write",
     },
     allOrganizations: false,

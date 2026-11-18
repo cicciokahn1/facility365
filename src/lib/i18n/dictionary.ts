@@ -572,10 +572,10 @@ export const dictionary = {
     en: "All-rounder",
   },
   "role.caretaker": {
-    de: "Hauswart",
-    fr: "Concierge",
-    it: "Custode",
-    en: "Caretaker",
+    de: "Objektverantwortlicher",
+    fr: "Responsable d’objet",
+    it: "Responsabile oggetto",
+    en: "Property manager",
   },
   "role.cleaner": {
     de: "Reinigungskraft",

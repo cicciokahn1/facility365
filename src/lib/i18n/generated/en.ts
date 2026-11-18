@@ -185,7 +185,7 @@ export const table: Record<string, string> = {
   "role.superadmin": "Owner",
   "role.orgadmin": "Admin",
   "role.sitemanager": "All-rounder",
-  "role.caretaker": "Caretaker",
+  "role.caretaker": "Property manager",
   "role.cleaner": "Cleaner",
   "role.reporter": "Trainee",
   "role.external": "External company",
