@@ -16,6 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Mail, Phone } from 'lucide-react';
 
+import { useAccess } from '@/lib/auth/scope';
 import { useCollectionItems } from '@/lib/data/store';
 import { useT } from '@/lib/i18n/provider';
 import { useUserReferences } from '@/lib/users/references';
@@ -138,7 +139,11 @@ function StatusAction({
   update: (values: Partial<AppUser>, action?: string) => void;
 }) {
   const t = useT();
+  const access = useAccess();
   const active = user.status === 'active';
+  /** Die eigene Person darf man nicht deaktivieren - sonst sperrt man sich
+      selbst aus und kommt nicht mehr an die Benutzerverwaltung heran. */
+  const isSelf = access.user?.id === user.id;
   return (
     <span className="flex items-center gap-2">
       {active ? null : (
@@ -149,6 +154,8 @@ function StatusAction({
       <Button
         size="sm"
         variant="outline"
+        disabled={active && isSelf}
+        title={active && isSelf ? t('user.noSelfDeactivate') : undefined}
         data-testid="toggle-user-status"
         onClick={() => update({ status: active ? 'inactive' : 'active' }, 'history.statusChanged')}
       >

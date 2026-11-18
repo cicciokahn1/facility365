@@ -639,6 +639,12 @@ export const dictionary = {
     it: "Disattivato – nessun accesso",
     en: "Deactivated – no access",
   },
+  "user.noSelfDeactivate": {
+    de: "Die eigene Person kann nicht deaktiviert werden.",
+    fr: "Vous ne pouvez pas désactiver votre propre compte.",
+    it: "Non puoi disattivare te stesso.",
+    en: "You cannot deactivate your own account.",
+  },
   "user.protected": {
     de: "Benutzer mit Daten können nicht gelöscht, sondern nur deaktiviert werden.",
     fr: "Les utilisateurs avec des données ne peuvent pas être supprimés, seulement désactivés.",

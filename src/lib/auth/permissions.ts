@@ -222,10 +222,20 @@ export const scopeOf = (user: AppUser | null): AccessScope => {
 
 /** Zugriffstiefe einer Rolle auf ein Modul. */
 export const moduleAccess = (scope: AccessScope, module: ModuleKey): Access => {
-  /** Deaktivierte Benutzer haben keinen Zugriff - auch nicht lesend. */
-  if (!scope.active) return "none";
+  /** Deaktivierte Benutzer kommen nur noch zu den eigenen Einstellungen und
+      der Benutzerliste - so kann ein Admin sich wieder reaktivieren, ohne
+      dass jemand die Sperre serverseitig aufheben muss. */
+  if (!scope.active) {
+    return REACTIVATION_MODULES[module] ?? "none";
+  }
   const role = ROLES[scope.role];
   return role.modules[module] ?? role.fallback;
+};
+
+/** Restzugang fuer deaktivierte Benutzer: Reaktivierung bleibt moeglich. */
+const REACTIVATION_MODULES: Partial<Record<ModuleKey, Access>> = {
+  ...COMMON,
+  users: "write",
 };
 
 export const canRead = (scope: AccessScope, module: ModuleKey): boolean =>
