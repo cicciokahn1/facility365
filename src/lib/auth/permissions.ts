@@ -98,16 +98,17 @@ const ROLES: Record<UserRole, RoleAccess> = {
       invoices: "none",
       contracts: "none",
       customers: "none",
-      users: "none",
-      activities: "none",
+      /** Objektleiter fuehrt das Team: Benutzerliste und Verlauf lesen. */
+      users: "read",
+      activities: "read",
     },
     allOrganizations: false,
-    allSites: false,
+    /** Objektleiter sieht alle Standorte seiner Organisation. */
+    allSites: true,
     ownOnly: false,
     manageUsers: false,
   },
-  /** Hauswart: der fachlich Verantwortliche - sieht alle Module und darf
-      ueberall lesen, plus die Arbeitsmodule bearbeiten. */
+  /** Hauswart: arbeitet in den Betriebsmodulen, sieht nur zugewiesene Standorte. */
   caretaker: {
     fallback: "read",
     modules: {
@@ -143,13 +144,11 @@ const ROLES: Record<UserRole, RoleAccess> = {
       invoices: "none",
       contracts: "none",
       customers: "none",
-      /** Hauswart darf Benutzerliste und Verlauf lesen - er fuehrt das Team. */
-      users: "read",
-      activities: "read",
+      users: "none",
+      activities: "none",
     },
     allOrganizations: false,
-    /** Hauswart sieht alle Standorte seiner Organisation. */
-    allSites: true,
+    allSites: false,
     ownOnly: false,
     manageUsers: false,
   },
