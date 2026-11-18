@@ -14,9 +14,12 @@ import { EntityDetail } from '@/components/module/entity-detail';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Mail, Phone } from 'lucide-react';
+
 import { useCollectionItems } from '@/lib/data/store';
 import { useT } from '@/lib/i18n/provider';
 import { useUserReferences } from '@/lib/users/references';
+import { USER_ROLE_OPTIONS } from '@/lib/schema';
 import { AppUser } from '@/lib/types';
 
 export function UserDetail({ id }: { id: string }) {
@@ -36,7 +39,10 @@ export function UserDetail({ id }: { id: string }) {
       deleteBlocked={references.length > 0}
       deleteBlockedKey="user.protected"
       headerExtra={(user, update) => (
-        <StatusAction user={user} update={update} />
+        <>
+          <ContactActions user={user} />
+          <StatusAction user={user} update={update} />
+        </>
       )}
       extraTabs={(user, update) => [
         {
@@ -96,6 +102,31 @@ export function UserDetail({ id }: { id: string }) {
         },
       ]}
     />
+  );
+}
+
+/** Rolle als Abzeichen und Schnellkontakt: direkt mailen oder anrufen. */
+function ContactActions({ user }: { user: AppUser }) {
+  const t = useT();
+  const role = USER_ROLE_OPTIONS.find((option) => option.value === user.role);
+  return (
+    <span className="flex items-center gap-2">
+      {role ? <Badge variant="outline">{t(role.labelKey)}</Badge> : null}
+      {user.email ? (
+        <Button size="sm" variant="outline" asChild data-testid="user-mailto">
+          <a href={`mailto:${user.email}`}>
+            <Mail className="size-4" aria-hidden />
+          </a>
+        </Button>
+      ) : null}
+      {user.phone ? (
+        <Button size="sm" variant="outline" asChild data-testid="user-call">
+          <a href={`tel:${user.phone}`}>
+            <Phone className="size-4" aria-hidden />
+          </a>
+        </Button>
+      ) : null}
+    </span>
   );
 }
 
