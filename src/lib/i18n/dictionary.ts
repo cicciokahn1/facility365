@@ -10118,6 +10118,18 @@ export const dictionary = {
     it: "Versione di prova prolungata",
     en: "Trial extended",
   },
+  "trial.end": {
+    de: "Testversion beenden",
+    fr: "Terminer la version d’essai",
+    it: "Termina versione di prova",
+    en: "End trial",
+  },
+  "trial.endError": {
+    de: "Beenden fehlgeschlagen. Bitte erneut versuchen.",
+    fr: "Échec. Veuillez réessayer.",
+    it: "Operazione non riuscita. Riprova.",
+    en: "Failed. Please try again.",
+  },
   "trial.planStatus": {
     de: "Kontostatus",
     fr: "Statut du compte",

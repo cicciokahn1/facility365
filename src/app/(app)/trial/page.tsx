@@ -7,7 +7,7 @@
  * Administration - die Verlaengerung um weitere 30 Tage.
  */
 import Link from "next/link";
-import { CalendarClock, Mail } from "lucide-react";
+import { BadgeCheck, CalendarClock, Mail } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -15,6 +15,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useActiveUser } from "@/lib/auth/scope";
 import { SUPPORT_EMAIL } from "@/lib/branding/support";
 import { useT } from "@/lib/i18n/provider";
+import { supabase } from "@/lib/supabase/client";
 import { useTrial } from "@/lib/trial/provider";
 import { TRIAL_DAYS } from "@/lib/trial/trial";
 
@@ -97,6 +98,32 @@ export default function TrialPage() {
               >
                 <CalendarClock className="size-4" aria-hidden />
                 {t("trial.extendAdmin")}
+              </Button>
+            ) : null}
+            {isAdmin && trial.isTrial ? (
+              <Button
+                variant="outline"
+                data-testid="trial-end"
+                onClick={() => {
+                  /** Testversion beenden: Mandant serverseitig auf 'licensed'
+                      stellen (Selbstreparatur-Route), dann neu laden. */
+                  void supabase()
+                    .then(async (client) => {
+                      if (!client) throw new Error("offline");
+                      const { data } = await client.auth.getSession();
+                      const token = data.session?.access_token ?? "";
+                      const res = await fetch("/api/fix-plan", {
+                        method: "POST",
+                        headers: { authorization: `Bearer ${token}` },
+                      });
+                      if (!res.ok) throw new Error("failed");
+                      window.location.reload();
+                    })
+                    .catch(() => toast.error(t("trial.endError")));
+                }}
+              >
+                <BadgeCheck className="size-4" aria-hidden />
+                {t("trial.end")}
               </Button>
             ) : null}
             <Button variant="ghost" asChild>
