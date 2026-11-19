@@ -124,6 +124,25 @@ export function TrialProvider({ children }: { children: React.ReactNode }) {
         reason: null,
       };
     }
+    if (row.plan === "trial" && !row.trial_ends_at) {
+      /** Verwaister trial-Plan ohne Enddatum (z. B. durch Abo-Kuendigung):
+       *  ueber die Selbstreparatur-Route wieder auf 'licensed' heben. */
+      const { data: sessionData } = await client.auth.getSession();
+      const token = sessionData.session?.access_token ?? "";
+      const repaired = token
+        ? await fetch("/api/fix-plan", {
+            method: "POST",
+            headers: { authorization: `Bearer ${token}` },
+          }).then((res) => res.ok).catch(() => false)
+        : false;
+      if (repaired) {
+        return {
+          record: { plan: "licensed", startedAt: "", endsAt: "" },
+          reason: null,
+        };
+      }
+      return { record: null, reason: "unknown-plan", rawPlan: row.plan };
+    }
     if (row.plan === "trial" && row.trial_ends_at) {
       return {
         record: { plan: "trial", startedAt: "", endsAt: row.trial_ends_at },
