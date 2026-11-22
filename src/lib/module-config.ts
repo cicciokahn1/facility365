@@ -1676,12 +1676,13 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
       labelKey: "fire.kind",
       options: FIRE_TYPE_OPTIONS,
       filter: true,
-      applyChange: (value, values) =>
-        withFireNextDate({
+      applyChange: (value, values) => ({
+        ...withFireNextDate({
           ...values,
           interval: FIRE_INTERVALS[asString(value)] ?? values.interval,
-          checklist: suvaChecklist("firechecks", asString(value)),
         }),
+        checklist: suvaChecklist("firechecks", asString(value)),
+      }),
     },
     text("customType", "fire.customType", {
       visibleWhen: (values) => values.type === "custom",
