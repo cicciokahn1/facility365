@@ -18,6 +18,11 @@ const PLAYGROUND_VISUAL = [
   "suva.pgv.surface",
   "suva.pgv.foundations",
   "suva.pgv.hazards",
+  "suva.pgv.fence",
+  "suva.pgv.vegetation",
+  "suva.pgv.drainage",
+  "suva.pgv.equipment",
+  "suva.pgv.signage",
 ];
 
 /** SUVA/EN 1176-7 – Quartalskontrolle (Funktionskontrolle). */
@@ -32,6 +37,11 @@ const PLAYGROUND_FUNCTIONAL = [
   "suva.pgf.edges",
   "suva.pgf.distances",
   "suva.pgf.access",
+  "suva.pgf.ropes",
+  "suva.pgf.surfacing",
+  "suva.pgf.seats",
+  "suva.pgf.fence",
+  "suva.pgf.vegetation",
 ];
 
 /** SUVA/EN 1176-7 – Jahreskontrolle (Hauptkontrolle). */
@@ -44,6 +54,8 @@ const PLAYGROUND_PERIODIC = [
   "suva.pgp.entrapment",
   "suva.pgp.maintenance",
   "suva.pgp.signage",
+  "suva.pgp.certificates",
+  "suva.pgp.norm",
 ];
 
 /** SUVA-Checkliste 67028.d «Tragbare Leitern und Tritte», 21 Fragen. */
@@ -92,7 +104,25 @@ const ELEVATOR = [
   "suva.elev.protocol",
 ];
 
-const FIRE = ["suva.fire.extinguisher", "suva.fire.access", "suva.fire.tagged"];
+/** SUVA-Brandschutzkontrolle im Gebaeude – vollstaendige Abhak-Liste. */
+const FIRE = [
+  "suva.fire.extinguisher",
+  "suva.fire.access",
+  "suva.fire.tagged",
+  "suva.fire.hydrant",
+  "suva.fire.alarm",
+  "suva.fire.detector",
+  "suva.fire.escapeRoutes",
+  "suva.fire.doors",
+  "suva.fire.signage",
+  "suva.fire.lighting",
+  "suva.fire.assembly",
+  "suva.fire.storage",
+  "suva.fire.electrical",
+  "suva.fire.blanket",
+  "suva.fire.drill",
+  "suva.fire.documents",
+];
 
 const EMERGENCY_EQUIPMENT = [
   "suva.eme.aed",
