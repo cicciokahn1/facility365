@@ -88,6 +88,14 @@ const EMERGENCY_LIGHT = [
   "suva.emlight.signage",
   "suva.emlight.battery",
   "suva.emlight.test",
+  "suva.emlight.undamaged",
+  "suva.emlight.visible",
+  "suva.emlight.illuminance",
+  "suva.emlight.wiring",
+  "suva.emlight.switches",
+  "suva.emlight.lastCheck",
+  "suva.emlight.defects",
+  "suva.emlight.protocol",
 ];
 
 const ESCAPE_ROUTE = [
@@ -95,6 +103,16 @@ const ESCAPE_ROUTE = [
   "suva.escape.doors",
   "suva.escape.signage",
   "suva.escape.light",
+  "suva.escape.exits",
+  "suva.escape.width",
+  "suva.escape.marking",
+  "suva.escape.locked",
+  "suva.escape.storage",
+  "suva.escape.stairs",
+  "suva.escape.plans",
+  "suva.escape.assembly",
+  "suva.escape.doorHardware",
+  "suva.escape.protocol",
 ];
 
 const ELEVATOR = [
@@ -102,6 +120,14 @@ const ELEVATOR = [
   "suva.elev.doors",
   "suva.elev.light",
   "suva.elev.protocol",
+  "suva.elev.approval",
+  "suva.elev.shaft",
+  "suva.elev.level",
+  "suva.elev.safeties",
+  "suva.elev.machineRoom",
+  "suva.elev.overload",
+  "suva.elev.landing",
+  "suva.elev.signage",
 ];
 
 /** SUVA-Brandschutzkontrolle im Gebaeude – vollstaendige Abhak-Liste. */
@@ -130,9 +156,33 @@ const EMERGENCY_EQUIPMENT = [
   "suva.eme.eyewash",
   "suva.eme.kit",
   "suva.eme.access",
+  "suva.eme.signage",
+  "suva.eme.stretcher",
+  "suva.eme.blanket",
+  "suva.eme.emergencyPlan",
+  "suva.eme.numbers",
+  "suva.eme.training",
+  "suva.eme.inspection",
 ];
 
-const SAFETY = ["suva.safety.ppe", "suva.safety.hazards", "suva.safety.cleanliness"];
+const SAFETY = [
+  "suva.safety.ppe",
+  "suva.safety.hazards",
+  "suva.safety.cleanliness",
+  "suva.safety.floors",
+  "suva.safety.stairs",
+  "suva.safety.lighting",
+  "suva.safety.doors",
+  "suva.safety.electric",
+  "suva.safety.chemicals",
+  "suva.safety.machines",
+  "suva.safety.workplaces",
+  "suva.safety.signs",
+  "suva.safety.instructions",
+  "suva.safety.firstaid",
+  "suva.safety.waste",
+  "suva.safety.protocol",
+];
 
 
 const CHECKLISTS: Partial<
