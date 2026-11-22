@@ -185,9 +185,116 @@ const SAFETY = [
 ];
 
 
+
+/** SUVA-Feuerloescher-Kontrolle. */
+const FIRE_EXTINGUISHER = [
+  "suva.fex.present",
+  "suva.fex.type",
+  "suva.fex.pressure",
+  "suva.fex.tagged",
+  "suva.fex.access",
+  "suva.fex.signage",
+  "suva.fex.mounted",
+  "suva.fex.seal",
+  "suva.fex.hose",
+  "suva.fex.corrosion",
+];
+
+/** SUVA-Brandschutz-Alarmierung. */
+const FIRE_ALARM = [
+  "suva.fal.panel",
+  "suva.fal.detectors",
+  "suva.fal.buttons",
+  "suva.fal.zones",
+  "suva.fal.battery",
+  "suva.fal.fault",
+  "suva.fal.test",
+  "suva.fal.protocol",
+];
+
+/** SUVA-Notausgaenge und Evakuierungswege. */
+const EMERGENCY_EXIT = [
+  "suva.fee.free",
+  "suva.fee.opens",
+  "suva.fee.hardware",
+  "suva.fee.signage",
+  "suva.fee.lighting",
+  "suva.fee.storage",
+  "suva.fee.plans",
+];
+
+/** SUVA-Brand- und Rauchtueren. */
+const FIRE_DOOR = [
+  "suva.fdo.closing",
+  "suva.fdo.seals",
+  "suva.fdo.wedges",
+  "suva.fdo.hardware",
+  "suva.fdo.damage",
+  "suva.fdo.label",
+];
+
+/** SUVA-Rauch- und Waermeabzug. */
+const SMOKE_EXTRACTION = [
+  "suva.fse.openings",
+  "suva.fse.controls",
+  "suva.fse.fans",
+  "suva.fse.dampers",
+  "suva.fse.test",
+  "suva.fse.service",
+];
+
+/** SUVA-Loeschwasser und Hydranten. */
+const EXTINGUISHING_WATER = [
+  "suva.few.access",
+  "suva.few.caps",
+  "suva.few.reel",
+  "suva.few.pressure",
+  "suva.few.marking",
+  "suva.few.frost",
+];
+
+/** SUVA-Sicherheitsbeschilderung. */
+const FIRE_SIGNAGE = [
+  "suva.fsi.escape",
+  "suva.fsi.extinguisher",
+  "suva.fsi.assembly",
+  "suva.fsi.plans",
+  "suva.fsi.numbers",
+  "suva.fsi.complete",
+];
+
+/** SUVA-Feuerungskontrolle. */
+const FIRING = [
+  "suva.ffi.chimney",
+  "suva.ffi.air",
+  "suva.ffi.fuel",
+  "suva.ffi.safety",
+  "suva.ffi.flue",
+  "suva.ffi.service",
+  "suva.ffi.codetector",
+  "suva.ffi.manual",
+  "suva.ffi.leaks",
+  "suva.ffi.valves",
+];
+
 const CHECKLISTS: Partial<
-  Record<"playgroundchecks" | "inspections", Record<string, string[]>>
+  Record<
+    "playgroundchecks" | "inspections" | "firechecks",
+    Record<string, string[]>
+  >
 > = {
+  firechecks: {
+    extinguisher: FIRE_EXTINGUISHER,
+    alarm: FIRE_ALARM,
+    escapeRoute: ESCAPE_ROUTE,
+    emergencyExit: EMERGENCY_EXIT,
+    fireDoor: FIRE_DOOR,
+    smokeExtraction: SMOKE_EXTRACTION,
+    extinguishingWater: EXTINGUISHING_WATER,
+    signage: FIRE_SIGNAGE,
+    firing: FIRING,
+    custom: FIRE,
+  },
   playgroundchecks: {
     visual: PLAYGROUND_VISUAL,
     functional: PLAYGROUND_FUNCTIONAL,
@@ -207,7 +314,7 @@ const CHECKLISTS: Partial<
 
 /** Vorlage je Kontrollart; leer, wenn keine Vorlage existiert. */
 export const suvaChecklist = (
-  collection: "playgroundchecks" | "inspections",
+  collection: "playgroundchecks" | "inspections" | "firechecks",
   type: string,
 ): ChecklistItem[] => {
   const keys = CHECKLISTS[collection]?.[type] ?? [];

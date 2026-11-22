@@ -1680,6 +1680,7 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
         withFireNextDate({
           ...values,
           interval: FIRE_INTERVALS[asString(value)] ?? values.interval,
+          checklist: suvaChecklist("firechecks", asString(value)),
         }),
     },
     text("customType", "fire.customType", {
@@ -3547,7 +3548,11 @@ export const defaultValuesOf = (collection: CollectionKey): FormValues => {
       defaults[field.name] = field.suggestionsOf(defaults)[0] ?? "";
     else defaults[field.name] = "";
   });
-  if (collection === "playgroundchecks" || collection === "inspections") {
+  if (
+    collection === "playgroundchecks" ||
+    collection === "inspections" ||
+    collection === "firechecks"
+  ) {
     defaults.checklist = suvaChecklist(collection, asString(defaults.type));
   }
   return defaults;
