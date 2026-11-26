@@ -277,6 +277,48 @@ const FIRING = [
   "suva.ffi.valves",
 ];
 
+/** Augendusche nach SUVA. */
+const EYEWASH = [
+  "suva.eye.access",
+  "suva.eye.signage",
+  "suva.eye.flow",
+  "suva.eye.both",
+  "suva.eye.tagged",
+  "suva.eye.temperature",
+];
+
+/** Notfall / Defibrillator nach SUVA. */
+const EMERGENCY_DEFI = [
+  "suva.defi.present",
+  "suva.defi.signage",
+  "suva.defi.battery",
+  "suva.defi.electrodes",
+  "suva.defi.firstaid",
+  "suva.defi.numbers",
+  "suva.defi.access",
+];
+
+/** Persoenliche Schutzausruestung. */
+const PSA = [
+  "suva.psa.complete",
+  "suva.psa.condition",
+  "suva.psa.checked",
+  "suva.psa.helmets",
+  "suva.psa.gloves",
+  "suva.psa.hearing",
+  "suva.psa.shoes",
+];
+
+/** Legionellenkontrolle. */
+const LEGIONELLA = [
+  "suva.leg.hot",
+  "suva.leg.cold",
+  "suva.leg.flush",
+  "suva.leg.sample",
+  "suva.leg.dead",
+  "suva.leg.protocol",
+];
+
 const CHECKLISTS: Partial<
   Record<
     "playgroundchecks" | "inspections" | "firechecks",
@@ -301,14 +343,14 @@ const CHECKLISTS: Partial<
     periodic: PLAYGROUND_PERIODIC,
   },
   inspections: {
-    playground: PLAYGROUND_FUNCTIONAL,
-    ladder: LADDER,
     emergencyLight: EMERGENCY_LIGHT,
-    escapeRoute: ESCAPE_ROUTE,
     elevator: ELEVATOR,
-    fire: FIRE,
-    emergencyEquipment: EMERGENCY_EQUIPMENT,
-    safety: SAFETY,
+    ladder: LADDER,
+    eyewash: EYEWASH,
+    emergency: EMERGENCY_DEFI,
+    psa: PSA,
+    legionella: LEGIONELLA,
+    escapeRoute: ESCAPE_ROUTE,
   },
 };
 

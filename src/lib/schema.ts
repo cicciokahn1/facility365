@@ -514,14 +514,14 @@ export const RCD_RESULT_OPTIONS: SelectOption[] = [
 
 /** Arten der Betreiberkontrollen; 'custom' traegt eine eigene Bezeichnung. */
 export const INSPECTION_TYPE_OPTIONS: SelectOption[] = [
-  option("fire", "inspection.type.fire"),
   option("emergencyLight", "inspection.type.emergencyLight"),
-  option("escapeRoute", "inspection.type.escapeRoute"),
-  option("safety", "inspection.type.safety"),
   option("elevator", "inspection.type.elevator"),
   option("ladder", "inspection.type.ladder"),
-  option("playground", "inspection.type.playground"),
-  option("emergencyEquipment", "inspection.type.emergencyEquipment"),
+  option("eyewash", "inspection.type.eyewash"),
+  option("emergency", "inspection.type.emergency"),
+  option("psa", "inspection.type.psa"),
+  option("legionella", "inspection.type.legionella"),
+  option("escapeRoute", "inspection.type.escapeRoute"),
   option("custom", "inspection.type.custom"),
 ];
 
