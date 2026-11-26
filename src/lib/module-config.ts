@@ -1396,9 +1396,6 @@ const rcdConfig: ModuleConfig<"rcd"> = {
         withNextDate({ ...values, interval: value }),
     },
     { kind: "date", name: "nextDate", labelKey: "rcd.nextControl" },
-    { kind: "number", name: "ratedCurrent", labelKey: "rcd.ratedCurrent" },
-    { kind: "number", name: "tripCurrent", labelKey: "rcd.tripCurrent" },
-    { kind: "number", name: "tripTime", labelKey: "rcd.tripTime" },
     { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
   ],
   searchOf: (check) =>
