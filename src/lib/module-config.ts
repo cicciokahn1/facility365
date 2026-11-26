@@ -81,6 +81,7 @@ import {
   HAZARD_STATUS_OPTIONS,
   OUTDOOR_AREA_STATUS_OPTIONS,
   OUTDOOR_AREA_TYPE_OPTIONS,
+  WINTER_KIND_OPTIONS,
   asString,
 } from "@/lib/schema";
 import { INTERVAL_MONTHS, nextControlDate } from "@/lib/legionella/evaluate";
@@ -2314,6 +2315,72 @@ const outdoorAreasConfig: ModuleConfig<"outdoorAreas"> = {
       .join(" "),
 };
 
+const winterChecksConfig: ModuleConfig<"winterchecks"> = {
+  collection: "winterchecks",
+  titleOf: (check) => check.title || check.zone || check.number,
+  statusField: "status",
+  statusOptions: RCD_STATUS_OPTIONS,
+  fields: [
+    text("title", "common.title", { required: true, span: 2 }),
+    {
+      kind: "select",
+      name: "kind",
+      labelKey: "winter.kindLabel",
+      options: WINTER_KIND_OPTIONS,
+      filter: true,
+    },
+    {
+      kind: "select",
+      name: "status",
+      labelKey: "common.status",
+      options: RCD_STATUS_OPTIONS,
+      filter: true,
+    },
+    {
+      kind: "relation",
+      name: "propertyId",
+      labelKey: "module.properties.singular",
+      collection: "properties",
+      filter: true,
+    },
+    {
+      kind: "relation",
+      name: "outdoorAreaId",
+      labelKey: "module.outdoorAreas.singular",
+      collection: "outdoorAreas",
+      parentValueField: "propertyId",
+      parentKey: "propertyId",
+      filter: true,
+    },
+    text("zone", "winter.zone"),
+    { kind: "date", name: "date", labelKey: "winter.date" },
+    text("time", "winter.time"),
+    text("weather", "winter.weather"),
+    text("work", "winter.work", { span: 2 }),
+    {
+      kind: "relation",
+      name: "materialStockId",
+      labelKey: "winter.material",
+      collection: "stock",
+    },
+    { kind: "number", name: "quantity", labelKey: "winter.quantity" },
+    text("inspector", "fire.inspector"),
+    {
+      kind: "relation",
+      name: "assigneeUserId",
+      labelKey: "fire.responsible",
+      collection: "users",
+    },
+    { kind: "date", name: "nextCheck", labelKey: "winter.nextCheck" },
+    { kind: "textarea", name: "remarks", labelKey: "winter.remarks", span: 2 },
+    { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
+  ],
+  searchOf: (check) =>
+    [check.number, check.title, check.zone, check.weather, check.work, check.inspector]
+      .filter(Boolean)
+      .join(" "),
+};
+
 const contractsConfig: ModuleConfig<"contracts"> = {
   collection: "contracts",
   titleOf: (contract) => contract.title || contract.partner || contract.number,
@@ -3504,6 +3571,7 @@ export const MODULE_CONFIGS: { [K in CollectionKey]: ModuleConfig<K> } = {
   stock: stockConfig,
   hazards: hazardsConfig,
   outdoorAreas: outdoorAreasConfig,
+  winterchecks: winterChecksConfig,
   contracts: contractsConfig,
   damages: damagesConfig,
   tickets: ticketsConfig,

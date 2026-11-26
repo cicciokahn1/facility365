@@ -38,6 +38,7 @@ import {
   Receipt,
   type LucideIcon,
   Settings,
+  Snowflake,
   Sun,
   SunMedium,
   Trees,
@@ -553,6 +554,15 @@ export const MODULES: ModuleDefinition[] = [
     group: "outdoor",
     labelKey: "module.playgroundchecks",
     singularKey: "module.playgroundchecks.singular",
+  },
+  {
+    key: "winterchecks",
+    collection: "winterchecks",
+    path: "/winterdienst",
+    icon: Snowflake,
+    group: "outdoor",
+    labelKey: "module.winterchecks",
+    singularKey: "module.winterchecks.singular",
   },
   {
     key: "firechecks",

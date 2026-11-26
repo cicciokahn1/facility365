@@ -179,6 +179,12 @@ export const OUTDOOR_AREA_STATUS_OPTIONS: SelectOption[] = [
   { value: "inactive", labelKey: "outdoor.status.inactive", tone: "neutral" },
 ];
 
+export const WINTER_KIND_OPTIONS: SelectOption[] = [
+  { value: "check", labelKey: "winter.kind.check" },
+  { value: "clearing", labelKey: "winter.kind.clearing" },
+  { value: "gritting", labelKey: "winter.kind.gritting" },
+];
+
 const option = (value: string, labelKey: TranslationKey): SelectOption => ({
   value,
   labelKey,

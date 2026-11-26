@@ -38,6 +38,7 @@ export const COLLECTIONS: CollectionKey[] = [
   "stock",
   "hazards",
   "outdoorAreas",
+  "winterchecks",
   "contracts",
   "damages",
   "tickets",

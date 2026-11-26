@@ -43,6 +43,7 @@ export type ModuleKey =
   | "stock"
   | "hazards"
   | "outdoorAreas"
+  | "winterchecks"
   | "contracts"
   | "damages"
   | "tickets"
@@ -1787,6 +1788,31 @@ export interface OutdoorArea extends BaseEntity {
   winterLogs?: WinterLog[];
 }
 
+/** Ein Winterdienst-Einsatz oder eine Kontrolle (eigenes Modul). */
+export interface WinterCheck extends BaseEntity {
+  title: string;
+  kind: WinterLogKind;
+  propertyId: string;
+  outdoorAreaId: string;
+  /** Einsatzgebiet, z. B. Zufahrt, Gehwege. */
+  zone: string;
+  date: string;
+  time: string;
+  weather: string;
+  work: string;
+  /** Streumittel aus dem Lager. */
+  materialStockId: string;
+  quantity?: number;
+  inspector: string;
+  assigneeUserId: string;
+  /** Naechste Kontrolle. */
+  nextCheck: string;
+  status: RcdStatus;
+  remarks: string;
+  damageId: string;
+  orderId: string;
+}
+
 export type WinterLogKind = "check" | "clearing" | "gritting";
 
 /** Einsatz oder Kontrollgang des Winterdienstes. */
@@ -2057,6 +2083,7 @@ export interface CollectionMap {
   stock: StockItem;
   hazards: HazardousSubstance;
   outdoorAreas: OutdoorArea;
+  winterchecks: WinterCheck;
   contracts: ContractEntity;
   damages: Damage;
   tickets: Ticket;

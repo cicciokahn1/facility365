@@ -245,6 +245,30 @@ export const dictionary = {
     it: "Calendario",
     en: "Calendar",
   },
+  "module.winterchecks": {
+    de: "Winterdienst",
+    fr: "Service d'hiver",
+    it: "Servizio invernale",
+    en: "Winter service",
+  },
+  "module.winterchecks.singular": {
+    de: "Winterdienst-Einsatz",
+    fr: "Intervention d'hiver",
+    it: "Intervento invernale",
+    en: "Winter service entry",
+  },
+  "winter.kindLabel": {
+    de: "Art des Einsatzes",
+    fr: "Type d'intervention",
+    it: "Tipo di intervento",
+    en: "Entry type",
+  },
+  "winter.date": {
+    de: "Datum",
+    fr: "Date",
+    it: "Data",
+    en: "Date",
+  },
   "calendar.subtitle": {
     de: "Termine aus Aufträgen und Wartungen, inklusive wiederkehrender Termine.",
     fr: "Rendez-vous des mandats et entretiens, y compris les échéances récurrentes.",
