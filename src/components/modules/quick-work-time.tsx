@@ -150,29 +150,46 @@ export function QuickWorkTime() {
   ).length;
   const vacationBalance =
     (Number(vacationAllowance) || 0) - yearVacationDays;
-  type DayRow = { date: string; label: string; start: string; end: string; pause: string; hours: string };
-  const dayRows: DayRow[] = [
-    ...monthReports.map(
-      (report): DayRow => ({
-        date: report.date,
-        label: report.title || '',
-        start: report.workStart,
-        end: report.workEnd,
-        pause: `${report.breakMinutes || 0} min`,
-        hours: `${formatWorkTime({ start: report.workStart, end: report.workEnd, breakMinutes: report.breakMinutes })} h`,
-      }),
-    ),
-    ...vacationDays.map(
-      (appointment): DayRow => ({
-        date: appointment.date,
-        label: appointment.title || t('quickWorkTime.vacation'),
-        start: '–',
-        end: '–',
-        pause: '–',
-        hours: t('quickWorkTime.vacation'),
-      }),
-    ),
-  ].sort((left, right) => left.date.localeCompare(right.date));
+  const daysInMonth = new Date(Number(year), monthIndex, 0).getDate();
+  const workedByDate: Record<string, number> = {};
+  const labelByDate: Record<string, string> = {};
+  monthReports.forEach((report) => {
+    workedByDate[report.date] =
+      (workedByDate[report.date] ?? 0) +
+      workedMinutes({ start: report.workStart, end: report.workEnd, breakMinutes: report.breakMinutes }) / 60;
+  });
+  vacationDays.forEach((appointment) => {
+    labelByDate[appointment.date] = appointment.title || t('quickWorkTime.vacation');
+  });
+  const weekdayName = (iso: string) =>
+    new Intl.DateTimeFormat(settings.language || 'de-CH', { weekday: 'short' }).format(
+      new Date(`${iso}T12:00:00`),
+    );
+  const monthDays = Array.from({ length: daysInMonth }, (_, index) => {
+    const iso = `${month}-${String(index + 1).padStart(2, '0')}`;
+    const weekday = new Date(`${iso}T12:00:00`).getDay();
+    return {
+      iso,
+      label: `${weekdayName(iso)} ${String(index + 1).padStart(2, '0')}.`,
+      hours: Math.round((workedByDate[iso] ?? 0) * 100) / 100,
+      absence: labelByDate[iso] ?? '',
+      weekend: weekday === 0 || weekday === 6,
+    };
+  });
+  const isoWeek = (iso: string) => {
+    const date = new Date(`${iso}T12:00:00`);
+    const day = (date.getDay() + 6) % 7;
+    date.setDate(date.getDate() + 3 - day);
+    const firstThursday = new Date(date.getFullYear(), 0, 4);
+    const firstDay = (firstThursday.getDay() + 6) % 7;
+    firstThursday.setDate(firstThursday.getDate() + 3 - firstDay);
+    return 1 + Math.round((date.getTime() - firstThursday.getTime()) / (7 * 24 * 60 * 60 * 1000));
+  };
+  const weekTotals: Record<number, number> = {};
+  monthDays.forEach((day) => {
+    const week = isoWeek(day.iso);
+    weekTotals[week] = (weekTotals[week] ?? 0) + day.hours;
+  });
   const monthLabel = new Intl.DateTimeFormat(settings.language || 'de-CH', {
     month: 'long',
     year: 'numeric',
@@ -346,64 +363,96 @@ export function QuickWorkTime() {
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm font-medium capitalize text-muted-foreground">{monthLabel}</p>
-          {dayRows.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t('quickWorkTime.noEntries')}</p>
-          ) : (
-            <div className="overflow-x-auto rounded-lg border">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b bg-muted/50 text-left">
-                    <th className="px-3 py-2 font-medium">{t('common.date')}</th>
-                    <th className="px-3 py-2 font-medium">{t('quickWorkTime.activity')}</th>
-                    <th className="px-3 py-2 font-medium">{t('quickWorkTime.fromTo')}</th>
-                    <th className="px-3 py-2 font-medium">{t('quickWorkTime.pause')}</th>
-                    <th className="px-3 py-2 text-right font-medium">h</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {dayRows.map((row) => (
-                    <tr key={`${row.date}-${row.label}-${row.start}`} className="border-b last:border-0">
-                      <td className="px-3 py-2 whitespace-nowrap">{formatDate(row.date, settings.language)}</td>
-                      <td className="px-3 py-2">{row.label}</td>
-                      <td className="px-3 py-2 whitespace-nowrap">{row.start}{row.end ? ` – ${row.end}` : ''}</td>
-                      <td className="px-3 py-2">{row.pause}</td>
-                      <td className="px-3 py-2 text-right whitespace-nowrap">{row.hours}</td>
-                    </tr>
-                  ))}
-                </tbody>
-                <tfoot>
-                  <tr className="border-t bg-muted/30 font-medium">
-                    <td className="px-3 py-2" colSpan={4}>{t('quickWorkTime.monthTotal')}</td>
-                    <td className="px-3 py-2 text-right whitespace-nowrap">{monthHours} h</td>
-                  </tr>
-                </tfoot>
-              </table>
-            </div>
-          )}
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border bg-muted/30 p-4">
-              <p className="text-2xl font-semibold">
-                {overtime > 0 ? '+' : ''}
-                {overtime} h
-              </p>
-              <p className="text-sm text-muted-foreground">{t('quickWorkTime.overtimeMonth')}</p>
-            </div>
-            <div className="rounded-xl border bg-muted/30 p-4">
-              <p className="text-2xl font-semibold">
-                {overtimeBalance > 0 ? '+' : ''}
-                {overtimeBalance} h
-              </p>
-              <p className="text-sm text-muted-foreground">{t('quickWorkTime.overtimeBalance')}</p>
-            </div>
-            <div className="rounded-xl border bg-muted/30 p-4">
-              <p className="text-2xl font-semibold">{vacationDays.length}</p>
-              <p className="text-sm text-muted-foreground">{t('quickWorkTime.vacationDays')}</p>
-            </div>
-            <div className="rounded-xl border bg-muted/30 p-4">
-              <p className="text-2xl font-semibold">{vacationBalance}</p>
-              <p className="text-sm text-muted-foreground">{t('quickWorkTime.vacationBalance')}</p>
+
+          <div className="rounded-lg border">
+            <p className="border-b bg-muted/50 px-3 py-2 text-sm font-medium">{t('quickWorkTime.workTimeBlock')}</p>
+            <dl className="divide-y text-sm">
+              <div className="flex justify-between px-3 py-2">
+                <dt className="text-muted-foreground">{t('quickWorkTime.targetHours')}</dt>
+                <dd className="font-medium">{(Number(sollHours) || 0).toFixed(2)} h</dd>
+              </div>
+              <div className="flex justify-between px-3 py-2">
+                <dt className="text-muted-foreground">{t('quickWorkTime.worked')}</dt>
+                <dd className="font-medium">{monthHours.toFixed(2)} h</dd>
+              </div>
+              <div className="flex justify-between px-3 py-2">
+                <dt className="text-muted-foreground">{t('quickWorkTime.difference')}</dt>
+                <dd className="font-medium">{overtime > 0 ? '+' : ''}{overtime.toFixed(2)} h</dd>
+              </div>
+              <div className="flex justify-between px-3 py-2">
+                <dt className="text-muted-foreground">{t('quickWorkTime.overtimeBalance')}</dt>
+                <dd className="font-medium">{overtimeBalance > 0 ? '+' : ''}{overtimeBalance.toFixed(2)} h</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div className="rounded-lg border">
+            <p className="border-b bg-muted/50 px-3 py-2 text-sm font-medium">
+              {monthLabel} – {t('quickWorkTime.days')}
+            </p>
+            <div className="grid grid-cols-7 gap-px bg-border text-center text-xs">
+              {['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((day) => (
+                <p key={day} className="bg-muted/50 py-1.5 font-medium text-muted-foreground">{day}</p>
+              ))}
+              {Array.from({ length: (new Date(`${month}-01T12:00:00`).getDay() + 6) % 7 }).map((_, index) => (
+                <div key={`empty-${index}`} className="bg-muted/20" />
+              ))}
+              {monthDays.map((day) => (
+                <div
+                  key={day.iso}
+                  className={`min-h-14 p-1 text-left ${day.weekend ? 'bg-muted/40' : 'bg-background'}`}
+                >
+                  <p className="text-[10px] text-muted-foreground">{day.iso.slice(8)}</p>
+                  {day.absence ? (
+                    <p className="text-[10px] font-medium text-sky-600">{t('quickWorkTime.vacationShort')}</p>
+                  ) : day.hours > 0 ? (
+                    <p className="text-xs font-semibold">{day.hours.toFixed(2)}</p>
+                  ) : null}
+                </div>
+              ))}
             </div>
           </div>
+
+          <div className="rounded-lg border">
+            <p className="border-b bg-muted/50 px-3 py-2 text-sm font-medium">{t('quickWorkTime.weekTotals')}</p>
+            <div className="divide-y text-sm">
+              {Object.keys(weekTotals).length === 0 ? (
+                <p className="px-3 py-2 text-muted-foreground">{t('quickWorkTime.noEntries')}</p>
+              ) : (
+                Object.entries(weekTotals)
+                  .sort(([a], [b]) => Number(a) - Number(b))
+                  .map(([week, hours]) => (
+                    <div key={week} className="flex justify-between px-3 py-2">
+                      <span className="text-muted-foreground">{t('quickWorkTime.calendarWeek')} {week}</span>
+                      <span className="font-medium">{hours.toFixed(2)} h</span>
+                    </div>
+                  ))
+              )}
+            </div>
+          </div>
+
+          <div className="rounded-lg border">
+            <p className="border-b bg-muted/50 px-3 py-2 text-sm font-medium">
+              {t('quickWorkTime.vacationQuota')} – {year}
+            </p>
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b text-left text-xs text-muted-foreground">
+                  <th className="px-3 py-2 font-medium">{t('quickWorkTime.vacationAllowance')}</th>
+                  <th className="px-3 py-2 font-medium">{t('quickWorkTime.vacationTaken')}</th>
+                  <th className="px-3 py-2 text-right font-medium">{t('quickWorkTime.vacationBalance')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td className="px-3 py-2">{Number(vacationAllowance) || 0} {t('quickWorkTime.daysUnit')}</td>
+                  <td className="px-3 py-2">{yearVacationDays} {t('quickWorkTime.daysUnit')}</td>
+                  <td className="px-3 py-2 text-right font-medium">{vacationBalance} {t('quickWorkTime.daysUnit')}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="grid gap-1.5">
               <Label htmlFor="work-soll">{t('quickWorkTime.targetHours')}</Label>
@@ -434,74 +483,6 @@ export function QuickWorkTime() {
               />
             </div>
           </div>
-        </CardContent>
-      </Card>
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between gap-3">
-          <CardTitle className="text-base">{t('quickWorkTime.month')}</CardTitle>
-          <div className="flex items-center gap-1">
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={t('quickWorkTime.previousMonth')}
-              onClick={() => shiftMonth(-1)}
-            >
-              <ChevronLeft className="size-4" aria-hidden />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-label={t('quickWorkTime.nextMonth')}
-              onClick={() => shiftMonth(1)}
-            >
-              <ChevronRight className="size-4" aria-hidden />
-            </Button>
-          </div>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <p className="text-sm font-medium capitalize text-muted-foreground">{monthLabel}</p>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="rounded-xl border bg-muted/30 p-4">
-              <p className="text-2xl font-semibold">{monthHours} h</p>
-              <p className="text-sm text-muted-foreground">{t('quickWorkTime.total')}</p>
-            </div>
-            <div className="rounded-xl border bg-muted/30 p-4">
-              <p className="text-2xl font-semibold">{vacationDays.length}</p>
-              <p className="text-sm text-muted-foreground">{t('quickWorkTime.vacationDays')}</p>
-            </div>
-          </div>
-          <div className="grid gap-1.5">
-            <Label htmlFor="work-soll">{t('quickWorkTime.targetHours')}</Label>
-            <Input
-              id="work-soll"
-              type="number"
-              min="0"
-              step="0.5"
-              value={sollHours}
-              onChange={(event) => {
-                setSollHours(event.target.value);
-                window.localStorage.setItem('workTime.sollHours', event.target.value);
-              }}
-            />
-          </div>
-          <div className="rounded-xl border bg-muted/30 p-4">
-            <p className="text-2xl font-semibold">
-              {overtime > 0 ? '+' : ''}
-              {overtime} h
-            </p>
-            <p className="text-sm text-muted-foreground">{t('quickWorkTime.overtime')}</p>
-          </div>
-          {vacationDays.length > 0 ? (
-            <div className="space-y-1">
-              {vacationDays
-                .sort((left, right) => left.date.localeCompare(right.date))
-                .map((appointment) => (
-                  <p key={appointment.id} className="text-sm text-muted-foreground">
-                    {formatDate(appointment.date, settings.language)} – {appointment.title || t('quickWorkTime.vacation')}
-                  </p>
-                ))}
-            </div>
-          ) : null}
         </CardContent>
       </Card>
       <Card>
