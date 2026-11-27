@@ -78,7 +78,8 @@ export type NavGroup =
   | "documents"
   | "analytics"
   | "users"
-  | "admin";
+  | "admin"
+  | "system";
 
 export interface ModuleDefinition {
   key: ModuleKey;
@@ -792,7 +793,7 @@ export const MODULES: ModuleDefinition[] = [
     key: "trash",
     path: "/trash",
     icon: Trash2,
-    group: "admin",
+    group: "system",
     labelKey: "module.trash",
     singularKey: "module.trash",
   },
@@ -800,7 +801,7 @@ export const MODULES: ModuleDefinition[] = [
     key: "help",
     path: "/help",
     icon: LifeBuoy,
-    group: "admin",
+    group: "system",
     labelKey: "module.help",
     singularKey: "module.help",
   },
@@ -842,6 +843,7 @@ export const NAV_GROUPS: NavGroupDefinition[] = [
   { key: "analytics", labelKey: "nav.analytics", icon: FileSpreadsheet },
   { key: "users", labelKey: "nav.users", icon: UserCog },
   { key: "admin", labelKey: "nav.admin", icon: Settings },
+  { key: "system", labelKey: "nav.system", icon: LifeBuoy },
 ];
 
 /** Ordner, in dem die aufgerufene Seite liegt - fuer das automatische Aufklappen. */
