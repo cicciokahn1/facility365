@@ -3519,6 +3519,12 @@ export const dictionary = {
     it: "giorni",
     en: "days",
   },
+  "quickWorkTime.addVacation": {
+    de: "Ferien eintragen",
+    fr: "Saisir des vacances",
+    it: "Registra ferie",
+    en: "Add vacation",
+  },
   "dashboard.overdue": {
     de: "überfällig",
     fr: "en retard",

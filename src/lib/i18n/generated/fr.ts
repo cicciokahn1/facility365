@@ -731,6 +731,7 @@ export const table: Record<string, string> = {
   "quickWorkTime.vacationQuota": "Contingent de vacances",
   "quickWorkTime.vacationTaken": "Pris",
   "quickWorkTime.daysUnit": "jours",
+  "quickWorkTime.addVacation": "Saisir des vacances",
   "dashboard.overdue": "en retard",
   "dashboard.emptyState": "Aucune donnée. Commencez par un client ou un immeuble.",
   "smart.objectView": "Vue d’ensemble de l’objet",

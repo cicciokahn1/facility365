@@ -36,6 +36,7 @@ export function QuickWorkTime() {
   const { settings } = useSettings();
   const { create, remove, update } = useCollection('reports');
   const appointments = useCollectionItems('appointments');
+  const appointmentsStore = useCollection('appointments');
   const reports = useCollectionItems('reports');
   const [weekStart, setWeekStart] = useState(() => mondayOf(today()));
   const [date, setDate] = useState(today());
@@ -49,6 +50,7 @@ export function QuickWorkTime() {
     if (typeof window === 'undefined') return '168';
     return window.localStorage.getItem('workTime.sollHours') ?? '168';
   });
+  const [vacationDate, setVacationDate] = useState(today());
   const [vacationAllowance, setVacationAllowance] = useState(() => {
     if (typeof window === 'undefined') return '25';
     return window.localStorage.getItem('workTime.vacationAllowance') ?? '25';
@@ -190,6 +192,31 @@ export function QuickWorkTime() {
     const week = isoWeek(day.iso);
     weekTotals[week] = (weekTotals[week] ?? 0) + day.hours;
   });
+  const addVacation = () => {
+    if (!vacationDate) return;
+    appointmentsStore.create(
+      {
+        title: t('quickWorkTime.vacation'),
+        type: 'absence',
+        status: 'done',
+        date: vacationDate,
+        timeStart: '',
+        timeEnd: '',
+        location: '',
+        assignee: settings.profileName || settings.companyName,
+        assigneeUserId: '',
+        customerId: '',
+        propertyId: '',
+        buildingId: '',
+        roomId: '',
+        assetId: '',
+        outdoorAreaId: '',
+        description: '',
+      },
+      settings.profileName || settings.companyName,
+    );
+  };
+
   const monthLabel = new Intl.DateTimeFormat(settings.language || 'de-CH', {
     month: 'long',
     year: 'numeric',
@@ -388,28 +415,50 @@ export function QuickWorkTime() {
 
           <div className="rounded-lg border">
             <p className="border-b bg-muted/50 px-3 py-2 text-sm font-medium">
-              {monthLabel} – {t('quickWorkTime.days')}
+              {monthLabel}
             </p>
-            <div className="grid grid-cols-7 gap-px bg-border text-center text-xs">
-              {['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((day) => (
-                <p key={day} className="bg-muted/50 py-1.5 font-medium text-muted-foreground">{day}</p>
-              ))}
-              {Array.from({ length: (new Date(`${month}-01T12:00:00`).getDay() + 6) % 7 }).map((_, index) => (
-                <div key={`empty-${index}`} className="bg-muted/20" />
-              ))}
+            <div className="divide-y text-sm">
               {monthDays.map((day) => (
                 <div
                   key={day.iso}
-                  className={`min-h-14 p-1 text-left ${day.weekend ? 'bg-muted/40' : 'bg-background'}`}
+                  className={`flex items-center justify-between gap-3 px-3 py-2 ${day.weekend ? 'bg-muted/50' : ''}`}
                 >
-                  <p className="text-[10px] text-muted-foreground">{day.iso.slice(8)}</p>
+                  <span className="whitespace-nowrap text-muted-foreground">{day.label}</span>
                   {day.absence ? (
-                    <p className="text-[10px] font-medium text-sky-600">{t('quickWorkTime.vacationShort')}</p>
-                  ) : day.hours > 0 ? (
-                    <p className="text-xs font-semibold">{day.hours.toFixed(2)}</p>
-                  ) : null}
+                    <span className="text-sm font-medium text-sky-600">{day.absence}</span>
+                  ) : (
+                    day.hours > 0 && (
+                      <span className="flex-1">
+                        <span
+                          className="inline-block h-3 rounded-sm bg-sky-500 align-middle"
+                          style={{ width: `${Math.min(100, (day.hours / 12) * 100)}%` }}
+                        />
+                      </span>
+                    )
+                  )}
+                  <span className="w-16 text-right font-medium tabular-nums">
+                    {day.hours > 0 ? day.hours.toFixed(2) : '0.00'}
+                  </span>
                 </div>
               ))}
+            </div>
+          </div>
+
+          <div className="rounded-lg border">
+            <p className="border-b bg-muted/50 px-3 py-2 text-sm font-medium">{t('quickWorkTime.addVacation')}</p>
+            <div className="flex items-end gap-3 p-3">
+              <div className="grid flex-1 gap-1.5">
+                <Label htmlFor="vacation-date">{t('common.date')}</Label>
+                <Input
+                  id="vacation-date"
+                  type="date"
+                  value={vacationDate}
+                  onChange={(event) => setVacationDate(event.target.value)}
+                />
+              </div>
+              <Button type="button" onClick={addVacation} disabled={!vacationDate}>
+                {t('quickWorkTime.addVacation')}
+              </Button>
             </div>
           </div>
 
