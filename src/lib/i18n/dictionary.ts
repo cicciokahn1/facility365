@@ -3525,6 +3525,30 @@ export const dictionary = {
     it: "Registra ferie",
     en: "Add vacation",
   },
+  "quickWorkTime.from": {
+    de: "Von",
+    fr: "De",
+    it: "Da",
+    en: "From",
+  },
+  "quickWorkTime.to": {
+    de: "Bis",
+    fr: "À",
+    it: "A",
+    en: "To",
+  },
+  "quickWorkTime.halfDay": {
+    de: "halber Tag",
+    fr: "demi-journée",
+    it: "mezza giornata",
+    en: "half day",
+  },
+  "quickWorkTime.vacationHalfTitle": {
+    de: "Ferien (halber Tag)",
+    fr: "Vacances (demi-journée)",
+    it: "Ferie (mezza giornata)",
+    en: "Vacation (half day)",
+  },
   "dashboard.overdue": {
     de: "überfällig",
     fr: "en retard",

@@ -50,7 +50,9 @@ export function QuickWorkTime() {
     if (typeof window === 'undefined') return '168';
     return window.localStorage.getItem('workTime.sollHours') ?? '168';
   });
-  const [vacationDate, setVacationDate] = useState(today());
+  const [vacationFrom, setVacationFrom] = useState(today());
+  const [vacationTo, setVacationTo] = useState(today());
+  const [vacationHalf, setVacationHalf] = useState(false);
   const [vacationAllowance, setVacationAllowance] = useState(() => {
     if (typeof window === 'undefined') return '25';
     return window.localStorage.getItem('workTime.vacationAllowance') ?? '25';
@@ -106,10 +108,13 @@ export function QuickWorkTime() {
     0,
   );
   const monthHours = Math.round((monthMinutes / 60) * 100) / 100;
-  const vacationDays = appointments.filter((appointment) => {
+  const vacationEntries = appointments.filter((appointment) => {
     const own = !settings.profileName || appointment.assignee === settings.profileName;
-    return own && appointment.type === 'absence' && appointment.date.startsWith(month);
+    return own && appointment.type === 'absence';
   });
+  const vacationWeight = (appointment: (typeof vacationEntries)[number]) =>
+    appointment.title.toLowerCase().includes('halb') ? 0.5 : 1;
+  const vacationDays = vacationEntries.filter((appointment) => appointment.date.startsWith(month));
   const overtime = Math.round((monthHours - (Number(sollHours) || 0)) * 100) / 100;
   const year = month.slice(0, 4);
   const isOwnEntry = (author: string) => !settings.profileName || author === settings.profileName;
@@ -144,12 +149,9 @@ export function QuickWorkTime() {
   const overtimeBalance = Math.round(
     (yearHours.reduce((sum, hours) => sum + hours, 0) - (Number(sollHours) || 0) * monthIndex) * 100,
   ) / 100;
-  const yearVacationDays = appointments.filter(
-    (appointment) =>
-      isOwnEntry(appointment.assignee) &&
-      appointment.type === 'absence' &&
-      appointment.date.startsWith(year),
-  ).length;
+  const yearVacationDays = vacationEntries
+    .filter((appointment) => appointment.date.startsWith(year))
+    .reduce((sum, appointment) => sum + vacationWeight(appointment), 0);
   const vacationBalance =
     (Number(vacationAllowance) || 0) - yearVacationDays;
   const daysInMonth = new Date(Number(year), monthIndex, 0).getDate();
@@ -193,28 +195,35 @@ export function QuickWorkTime() {
     weekTotals[week] = (weekTotals[week] ?? 0) + day.hours;
   });
   const addVacation = () => {
-    if (!vacationDate) return;
-    appointmentsStore.create(
-      {
-        title: t('quickWorkTime.vacation'),
-        type: 'absence',
-        status: 'done',
-        date: vacationDate,
-        timeStart: '',
-        timeEnd: '',
-        location: '',
-        assignee: settings.profileName || settings.companyName,
-        assigneeUserId: '',
-        customerId: '',
-        propertyId: '',
-        buildingId: '',
-        roomId: '',
-        assetId: '',
-        outdoorAreaId: '',
-        description: '',
-      },
-      settings.profileName || settings.companyName,
-    );
+    if (!vacationFrom || !vacationTo) return;
+    const title = vacationHalf
+      ? t('quickWorkTime.vacationHalfTitle')
+      : t('quickWorkTime.vacation');
+    const start = new Date(`${vacationFrom}T12:00:00`);
+    const end = new Date(`${vacationTo}T12:00:00`);
+    for (let day = new Date(start); day <= end; day.setDate(day.getDate() + 1)) {
+      appointmentsStore.create(
+        {
+          title,
+          type: 'absence',
+          status: 'done',
+          date: day.toISOString().slice(0, 10),
+          timeStart: '',
+          timeEnd: '',
+          location: '',
+          assignee: settings.profileName || settings.companyName,
+          assigneeUserId: '',
+          customerId: '',
+          propertyId: '',
+          buildingId: '',
+          roomId: '',
+          assetId: '',
+          outdoorAreaId: '',
+          description: '',
+        },
+        settings.profileName || settings.companyName,
+      );
+    }
   };
 
   const monthLabel = new Intl.DateTimeFormat(settings.language || 'de-CH', {
@@ -446,17 +455,34 @@ export function QuickWorkTime() {
 
           <div className="rounded-lg border">
             <p className="border-b bg-muted/50 px-3 py-2 text-sm font-medium">{t('quickWorkTime.addVacation')}</p>
-            <div className="flex items-end gap-3 p-3">
+            <div className="flex flex-wrap items-end gap-3 p-3">
               <div className="grid flex-1 gap-1.5">
-                <Label htmlFor="vacation-date">{t('common.date')}</Label>
+                <Label htmlFor="vacation-from">{t('quickWorkTime.from')}</Label>
                 <Input
-                  id="vacation-date"
+                  id="vacation-from"
                   type="date"
-                  value={vacationDate}
-                  onChange={(event) => setVacationDate(event.target.value)}
+                  value={vacationFrom}
+                  onChange={(event) => setVacationFrom(event.target.value)}
                 />
               </div>
-              <Button type="button" onClick={addVacation} disabled={!vacationDate}>
+              <div className="grid flex-1 gap-1.5">
+                <Label htmlFor="vacation-to">{t('quickWorkTime.to')}</Label>
+                <Input
+                  id="vacation-to"
+                  type="date"
+                  value={vacationTo}
+                  onChange={(event) => setVacationTo(event.target.value)}
+                />
+              </div>
+              <label className="flex items-center gap-2 pb-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={vacationHalf}
+                  onChange={(event) => setVacationHalf(event.target.checked)}
+                />
+                {t('quickWorkTime.halfDay')}
+              </label>
+              <Button type="button" onClick={addVacation} disabled={!vacationFrom || !vacationTo}>
                 {t('quickWorkTime.addVacation')}
               </Button>
             </div>
