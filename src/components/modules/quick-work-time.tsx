@@ -52,7 +52,7 @@ export function QuickWorkTime() {
   });
   const [vacationFrom, setVacationFrom] = useState(today());
   const [vacationTo, setVacationTo] = useState(today());
-  const [vacationHalf, setVacationHalf] = useState(false);
+  const [absenceType, setAbsenceType] = useState<'vacation' | 'vacationHalf' | 'sick' | 'accident' | 'military' | 'personal'>('vacation');
   const [vacationAllowance, setVacationAllowance] = useState(() => {
     if (typeof window === 'undefined') return '25';
     return window.localStorage.getItem('workTime.vacationAllowance') ?? '25';
@@ -112,8 +112,13 @@ export function QuickWorkTime() {
     const own = !settings.profileName || appointment.assignee === settings.profileName;
     return own && appointment.type === 'absence';
   });
+  const isVacation = (appointment: (typeof vacationEntries)[number]) =>
+    (appointment.description ?? 'vacation').startsWith('vacation');
   const vacationWeight = (appointment: (typeof vacationEntries)[number]) =>
-    appointment.title.toLowerCase().includes('halb') ? 0.5 : 1;
+    appointment.description === 'vacationHalf' ||
+    (appointment.description === '' && appointment.title.toLowerCase().includes('halb'))
+      ? 0.5
+      : 1;
   const vacationDays = vacationEntries.filter((appointment) => appointment.date.startsWith(month));
   const overtime = Math.round((monthHours - (Number(sollHours) || 0)) * 100) / 100;
   const year = month.slice(0, 4);
@@ -150,8 +155,16 @@ export function QuickWorkTime() {
     (yearHours.reduce((sum, hours) => sum + hours, 0) - (Number(sollHours) || 0) * monthIndex) * 100,
   ) / 100;
   const yearVacationDays = vacationEntries
-    .filter((appointment) => appointment.date.startsWith(year))
+    .filter((appointment) => appointment.date.startsWith(year) && isVacation(appointment))
     .reduce((sum, appointment) => sum + vacationWeight(appointment), 0);
+  const yearSickDays = vacationEntries
+    .filter((appointment) => appointment.date.startsWith(year) && appointment.description === 'sick')
+    .length;
+  const yearOtherAbsences = vacationEntries
+    .filter(
+      (appointment) =>
+        appointment.date.startsWith(year) && appointment.description && !isVacation(appointment),
+    ).length;
   const vacationBalance =
     (Number(vacationAllowance) || 0) - yearVacationDays;
   const daysInMonth = new Date(Number(year), monthIndex, 0).getDate();
@@ -194,11 +207,17 @@ export function QuickWorkTime() {
     const week = isoWeek(day.iso);
     weekTotals[week] = (weekTotals[week] ?? 0) + day.hours;
   });
+  const ABSENCE_TITLES: Record<typeof absenceType, string> = {
+    vacation: t('quickWorkTime.absence.vacation'),
+    vacationHalf: t('quickWorkTime.absence.vacationHalf'),
+    sick: t('quickWorkTime.absence.sick'),
+    accident: t('quickWorkTime.absence.accident'),
+    military: t('quickWorkTime.absence.military'),
+    personal: t('quickWorkTime.absence.personal'),
+  };
   const addVacation = () => {
     if (!vacationFrom || !vacationTo) return;
-    const title = vacationHalf
-      ? t('quickWorkTime.vacationHalfTitle')
-      : t('quickWorkTime.vacation');
+    const title = ABSENCE_TITLES[absenceType];
     const start = new Date(`${vacationFrom}T12:00:00`);
     const end = new Date(`${vacationTo}T12:00:00`);
     for (let day = new Date(start); day <= end; day.setDate(day.getDate() + 1)) {
@@ -219,7 +238,7 @@ export function QuickWorkTime() {
           roomId: '',
           assetId: '',
           outdoorAreaId: '',
-          description: '',
+          description: absenceType,
         },
         settings.profileName || settings.companyName,
       );
@@ -474,14 +493,22 @@ export function QuickWorkTime() {
                   onChange={(event) => setVacationTo(event.target.value)}
                 />
               </div>
-              <label className="flex items-center gap-2 pb-2 text-sm">
-                <input
-                  type="checkbox"
-                  checked={vacationHalf}
-                  onChange={(event) => setVacationHalf(event.target.checked)}
-                />
-                {t('quickWorkTime.halfDay')}
-              </label>
+              <div className="grid flex-1 gap-1.5">
+                <Label htmlFor="absence-type">{t('quickWorkTime.absenceType')}</Label>
+                <select
+                  id="absence-type"
+                  className="rounded-md border bg-background px-3 py-2 text-sm"
+                  value={absenceType}
+                  onChange={(event) => setAbsenceType(event.target.value as typeof absenceType)}
+                >
+                  <option value="vacation">{t('quickWorkTime.absence.vacation')}</option>
+                  <option value="vacationHalf">{t('quickWorkTime.absence.vacationHalf')}</option>
+                  <option value="sick">{t('quickWorkTime.absence.sick')}</option>
+                  <option value="accident">{t('quickWorkTime.absence.accident')}</option>
+                  <option value="military">{t('quickWorkTime.absence.military')}</option>
+                  <option value="personal">{t('quickWorkTime.absence.personal')}</option>
+                </select>
+              </div>
               <Button type="button" onClick={addVacation} disabled={!vacationFrom || !vacationTo}>
                 {t('quickWorkTime.addVacation')}
               </Button>
@@ -523,6 +550,16 @@ export function QuickWorkTime() {
                   <td className="px-3 py-2">{Number(vacationAllowance) || 0} {t('quickWorkTime.daysUnit')}</td>
                   <td className="px-3 py-2">{yearVacationDays} {t('quickWorkTime.daysUnit')}</td>
                   <td className="px-3 py-2 text-right font-medium">{vacationBalance} {t('quickWorkTime.daysUnit')}</td>
+                </tr>
+                <tr className="border-t">
+                  <td className="px-3 py-2">{t('quickWorkTime.absence.sick')}</td>
+                  <td className="px-3 py-2">{yearSickDays} {t('quickWorkTime.daysUnit')}</td>
+                  <td className="px-3 py-2 text-right text-muted-foreground">–</td>
+                </tr>
+                <tr className="border-t">
+                  <td className="px-3 py-2">{t('quickWorkTime.otherAbsences')}</td>
+                  <td className="px-3 py-2">{yearOtherAbsences} {t('quickWorkTime.daysUnit')}</td>
+                  <td className="px-3 py-2 text-right text-muted-foreground">–</td>
                 </tr>
               </tbody>
             </table>
