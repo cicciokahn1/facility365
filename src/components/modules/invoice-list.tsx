@@ -110,6 +110,12 @@ export function InvoiceList() {
     ['sent', 'inReview', 'approved', 'overdue'].includes(effectiveStatus(invoice, today)),
   );
   const openTotal = openItems.reduce((sum, invoice) => sum + gross(invoice), 0);
+  const overdueItems = openItems.filter(
+    (invoice) => effectiveStatus(invoice, today) === 'overdue',
+  );
+  const overdueTotal = overdueItems.reduce((sum, invoice) => sum + gross(invoice), 0);
+  const paidItems = yearItems.filter((invoice) => invoice.status === 'paid');
+  const paidTotal = paidItems.reduce((sum, invoice) => sum + gross(invoice), 0);
   const yearTotal = yearItems.reduce(
     (sum, invoice) =>
       invoice.status === 'cancelled' ? sum : sum + gross(invoice),
@@ -220,7 +226,22 @@ export function InvoiceList() {
         ) : null}
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <Card className={cn(overdueTotal > 0 && 'border-destructive/60 bg-destructive/10')}>
+          <CardHeader className="pb-1">
+            <CardTitle className="text-sm text-destructive">
+              {t('invoice.overdueTotal')}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-semibold">
+              {formatMoney(overdueTotal, settings.currency)}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {overdueItems.length} {t('invoice.count')}
+            </p>
+          </CardContent>
+        </Card>
         <Card className="border-warning/60 bg-warning/10">
           <CardHeader className="pb-1">
             <CardTitle className="text-sm text-warning-foreground">
@@ -233,6 +254,19 @@ export function InvoiceList() {
             </p>
             <p className="text-xs text-muted-foreground">
               {openItems.length} {t('invoice.count')}
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-1">
+            <CardTitle className="text-sm">{t('invoice.paidTotal')}</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <p className="text-2xl font-semibold">
+              {formatMoney(paidTotal, settings.currency)}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {paidItems.length} {t('invoice.count')} · {year}
             </p>
           </CardContent>
         </Card>
