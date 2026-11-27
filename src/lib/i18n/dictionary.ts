@@ -6192,6 +6192,24 @@ export const dictionary = {
     it: "Rapporto giro tecnico",
     en: "Technical walkthrough report",
   },
+  "walkthrough.allOk": {
+    de: "Alles i.O.",
+    fr: "Tout OK",
+    it: "Tutto OK",
+    en: "All OK",
+  },
+  "walkthrough.details": {
+    de: "Mangel / Details",
+    fr: "Défaut / Détails",
+    it: "Difetto / Dettagli",
+    en: "Defect / Details",
+  },
+  "walkthrough.remarksPlaceholder": {
+    de: "Bemerkung / Abweichung",
+    fr: "Remarque / écart",
+    it: "Nota / deviazione",
+    en: "Remark / deviation",
+  },
   "audit.location": { de: "Standort", fr: "Site", it: "Sede", en: "Location" },
   "audit.period": {
     de: "Zeitraum",

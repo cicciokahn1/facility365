@@ -74,6 +74,7 @@ export function AuditView({ mode = 'audit' }: { mode?: 'audit' | 'walkthrough' }
   const [walkthroughNotes, setWalkthroughNotes] = useState<Record<string, string>>({});
   const [walkthroughPhotos, setWalkthroughPhotos] = useState<Record<string, Photo[]>>({});
   const [walkthroughSaved, setWalkthroughSaved] = useState(false);
+  const [walkthroughOpen, setWalkthroughOpen] = useState<Record<string, boolean>>({});
   const [templateJson, setTemplateJson] = useState(() =>
     JSON.stringify(settings.technicalChecklistTemplates ?? {}, null, 2),
   );
@@ -501,6 +502,31 @@ export function AuditView({ mode = 'audit' }: { mode?: 'audit' | 'walkthrough' }
                       <span className="text-xs text-muted-foreground">Frühere Messwerte vorhanden</span>
                     ) : null}
                   </div>
+                  <div className="mb-3 flex flex-wrap items-center gap-2">
+                    <Button
+                      type="button"
+                      variant={checkpoints.every((checkpoint) => (walkthroughValues[asset.id]?.[checkpoint.key] ?? '') === 'OK') ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() =>
+                        setWalkthroughValues((current) => ({
+                          ...current,
+                          [asset.id]: Object.fromEntries(checkpoints.map((checkpoint) => [checkpoint.key, 'OK'])),
+                        }))
+                      }
+                    >
+                      {t('walkthrough.allOk')}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant={walkthroughOpen[asset.id] ? 'default' : 'outline'}
+                      size="sm"
+                      onClick={() => setWalkthroughOpen((current) => ({ ...current, [asset.id]: !current[asset.id] }))}
+                    >
+                      {t('walkthrough.details')}
+                    </Button>
+                  </div>
+                  {walkthroughOpen[asset.id] || !checkpoints.every((checkpoint) => (walkthroughValues[asset.id]?.[checkpoint.key] ?? '') === 'OK') ? (
+                  <>
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                     {checkpoints.map((checkpoint) => (
                       <div key={checkpoint.key} className="flex flex-col gap-1.5">
@@ -528,7 +554,7 @@ export function AuditView({ mode = 'audit' }: { mode?: 'audit' | 'walkthrough' }
                   </div>
                   <Textarea
                     className="mt-3"
-                    placeholder="Bemerkung / Abweichung"
+                    placeholder={t('walkthrough.remarksPlaceholder')}
                     value={walkthroughNotes[asset.id] ?? ''}
                     onChange={(event) =>
                       setWalkthroughNotes((current) => ({ ...current, [asset.id]: event.target.value }))
@@ -564,6 +590,8 @@ export function AuditView({ mode = 'audit' }: { mode?: 'audit' | 'walkthrough' }
                       Wartung
                     </Button>
                   </div>
+                  </>
+                  ) : null}
                 </div>
               );
             })
