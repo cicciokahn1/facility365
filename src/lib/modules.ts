@@ -843,7 +843,7 @@ export const NAV_GROUPS: NavGroupDefinition[] = [
   { key: "analytics", labelKey: "nav.analytics", icon: FileSpreadsheet },
   { key: "users", labelKey: "nav.users", icon: UserCog },
   { key: "admin", labelKey: "nav.admin", icon: Settings },
-  { key: "system", labelKey: "nav.system", icon: LifeBuoy },
+  { key: "system", labelKey: "nav.system", icon: LifeBuoy, flat: true },
 ];
 
 /** Ordner, in dem die aufgerufene Seite liegt - fuer das automatische Aufklappen. */
