@@ -646,7 +646,7 @@ export const MODULES: ModuleDefinition[] = [
     collection: "quotes",
     path: "/quotes",
     icon: FileSpreadsheet,
-    group: "documents",
+    group: "admin",
     labelKey: "module.quotes",
     singularKey: "module.quotes.singular",
   },
