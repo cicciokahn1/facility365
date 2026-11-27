@@ -3369,6 +3369,48 @@ export const dictionary = {
     it: "Settimana successiva",
     en: "Next week",
   },
+  "quickWorkTime.month": {
+    de: "Monatsüberblick",
+    fr: "Aperçu du mois",
+    it: "Panoramica mensile",
+    en: "Monthly overview",
+  },
+  "quickWorkTime.previousMonth": {
+    de: "Vorheriger Monat",
+    fr: "Mois précédent",
+    it: "Mese precedente",
+    en: "Previous month",
+  },
+  "quickWorkTime.nextMonth": {
+    de: "Nächster Monat",
+    fr: "Mois suivant",
+    it: "Mese successivo",
+    en: "Next month",
+  },
+  "quickWorkTime.vacationDays": {
+    de: "Ferientage",
+    fr: "Jours de vacances",
+    it: "Giorni di ferie",
+    en: "Vacation days",
+  },
+  "quickWorkTime.vacation": {
+    de: "Ferien / Absenz",
+    fr: "Vacances / absence",
+    it: "Ferie / assenza",
+    en: "Vacation / absence",
+  },
+  "quickWorkTime.targetHours": {
+    de: "Soll-Stunden im Monat",
+    fr: "Heures prévues par mois",
+    it: "Ore previste al mese",
+    en: "Target hours per month",
+  },
+  "quickWorkTime.overtime": {
+    de: "Überzeit",
+    fr: "Heures supplémentaires",
+    it: "Ore straordinarie",
+    en: "Overtime",
+  },
   "dashboard.overdue": {
     de: "überfällig",
     fr: "en retard",

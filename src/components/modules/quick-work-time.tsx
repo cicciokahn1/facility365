@@ -35,6 +35,7 @@ export function QuickWorkTime() {
   const router = useRouter();
   const { settings } = useSettings();
   const { create, remove, update } = useCollection('reports');
+  const appointments = useCollectionItems('appointments');
   const reports = useCollectionItems('reports');
   const [weekStart, setWeekStart] = useState(() => mondayOf(today()));
   const [date, setDate] = useState(today());
@@ -43,6 +44,11 @@ export function QuickWorkTime() {
   const [breakMinutes, setBreakMinutes] = useState('0');
   const [title, setTitle] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [month, setMonth] = useState(() => today().slice(0, 7));
+  const [sollHours, setSollHours] = useState(() => {
+    if (typeof window === 'undefined') return '168';
+    return window.localStorage.getItem('workTime.sollHours') ?? '168';
+  });
   const weekEnd = addDays(weekStart, 6);
   const entries = reports.filter((report) => {
     const own = !settings.profileName || report.author === settings.profileName;
@@ -69,6 +75,45 @@ export function QuickWorkTime() {
     0,
   );
   const totalHours = Math.round((totalMinutes / 60) * 100) / 100;
+
+  const monthReports = reports.filter((report) => {
+    const own = !settings.profileName || report.author === settings.profileName;
+    return (
+      own &&
+      !report.orderId &&
+      hasWorkTime({
+        start: report.workStart,
+        end: report.workEnd,
+        breakMinutes: report.breakMinutes,
+      }) &&
+      report.date.startsWith(month)
+    );
+  });
+  const monthMinutes = monthReports.reduce(
+    (sum, report) =>
+      sum +
+      workedMinutes({
+        start: report.workStart,
+        end: report.workEnd,
+        breakMinutes: report.breakMinutes,
+      }),
+    0,
+  );
+  const monthHours = Math.round((monthMinutes / 60) * 100) / 100;
+  const vacationDays = appointments.filter((appointment) => {
+    const own = !settings.profileName || appointment.assignee === settings.profileName;
+    return own && appointment.type === 'absence' && appointment.date.startsWith(month);
+  });
+  const overtime = Math.round((monthHours - (Number(sollHours) || 0)) * 100) / 100;
+  const monthLabel = new Intl.DateTimeFormat(settings.language || 'de-CH', {
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(`${month}-15T12:00:00`));
+  const shiftMonth = (delta: number) => {
+    const date = new Date(`${month}-15T12:00:00`);
+    date.setMonth(date.getMonth() + delta);
+    setMonth(date.toISOString().slice(0, 7));
+  };
 
   const resetForm = () => {
     setEditingId(null);
@@ -207,6 +252,74 @@ export function QuickWorkTime() {
                 ))
             )}
           </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-3">
+          <CardTitle className="text-base">{t('quickWorkTime.month')}</CardTitle>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={t('quickWorkTime.previousMonth')}
+              onClick={() => shiftMonth(-1)}
+            >
+              <ChevronLeft className="size-4" aria-hidden />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={t('quickWorkTime.nextMonth')}
+              onClick={() => shiftMonth(1)}
+            >
+              <ChevronRight className="size-4" aria-hidden />
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm font-medium capitalize text-muted-foreground">{monthLabel}</p>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-xl border bg-muted/30 p-4">
+              <p className="text-2xl font-semibold">{monthHours} h</p>
+              <p className="text-sm text-muted-foreground">{t('quickWorkTime.total')}</p>
+            </div>
+            <div className="rounded-xl border bg-muted/30 p-4">
+              <p className="text-2xl font-semibold">{vacationDays.length}</p>
+              <p className="text-sm text-muted-foreground">{t('quickWorkTime.vacationDays')}</p>
+            </div>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="work-soll">{t('quickWorkTime.targetHours')}</Label>
+            <Input
+              id="work-soll"
+              type="number"
+              min="0"
+              step="0.5"
+              value={sollHours}
+              onChange={(event) => {
+                setSollHours(event.target.value);
+                window.localStorage.setItem('workTime.sollHours', event.target.value);
+              }}
+            />
+          </div>
+          <div className="rounded-xl border bg-muted/30 p-4">
+            <p className="text-2xl font-semibold">
+              {overtime > 0 ? '+' : ''}
+              {overtime} h
+            </p>
+            <p className="text-sm text-muted-foreground">{t('quickWorkTime.overtime')}</p>
+          </div>
+          {vacationDays.length > 0 ? (
+            <div className="space-y-1">
+              {vacationDays
+                .sort((left, right) => left.date.localeCompare(right.date))
+                .map((appointment) => (
+                  <p key={appointment.id} className="text-sm text-muted-foreground">
+                    {formatDate(appointment.date, settings.language)} – {appointment.title || t('quickWorkTime.vacation')}
+                  </p>
+                ))}
+            </div>
+          ) : null}
         </CardContent>
       </Card>
       <Card>
