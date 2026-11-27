@@ -444,7 +444,7 @@ export const MODULES: ModuleDefinition[] = [
     collection: "parking",
     path: "/parking",
     icon: MapPin,
-    group: "operations",
+    group: "outdoor",
     labelKey: "module.parking",
     singularKey: "module.parking.singular",
   },
