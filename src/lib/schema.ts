@@ -399,6 +399,8 @@ export const DOCUMENT_CATEGORY_OPTIONS: SelectOption[] = [
   option("warranty", "documentCategory.warranty"),
   option("plan", "documentCategory.plan"),
   option("inspection", "documentCategory.inspection"),
+  option("safetySheet", "documentCategory.safetySheet"),
+  option("operatingInstruction", "documentCategory.operatingInstruction"),
   option("photo", "documentCategory.photo"),
   option("other", "documentCategory.other"),
 ];

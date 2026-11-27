@@ -1803,6 +1803,18 @@ export const dictionary = {
     it: "Rapporto di controllo",
     en: "Inspection report",
   },
+  "documentCategory.safetySheet": {
+    de: "Sicherheitsdatenblatt",
+    fr: "Fiche de sécurité",
+    it: "Scheda di sicurezza",
+    en: "Safety data sheet",
+  },
+  "documentCategory.operatingInstruction": {
+    de: "Betriebsanweisung",
+    fr: "Instruction de service",
+    it: "Istruzione operativa",
+    en: "Operating instruction",
+  },
   "documentCategory.photo": {
     de: "Foto",
     fr: "Photo",
