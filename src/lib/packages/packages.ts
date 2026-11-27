@@ -73,6 +73,7 @@ export const OPTIONAL_MODULES: ModuleKey[] = [
   'invoices',
   'analytics',
   'portal',
+  'microsoft',
   'oncall',
   'oncallperiods',
   'oncallincidents',

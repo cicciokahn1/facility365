@@ -41,8 +41,8 @@ const ADDON_DESC: Partial<Record<ModuleKey, string>> = {
   waste: 'Entsorgungsstellen mit Abfallart und Aushang zum Ausdrucken.',
   tools: 'Werkzeuge ausleihen, zurückgeben und zuordnen.',
   stock: 'Lagerbestände mit Mindestmenge und automatischem Abbruch.',
-  visitors: 'Besucher ein- und auschecken und Parkplätze zuweisen.',
-  parking: 'Parkplätze vergeben und verwalten (Aussenbereich).',
+  visitors: 'Besucher ein-/auschecken und Parkplätze vergeben – beides in einem Modul.',
+  microsoft: 'Outlook/M365: Mails einer Liegenschaft zuordnen und Termine abgleichen.',
   workTimes: 'Monatsblatt mit Stunden, Ferien, Absenzen und Überzeit.',
   energy: 'Zähler und Verbräuche von Strom, Wasser, Gas und Wärme erfassen.',
   solarplants: 'Solaranlagen mit Leistung, Einweisung und Dokumenten verwalten.',
@@ -115,8 +115,10 @@ export default function PricingPage() {
   );
 
   /** Live-Preisschaetzung: Paket-Monatspreis + gewaehlte Zusatzmodule. */
+  /** Besucher & Parkplaetze werden als ein kombiniertes Zusatzmodul angeboten:
+      der Preis von 'visitors' gilt fuer beide, 'parking' zaehlt nicht extra. */
   const addonMonthly = selectedAddons.reduce(
-    (sum, module) => sum + (ADDON_PRICES[module] ?? 0),
+    (sum, module) => sum + (module === 'parking' ? 0 : (ADDON_PRICES[module] ?? 0)),
     0,
   );
   const packageMonthly = monthlyPrice(selectedPackage);
@@ -139,9 +141,13 @@ export default function PricingPage() {
   };
 
   const toggleAddon = (module: ModuleKey, checked: boolean) =>
-    setSelectedAddons((current) =>
-      checked ? [...current, module] : current.filter((item) => item !== module),
-    );
+    setSelectedAddons((current) => {
+      const keys: ModuleKey[] =
+        module === 'visitors' && addons.includes('parking') ? ['visitors', 'parking'] : [module];
+      return checked
+        ? [...new Set([...current, ...keys])]
+        : current.filter((item) => !keys.includes(item));
+    });
 
   const submitOffer = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -469,8 +475,10 @@ export default function PricingPage() {
             <CardTitle>2. Zusatzmodule (optional)</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-            {addons.map((module) => {
-              const price = ADDON_PRICES[module];
+            {addons
+              .filter((module) => module !== 'parking' || !addons.includes('visitors'))
+              .map((module) => {
+              const price = module === 'parking' ? undefined : ADDON_PRICES[module];
               return (
                 <label
                   key={module}
@@ -481,7 +489,11 @@ export default function PricingPage() {
                     onCheckedChange={(checked) => toggleAddon(module, checked === true)}
                   />
                   <span className="flex-1 text-sm">
-                    <span className="block font-medium">{t(moduleByKey(module).labelKey)}</span>
+                    <span className="block font-medium">
+                      {module === 'visitors' && addons.includes('parking')
+                        ? 'Besucher & Parkplätze'
+                        : t(moduleByKey(module).labelKey)}
+                    </span>
                     {ADDON_DESC[module] ? (
                       <span className="block text-xs text-muted-foreground">{ADDON_DESC[module]}</span>
                     ) : null}

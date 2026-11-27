@@ -281,6 +281,8 @@ export const ADDON_PRICES: Partial<Record<ModuleKey, number>> = {
   quotes: 39,
   invoices: 39,
   analytics: 39,
+  // E-Mail-Integration (Microsoft 365 / Outlook)
+  microsoft: 39,
   // Kundenportal
   portal: 59,
   // Pikettdienst: ein Preis fuer die ganze Einheit (Uebersicht, Plan, Meldungen)
