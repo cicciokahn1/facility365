@@ -26,18 +26,18 @@ export function WasteDetail({ id }: { id: string }) {
 }
 
 const WASTE_ICONS: Record<string, string> = {
-  pet: '/waste/pet.svg',
-  alu: '/waste/alu.svg',
-  metal: '/waste/metal.svg',
-  paper: '/waste/paper.svg',
-  cardboard: '/waste/cardboard.svg',
-  glass: '/waste/glass.svg',
-  green: '/waste/green.svg',
-  rubbish: '/waste/rubbish.svg',
-  oil: '/waste/oil.svg',
-  electronics: '/waste/electronics.svg',
-  batteries: '/waste/batteries.svg',
-  special: '/waste/special.svg',
+  pet: '/waste/pet.png',
+  alu: '/waste/alu.png',
+  metal: '/waste/metal.png',
+  paper: '/waste/paper.png',
+  cardboard: '/waste/cardboard.png',
+  glass: '/waste/glass.png',
+  green: '/waste/green.png',
+  rubbish: '/waste/rubbish.png',
+  oil: '/waste/oil.png',
+  electronics: '/waste/electronics.png',
+  batteries: '/waste/batteries.png',
+  special: '/waste/special.png',
 };
 
 function WasteSignPanel({ entry }: { entry: WasteEntry }) {
