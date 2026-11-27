@@ -26,18 +26,18 @@ export function WasteDetail({ id }: { id: string }) {
 }
 
 const WASTE_ICONS: Record<string, string> = {
-  pet: '🧴',
-  alu: '🥫',
-  metal: '⚙️',
-  paper: '📄',
-  cardboard: '📦',
-  glass: '🍾',
-  green: '🌿',
-  rubbish: '🗑️',
-  oil: '🛢️',
-  electronics: '💻',
-  batteries: '🔋',
-  special: '☣️',
+  pet: '/waste/pet.svg',
+  alu: '/waste/alu.svg',
+  metal: '/waste/metal.svg',
+  paper: '/waste/paper.svg',
+  cardboard: '/waste/cardboard.svg',
+  glass: '/waste/glass.svg',
+  green: '/waste/green.svg',
+  rubbish: '/waste/rubbish.svg',
+  oil: '/waste/oil.svg',
+  electronics: '/waste/electronics.svg',
+  batteries: '/waste/batteries.svg',
+  special: '/waste/special.svg',
 };
 
 function WasteSignPanel({ entry }: { entry: WasteEntry }) {
@@ -45,7 +45,7 @@ function WasteSignPanel({ entry }: { entry: WasteEntry }) {
   const { settings } = useSettings();
   const typeOption = WASTE_TYPE_OPTIONS.find((option) => option.value === entry.wasteType);
   const typeLabel = typeOption ? t(typeOption.labelKey) : entry.wasteType || entry.title;
-  const icon = WASTE_ICONS[entry.wasteType] ?? '♻️';
+  const icon = WASTE_ICONS[entry.wasteType] ?? '/waste/rubbish.svg';
 
   const printSign = (size: 'A4' | 'A3') => {
     const win = window.open('', '_blank');
@@ -56,13 +56,13 @@ function WasteSignPanel({ entry }: { entry: WasteEntry }) {
   * { margin: 0; box-sizing: border-box; }
   body { font-family: Arial, Helvetica, sans-serif; }
   .sign { height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 4cm 3cm; border: 0.8cm solid #15803d; }
-  .icon { font-size: ${size === 'A3' ? '12cm' : '7cm'}; line-height: 1; margin-bottom: 1.5cm; }
+  .icon { height: ${size === 'A3' ? '12cm' : '7cm'}; width: auto; margin-bottom: 1.5cm; }
   .type { font-size: ${size === 'A3' ? '14cm' : '9cm'}; font-weight: 900; line-height: 1; text-transform: uppercase; }
   .sub { margin-top: 2cm; font-size: ${size === 'A3' ? '3cm' : '1.8cm'}; color: #333; }
   .loc { margin-top: 1cm; font-size: ${size === 'A3' ? '2.4cm' : '1.4cm'}; color: #555; }
   .foot { margin-top: auto; padding-top: 2cm; font-size: ${size === 'A3' ? '2cm' : '1.1cm'}; color: #777; }
 </style></head><body><div class="sign">
-  <div class="icon">${icon}</div>
+  <img class="icon" src="${window.location.origin}${icon}" alt="" />
   <div class="type">${typeLabel}</div>
   <div class="sub">${t('waste.signOnly')}</div>
   ${[entry.location, entry.container].filter(Boolean).length ? `<div class="loc">${[entry.location, entry.container].filter(Boolean).join(' · ')}</div>` : ''}
@@ -84,9 +84,8 @@ function WasteSignPanel({ entry }: { entry: WasteEntry }) {
         </Button>
       </div>
       <div className="mx-auto flex aspect-[210/297] w-full max-w-md flex-col items-center justify-center rounded-lg border-8 border-green-700 bg-white p-8 text-center text-black">
-        <span className="text-7xl leading-none" role="img" aria-hidden>
-          {icon}
-        </span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={icon} alt="" aria-hidden className="h-24 w-24 object-contain" />
         <span className="mt-4 text-5xl font-black uppercase tracking-tight">{typeLabel}</span>
         <span className="mt-6 text-lg text-neutral-700">{t('waste.signOnly')}</span>
         {[entry.location, entry.container].filter(Boolean).length > 0 && (
