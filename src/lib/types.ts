@@ -641,6 +641,10 @@ export interface HazardousSubstance extends BaseEntity {
   protectiveMeasures: string;
   firstAid: string;
   storageInstructions: string;
+  /** Hochgeladene Sicherheitsdatenblaetter. */
+  safetySheets?: DocumentFile[];
+  /** Hochgeladene Betriebsanweisungen. */
+  instructionFiles?: DocumentFile[];
   disposalInstructions: string;
   safetyDataSheetId: string;
   expiryDate: string;

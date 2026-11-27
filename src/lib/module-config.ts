@@ -2229,18 +2229,6 @@ const stockConfig: ModuleConfig<"stock"> = {
       .join(" "),
 };
 
-const GHS_PICTOGRAM_SUGGESTIONS = [
-  "GHS01 Bombe (explosiv)",
-  "GHS02 Flamme (entzündbar)",
-  "GHS03 Flammenkreis (brandfördernd)",
-  "GHS04 Gasflasche (Gase)",
-  "GHS05 Ätzwirkung",
-  "GHS06 Totenkopf (akut toxisch)",
-  "GHS07 Ausrufezeichen (Gesundheitsgefahr)",
-  "GHS08 Gesundheitsgefahr (Atemweg, krebserzeugend)",
-  "GHS09 Umwelt (gewässergefährdend)",
-];
-
 const hazardsConfig: ModuleConfig<"hazards"> = {
   collection: "hazards",
   titleOf: (hazard) => hazard.name || hazard.productName || hazard.number,
@@ -2261,16 +2249,10 @@ const hazardsConfig: ModuleConfig<"hazards"> = {
     text("unit", "hazard.unit"),
     { kind: "relation", name: "propertyId", labelKey: "module.properties.singular", collection: "properties", filter: true },
     text("storageLocation", "hazard.storageLocation"),
-    { kind: "relation", name: "safetyDataSheetId", labelKey: "hazard.safetyDataSheet", collection: "documents", filter: true },
     { kind: "date", name: "expiryDate", labelKey: "hazard.expiryDate" },
-    {
-      kind: "suggest",
-      name: "hazardPictograms",
-      labelKey: "hazard.pictograms",
-      span: 2,
-      suggestionsOf: () => GHS_PICTOGRAM_SUGGESTIONS,
-    },
-    { kind: "textarea", name: "storageInstructions", labelKey: "hazard.operatingInstructions", span: 2 },
+    { kind: "pictograms", name: "hazardPictograms", labelKey: "hazard.pictograms", span: 2 },
+    { kind: "files", name: "safetySheets", labelKey: "hazard.safetyDataSheet", span: 2 },
+    { kind: "files", name: "instructionFiles", labelKey: "hazard.operatingInstructions", span: 2 },
     { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
   ],
   searchOf: (hazard) =>

@@ -6,8 +6,9 @@
  * Der Aufbau folgt der Feldbeschreibung des Moduls; alle Module sehen dadurch
  * gleich aus. Auf dem Telefon oeffnet sich das Formular als Vollbild.
  */
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 
+import { Download, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { RelationSelect } from "@/components/module/relation-select";
@@ -45,7 +46,12 @@ import {
   isAddressValue,
 } from "@/lib/schema";
 import { useSettings } from "@/lib/settings/provider";
-import type { ChecklistItem } from "@/lib/types";
+import type { ChecklistItem, DocumentFile } from "@/lib/types";
+import {
+  LINKED_DOCUMENT_ACCEPT,
+  documentFromFile,
+  downloadDataUrl,
+} from "@/lib/media";
 import { ChecklistEditor } from "@/components/module/checklist-editor";
 import { cn } from "@/lib/utils";
 
@@ -405,6 +411,17 @@ function FieldControl({
         </>
       );
     }
+    case "pictograms":
+      return (
+        <PictogramPicker value={asString(raw)} onChange={onChange} />
+      );
+    case "files":
+      return (
+        <FilesPicker
+          value={Array.isArray(raw) ? (raw as DocumentFile[]) : []}
+          onChange={onChange}
+        />
+      );
     case "month":
       return (
         <Input
@@ -442,4 +459,154 @@ function FieldControl({
         />
       );
   }
+}
+
+const GHS_OPTIONS = [
+  { code: "GHS01", file: "/ghs/bomb.svg", labelKey: "ghs.explosive" },
+  { code: "GHS02", file: "/ghs/flamme.svg", labelKey: "ghs.flammable" },
+  { code: "GHS03", file: "/ghs/rondflam.svg", labelKey: "ghs.oxidizing" },
+  { code: "GHS04", file: "/ghs/bottle.svg", labelKey: "ghs.gas" },
+  { code: "GHS05", file: "/ghs/acid.svg", labelKey: "ghs.corrosive" },
+  { code: "GHS06", file: "/ghs/skull.svg", labelKey: "ghs.toxic" },
+  { code: "GHS07", file: "/ghs/exclam.svg", labelKey: "ghs.healthHazard" },
+  { code: "GHS08", file: "/ghs/silhouette.svg", labelKey: "ghs.healthSerious" },
+  { code: "GHS09", file: "/ghs/pollu.svg", labelKey: "ghs.environment" },
+] as const;
+
+/** Gefahrenpiktogramme als klickbare Bilder; mehrere koennen gewaehlt werden. */
+function PictogramPicker({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  const t = useT();
+  const selected = value
+    .split(",")
+    .map((entry) => entry.trim().split(" ")[0])
+    .filter(Boolean);
+
+  const toggle = (code: string) => {
+    const next = selected.includes(code)
+      ? selected.filter((entry) => entry !== code)
+      : [...selected, code];
+    onChange(
+      GHS_OPTIONS.filter((option) => next.includes(option.code))
+        .map((option) => option.code)
+        .join(", "),
+    );
+  };
+
+  return (
+    <div className="grid grid-cols-3 gap-2" data-testid="pictogram-picker">
+      {GHS_OPTIONS.map((option) => {
+        const active = selected.includes(option.code);
+        return (
+          <button
+            key={option.code}
+            type="button"
+            aria-pressed={active}
+            onClick={() => toggle(option.code)}
+            className={cn(
+              "flex flex-col items-center gap-1 rounded-lg border p-2 text-center transition",
+              active
+                ? "border-red-500 bg-red-50 ring-2 ring-red-300"
+                : "bg-card hover:bg-muted",
+            )}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={option.file}
+              alt={t(option.labelKey)}
+              className="size-12 object-contain"
+            />
+            <span className="text-[11px] font-medium leading-tight">
+              {t(option.labelKey)}
+            </span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Datei-Upload direkt im Formular; die Dateien bleiben am Eintrag. */
+function FilesPicker({
+  value,
+  onChange,
+}: {
+  value: DocumentFile[];
+  onChange: (value: DocumentFile[]) => void;
+}) {
+  const t = useT();
+  const { settings } = useSettings();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const addFiles = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    const user = settings.profileName || settings.companyName;
+    const uploaded = await Promise.all(
+      Array.from(files).map((file) => documentFromFile(file, user)),
+    );
+    onChange([...value, ...uploaded]);
+  };
+
+  return (
+    <div className="flex flex-col gap-2" data-testid="files-picker">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="self-start"
+        onClick={() => inputRef.current?.click()}
+      >
+        <Upload className="size-4" aria-hidden />
+        {t("action.upload")}
+      </Button>
+      <input
+        ref={inputRef}
+        type="file"
+        multiple
+        accept={LINKED_DOCUMENT_ACCEPT}
+        className="hidden"
+        onChange={(event) => {
+          void addFiles(event.target.files);
+          event.target.value = "";
+        }}
+      />
+      {value.length > 0 && (
+        <ul className="divide-y rounded-lg border">
+          {value.map((file) => (
+            <li
+              key={file.id}
+              className="flex items-center gap-2 p-2 text-sm"
+            >
+              <span className="min-w-0 flex-1 truncate">{file.name}</span>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={t("action.download")}
+                onClick={() => downloadDataUrl(file.url, file.name)}
+              >
+                <Download className="size-4" aria-hidden />
+              </Button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                aria-label={t("action.delete")}
+                onClick={() =>
+                  onChange(value.filter((entry) => entry.id !== file.id))
+                }
+              >
+                <Trash2 className="size-4" aria-hidden />
+              </Button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }

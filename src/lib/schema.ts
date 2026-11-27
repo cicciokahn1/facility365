@@ -79,13 +79,25 @@ export interface SuggestField extends FieldBase {
   suggestionsOf: (values: FormValues) => string[];
 }
 
+/** Gefahrenpiktogramme als klickbare Bilder; der Wert bleibt eine Komma-Liste der GHS-Codes. */
+export interface PictogramsField extends FieldBase {
+  kind: "pictograms";
+}
+
+/** Dateien hochladen; der Wert ist eine Liste von Dateien (DocumentFile[]). */
+export interface FilesField extends FieldBase {
+  kind: "files";
+}
+
 export type FieldDef =
   | InputField
   | SelectField
   | RelationField
   | SwitchField
   | AddressField
-  | SuggestField;
+  | SuggestField
+  | PictogramsField
+  | FilesField;
 
 export type FormValues = Record<string, unknown>;
 
