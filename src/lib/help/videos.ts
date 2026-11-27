@@ -46,9 +46,6 @@ export const HELP_INTRO_VIDEO: HelpVideo = {
   id: 'intro',
   title: 'Facility365 in 1 Minute',
   summary: 'Vom Schaden bis zum erledigten Auftrag – ein kompletter Ablauf in der echten App.',
-  src: '/help/video/facility365-in-2-minuten.mp4',
-  poster: '/help/video/facility365-in-2-minuten.jpg',
-  durationSeconds: 57,
   scenes: [
     scene(
       'dashboard',
@@ -135,7 +132,7 @@ export const HELP_SHORT_VIDEOS: HelpVideo[] = [
     title: 'Dashboard',
     summary: 'Was heute wichtig ist – auf einen Blick.',
     scenes: [
-      scene('dashboard', 'Oben: offene Aufträge, fällige Wartungen, Schäden. Darunter die grossen Schnellaktionen.', 9, '/dashboard'),
+      scene('dashboard', 'Oben vier Kennzahlen: offene und kritische Aufträge, fällige Wartungen, offene Schäden. Darunter die Schnellaktionen, Termine und Hinweise.', 9, '/dashboard'),
       scene('today', 'Im erweiterten Modus sieht jede Person unter «Heute» nur, was jetzt zu tun ist.', 7, '/today'),
     ],
   },
@@ -218,9 +215,10 @@ export const HELP_SHORT_VIDEOS: HelpVideo[] = [
     title: 'Rechnungen',
     summary: 'Offene Posten im Griff.',
     scenes: [
-      scene('invoices', 'Jahr und Monat wählen, nach Status, Objekt, Lieferant und Kategorie filtern.', 8, '/invoices'),
-      scene('invoices', 'Offene und überfällige Rechnungen stehen prominent oben – mit Betrag und Anzahl.', 7),
-      scene('invoices', 'Der Reiter «PDF» zeigt die Rechnung mit QR-Einzahlungsschein; ein Tipp setzt «Bezahlt».', 7),
+      scene('invoices', 'Fünf Buchhaltungs-Karten oben: Überfällig, Offen, Bezahlt, Umsatz im Jahr und Anzahl.', 8, '/invoices'),
+      scene('invoices', 'Der Rechnungs-Assistent erstellt die Rechnung aus einer Offerte oder einem Rapport – Stunden, Menge und Preis bleiben anpassbar.', 9),
+      scene('worktime', 'Arbeitszeit direkt eingeben: Tätigkeit, Von–Bis, Pause und Ansatz – die Stunden werden gerechnet.', 8),
+      scene('invoices', 'Der Reiter «PDF» zeigt die Rechnung nach Schweizer Vorlage mit QR-Einzahlungsschein; ein Tipp setzt «Bezahlt».', 7),
     ],
   },
   {
@@ -253,16 +251,7 @@ export const HELP_SHORT_VIDEOS: HelpVideo[] = [
       scene('inspections', 'Nach der Kontrolle wird das nächste Datum automatisch gesetzt und erinnert.', 6),
     ],
   },
-  {
-    id: 'outlook',
-    title: 'Outlook-Mails',
-    summary: 'Das Brief-Symbol oben rechts.',
-    scenes: [
-      scene('dashboard', 'Oben rechts neben dem QR-Scanner: das Brief-Symbol öffnet die Mails.', 7, '/microsoft'),
-      scene('microsoft', 'Mails laden, einer Liegenschaft, einem Auftrag oder einer Rechnung zuordnen.', 9),
-      scene('microsoft', 'Mit einem Klick entsteht aus einer Mail direkt ein Auftrag.', 7),
-    ],
-  },
+
 ];
 
 type VideoCopy = {

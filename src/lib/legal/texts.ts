@@ -26,7 +26,7 @@ Neue Konten starten mit einer kostenlosen 30-tägigen Testphase. Nach deren Abla
 
 ## 5. Preise und Zahlung
 
-Die Preise ergeben sich aus der aktuellen Preisseite (CHF, exkl. MWST). Grundlage ist der jeweilige Jahrespreis; der auf der Preisseite angezeigte Monatsbetrag ist die Umrechnung des Jahrespreises auf zwölf Monate. Zusätzlich zum Abonnement kann eine einmalige Einrichtungsgebühr anfallen, deren Höhe im Angebot ausgewiesen wird. Datenübernahme, umfangreiche Schulungen und individuelle Konfiguration sind nicht Teil der Einrichtungspauschale und werden separat offeriert. Zahlbar innert 30 Tagen per Rechnung. Bei Zahlungsverzug kann der Zugang nach Mahnung gesperrt werden.
+Die Preise ergeben sich aus der aktuellen Preisseite (CHF, inkl. MWST). Das gilt für Pakete und Zusatzmodule gleichermassen. Grundlage ist der jeweilige Jahrespreis; der auf der Preisseite angezeigte Monatsbetrag ist die Umrechnung des Jahrespreises auf zwölf Monate. Zusätzlich zum Abonnement kann eine einmalige Einrichtungsgebühr anfallen, deren Höhe im Angebot ausgewiesen wird. Datenübernahme, umfangreiche Schulungen und individuelle Konfiguration sind nicht Teil der Einrichtungspauschale und werden separat offeriert. Zahlbar innert 30 Tagen per Rechnung. Bei Zahlungsverzug kann der Zugang nach Mahnung gesperrt werden.
 
 ## 6. Vertragsdauer und Kündigung
 

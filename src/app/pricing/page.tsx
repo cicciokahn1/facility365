@@ -157,7 +157,7 @@ export default function PricingPage() {
             Jedes Paket ist für eine Branche zugeschnitten – vom Starter-Paket für einzelne
             Hauswarte bis zum Komplettpaket Professional. Wählen Sie das passende Paket,
             ergänzen Sie bei Bedarf Zusatzmodule und fordern Sie ein persönliches Angebot an.
-            Alle Preise in CHF, exkl. MwSt.
+            Alle Preise in CHF, inkl. MwSt. – Pakete und Zusatzmodule.
           </p>
           <div className="mx-auto mt-4 flex max-w-2xl flex-col items-center gap-1 text-sm">
             <p className="font-medium text-primary">
