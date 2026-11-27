@@ -8965,6 +8965,7 @@ export const dictionary = {
   "invoice.accountHolder": { de: "Kontoinhaber", fr: "Titulaire du compte", it: "Titolare del conto", en: "Account holder" },
   "invoice.payableDays": { de: "Zahlbar innert", fr: "Payable sous", it: "Pagabile entro", en: "Payable within" },
   "invoice.days": { de: "Tage", fr: "jours", it: "giorni", en: "days" },
+  "invoice.remarks": { de: "Bemerkungen", fr: "Remarques", it: "Osservazioni", en: "Remarks" },
   "offerWizard.open": { de: "Offerte-Assistent", fr: "Assistant d’offre", it: "Assistente offerta", en: "Quote wizard" },
   "offerWizard.title": { de: "Offerte erstellen", fr: "Créer une offre", it: "Crea offerta", en: "Create quote" },
   "offerWizard.pickCustomer": { de: "Kunde wählen …", fr: "Choisir un client …", it: "Scegli cliente …", en: "Select customer …" },

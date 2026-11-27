@@ -938,7 +938,8 @@ export const emptyInvoice = (): Omit<Invoice, "id" | "number"> => ({
   category: "service",
   reportId: "",
   date: new Date().toISOString().slice(0, 10),
-  dueDate: "",
+  /** Standardmaessig 30 Tage Zahlungsfrist, wie in der Rechnungsvorlage ueblich. */
+  dueDate: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
   paidAt: "",
   items: [],
   currency: "CHF",

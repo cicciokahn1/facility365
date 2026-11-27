@@ -2783,6 +2783,8 @@ const invoicesConfig: ModuleConfig<"invoices"> = {
       labelKey: "module.properties.singular",
       collection: "properties",
     },
+    { kind: "date", name: "date", labelKey: "common.date" },
+    { kind: "date", name: "dueDate", labelKey: "invoice.dueDate" },
     {
       kind: "relation",
       name: "orderId",
@@ -2815,9 +2817,7 @@ const invoicesConfig: ModuleConfig<"invoices"> = {
       options: INVOICE_CATEGORY_OPTIONS,
       filter: true,
     },
-    { kind: "date", name: "date", labelKey: "common.date" },
-    { kind: "date", name: "dueDate", labelKey: "invoice.dueDate" },
-    { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
+    { kind: "textarea", name: "notes", labelKey: "invoice.remarks", span: 2 },
   ],
   searchOf: (invoice) =>
     [invoice.number, invoice.title, invoice.notes].filter(Boolean).join(" "),
