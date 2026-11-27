@@ -791,30 +791,6 @@ const documentsConfig: ModuleConfig<"documents"> = {
       labelKey: "module.maintenances.singular",
       collection: "maintenances",
     },
-    {
-      kind: "relation",
-      name: "hazardId",
-      labelKey: "module.hazards.singular",
-      collection: "hazards",
-    },
-    {
-      kind: "relation",
-      name: "keyId",
-      labelKey: "module.keys.singular",
-      collection: "keys",
-    },
-    {
-      kind: "relation",
-      name: "contractId",
-      labelKey: "module.contracts.singular",
-      collection: "contracts",
-    },
-    {
-      kind: "relation",
-      name: "supplierId",
-      labelKey: "module.suppliers.singular",
-      collection: "suppliers",
-    },
     { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
   ],
   searchOf: (document) =>

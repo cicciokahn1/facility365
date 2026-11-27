@@ -35,11 +35,7 @@ export type DocumentLinkField =
   | 'roomId'
   | 'assetId'
   | 'orderId'
-  | 'maintenanceId'
-  | 'hazardId'
-  | 'keyId'
-  | 'contractId'
-  | 'supplierId';
+  | 'maintenanceId';
 
 /** Bezugsfeld je Modul; Module ohne Eintrag zeigen nur die eigenen Dateien. */
 const LINK_FIELDS: Partial<Record<CollectionKey, DocumentLinkField>> = {
@@ -50,10 +46,6 @@ const LINK_FIELDS: Partial<Record<CollectionKey, DocumentLinkField>> = {
   assets: 'assetId',
   orders: 'orderId',
   maintenances: 'maintenanceId',
-  hazards: 'hazardId',
-  keys: 'keyId',
-  contracts: 'contractId',
-  suppliers: 'supplierId',
 };
 
 /** Uebergeordnete Bezuege, die beim Hochladen mitgeschrieben werden. */

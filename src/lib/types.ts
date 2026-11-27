@@ -1547,11 +1547,6 @@ export interface DocumentEntity extends BaseEntity {
   assetId: string;
   orderId: string;
   maintenanceId: string;
-  /** Bezug zu einem Gefahrenstoff, Schluessel, Vertrag oder Lieferanten. */
-  hazardId: string;
-  keyId: string;
-  contractId: string;
-  supplierId: string;
   validUntil: string;
   /** Im Kundenportal sichtbar; ohne Freigabe bleibt das Dokument intern. */
   sharedWithCustomer: boolean;
