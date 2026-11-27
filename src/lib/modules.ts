@@ -739,6 +739,7 @@ export const MODULES: ModuleDefinition[] = [
     group: "technics",
     labelKey: "module.walkthrough",
     singularKey: "module.walkthrough",
+    hideFromNav: true,
   },
   {
     key: "handover",
