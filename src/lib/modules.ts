@@ -590,6 +590,7 @@ export const MODULES: ModuleDefinition[] = [
     path: "/tickets",
     icon: Headset,
     group: "work",
+    hideFromNav: true,
     labelKey: "module.tickets",
     singularKey: "module.tickets.singular",
   },
