@@ -30,7 +30,6 @@ import { EmptyState } from '@/components/common/empty-state';
 import { OnboardingCard } from '@/components/modules/onboarding-card';
 import { FirstLoginTour } from '@/components/modules/first-login-tour';
 import { WeatherWidget } from '@/components/modules/weather-widget';
-import { StatusBadge } from '@/components/common/status-badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BRAND_LOGO_SRC, isBrandLogo } from '@/lib/branding/logo';
 import { useAccess } from '@/lib/auth/scope';
@@ -39,7 +38,6 @@ import { documentExpiryState } from '@/lib/documents/expiry';
 import { useCollectionItems } from '@/lib/data/store';
 import type { TranslationKey } from '@/lib/i18n/dictionary';
 import { useT } from '@/lib/i18n/provider';
-import { DAMAGE_STATUS_OPTIONS, MAINTENANCE_STATUS_OPTIONS, ORDER_STATUS_OPTIONS } from '@/lib/schema';
 import { useSettings } from '@/lib/settings/provider';
 import { SIMPLE_HIDDEN_KEYS } from '@/lib/modules';
 import { ModuleKey } from '@/lib/types';
@@ -441,18 +439,6 @@ export default function DashboardPage() {
           value={criticalOrders}
           icon={AlertTriangle}
         />
-        <StatCard
-          href="/tickets"
-          labelKey="module.tickets"
-          value={openTickets.length}
-          icon={Bell}
-        />
-        <StatCard
-          href="/cleaning/tasks"
-          labelKey="module.cleaningtasks"
-          value={openCleaningTasks.length}
-          icon={SprayCan}
-        />
       </section>
 
       <section>
@@ -559,41 +545,6 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      <div className="hidden min-w-0 gap-4 sm:grid xl:grid-cols-3">
-        <RecentCard
-          titleKey="dashboard.openOrders"
-          href="/orders"
-          items={openOrders.slice(0, 5).map((order) => ({
-            id: order.id,
-            href: `/orders/${order.id}`,
-            title: order.title,
-            status: order.status,
-          }))}
-          options={ORDER_STATUS_OPTIONS}
-        />
-        <RecentCard
-          titleKey="dashboard.dueMaintenances"
-          href="/maintenances"
-          items={openMaintenances.slice(0, 5).map((maintenance) => ({
-            id: maintenance.id,
-            href: `/maintenances/${maintenance.id}`,
-            title: maintenance.title,
-            status: maintenance.status,
-          }))}
-          options={MAINTENANCE_STATUS_OPTIONS}
-        />
-        <RecentCard
-          titleKey="dashboard.openDamages"
-          href="/damages"
-          items={openDamages.slice(0, 5).map((damage) => ({
-            id: damage.id,
-            href: `/damages/${damage.id}`,
-            title: damage.title,
-            status: damage.status,
-          }))}
-          options={DAMAGE_STATUS_OPTIONS}
-        />
-      </div>
     </div>
   );
 }
@@ -622,45 +573,5 @@ function StatCard({
       </span>
       <span className="text-3xl font-semibold tabular-nums">{value}</span>
     </Link>
-  );
-}
-
-function RecentCard({
-  titleKey,
-  href,
-  items,
-  options,
-}: {
-  titleKey: TranslationKey;
-  href: string;
-  items: { id: string; href: string; title: string; status: string }[];
-  options: typeof ORDER_STATUS_OPTIONS;
-}) {
-  const t = useT();
-  return (
-    <Card className="min-w-0">
-      <CardHeader className="flex-row items-center justify-between">
-        <CardTitle className="text-base">{t(titleKey)}</CardTitle>
-        <Link href={href} className="text-sm text-primary">
-          {t('action.showAll')}
-        </Link>
-      </CardHeader>
-      <CardContent>
-        {items.length === 0 ? (
-          <EmptyState titleKey="list.empty" />
-        ) : (
-          <ul className="divide-y">
-            {items.map((item) => (
-              <li key={item.id}>
-                <Link href={item.href} className="flex items-center gap-3 py-3">
-                  <span className="min-w-0 flex-1 truncate text-sm font-medium">{item.title}</span>
-                  <StatusBadge value={item.status} options={options} />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </CardContent>
-    </Card>
   );
 }

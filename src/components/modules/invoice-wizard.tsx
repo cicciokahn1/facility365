@@ -6,12 +6,13 @@
  * Kunde und Liegenschaft waehlen, als Grundlage eine Offerte (Positionen
  * werden uebernommen) oder einen verrechenbaren Rapport (Arbeitszeit,
  * Material und Stundensatz wie bei «Rechnung aus Rapport») heranziehen –
- * oder frei starten. Fertig ist die Rechnung im Entwurf inklusive
- * Schweizer QR-Referenz.
+ * oder frei starten. Stunden, Mengen und Preise sind vor dem Erstellen
+ * bearbeitbar; fertig ist die Rechnung als Entwurf inklusive Schweizer
+ * QR-Referenz und PDF-Vorschau.
  */
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { FileText, Printer } from 'lucide-react';
+import { FileText, Printer, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
@@ -22,6 +23,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   Select,
@@ -34,20 +36,29 @@ import { useCollection, useCollectionItems } from '@/lib/data/store';
 import { useT } from '@/lib/i18n/provider';
 import { useSettings } from '@/lib/settings/provider';
 import { referenceFor } from '@/lib/invoices/swiss-qr';
-import { invoiceItemsFromReport, useInvoiceFromReport } from '@/lib/reports/to-invoice';
+import { invoiceItemsFromReport } from '@/lib/reports/to-invoice';
+import { useInvoicePdf } from '@/lib/invoices/use-invoice-pdf';
 import { hourlyRateFor } from '@/lib/reports/hourly-rate';
 import { lineItemTotals } from '@/components/module/line-item-editor';
 import { formatMoney, today } from '@/lib/utils/format';
+import { newId } from '@/lib/utils/id';
 import { Invoice, LineItem } from '@/lib/types';
 
 const FREE = '__free';
+
+const inDays = (days: number): string => {
+  const d = new Date();
+  d.setDate(d.getDate() + days);
+  return d.toISOString().slice(0, 10);
+};
 
 export function InvoiceWizardButton() {
   const router = useRouter();
   const t = useT();
   const { settings } = useSettings();
   const invoices = useCollection('invoices');
-  const fromReport = useInvoiceFromReport();
+  const reportsCollection = useCollection('reports');
+  const pdf = useInvoicePdf();
   const customers = useCollectionItems('customers');
   const properties = useCollectionItems('properties');
   const quotes = useCollectionItems('quotes');
@@ -60,6 +71,10 @@ export function InvoiceWizardButton() {
   const [customerId, setCustomerId] = useState('');
   const [propertyId, setPropertyId] = useState('');
   const [source, setSource] = useState(FREE);
+  const [title, setTitle] = useState('');
+  const [date, setDate] = useState(today());
+  const [dueDate, setDueDate] = useState(inDays(30));
+  const [rows, setRows] = useState<LineItem[]>([]);
 
   const customerProperties = useMemo(
     () => properties.filter((p) => !customerId || p.customerId === customerId),
@@ -75,6 +90,7 @@ export function InvoiceWizardButton() {
       quoteId: string;
       orderId: string;
       reportId: string;
+      title: string;
       items: LineItem[];
     }[] = [
       ...quotes
@@ -85,6 +101,7 @@ export function InvoiceWizardButton() {
           quoteId: q.id,
           orderId: '',
           reportId: '',
+          title: q.title,
           items: q.items,
         })),
     ];
@@ -121,6 +138,7 @@ export function InvoiceWizardButton() {
           quoteId: order?.quoteId ?? '',
           orderId: r.orderId,
           reportId: r.id,
+          title: r.title || r.number,
           items,
         });
       });
@@ -128,31 +146,55 @@ export function InvoiceWizardButton() {
   }, [customerId, orders, propertyId, quotes, reports, settings, suppliers, t, users]);
 
   const picked = sources.find((s) => s.id === source);
-  const items = picked?.items ?? [];
-  const total = lineItemTotals(items).gross;
+
+  /** Grundlage waehlen: Positionen und Titel in die bearbeitbare Form uebernehmen. */
+  const pickSource = (id: string) => {
+    setSource(id);
+    const entry = sources.find((s) => s.id === id);
+    setRows((entry?.items ?? []).map((item) => ({ ...item, id: newId('li') })));
+    if (entry?.title) setTitle(entry.title);
+  };
+
+  const patchRow = (id: string, patch: Partial<LineItem>) =>
+    setRows((current) => current.map((row) => (row.id === id ? { ...row, ...patch } : row)));
+
+  const addRow = () =>
+    setRows((current) => [
+      ...current,
+      {
+        id: newId('li'),
+        position: current.length + 1,
+        description: '',
+        quantity: 1,
+        unit: 'Stk',
+        unitPrice: 0,
+        vatRate: settings.vatRate,
+      },
+    ]);
+
+  const removeRow = (id: string) => setRows((current) => current.filter((row) => row.id !== id));
+
+  const total = lineItemTotals(rows).gross;
   const property = properties.find((p) => p.id === propertyId);
 
-  const create = () => {
+  const reset = () => {
+    setCustomerId('');
+    setPropertyId('');
+    setSource(FREE);
+    setTitle('');
+    setDate(today());
+    setDueDate(inDays(30));
+    setRows([]);
+  };
+
+  const create = async () => {
     if (!customerId) {
       toast.error(t('invoiceWizard.missing'));
       return;
     }
-    /** Bei Rapport-Grundlage die eingebaute Logik nutzen: sie verknuepft und verbucht den Rapport. */
-    const report = picked?.reportId
-      ? reports.find((r) => r.id === picked.reportId)
-      : undefined;
-    if (report) {
-      const invoice = fromReport(report, report.title || report.number);
-      setOpen(false);
-      setCustomerId('');
-      setPropertyId('');
-      setSource(FREE);
-      toast.success(t('invoiceWizard.created'));
-      router.push(`/invoices/${invoice.id}`);
-      return;
-    }
-    const until = new Date();
-    until.setDate(until.getDate() + 30);
+    const items = rows
+      .map((row, index) => ({ ...row, position: index + 1 }))
+      .filter((row) => row.description.trim() !== '');
     const payment = {
       recipient: settings.companyName,
       address: settings.companyAddress,
@@ -164,17 +206,17 @@ export function InvoiceWizardButton() {
     };
     const entity = invoices.create(
       {
-        title: `${t('module.invoices.singular')} – ${property?.name ?? ''}`,
+        title: title.trim() || `${t('module.invoices.singular')} – ${property?.name ?? ''}`,
         status: 'draft',
         customerId,
         propertyId,
         orderId: picked?.orderId ?? '',
         quoteId: picked?.quoteId ?? '',
-        reportId: '',
+        reportId: picked?.reportId ?? '',
         supplierId: '',
         category: 'service',
-        date: today(),
-        dueDate: until.toISOString().slice(0, 10),
+        date,
+        dueDate,
         paidAt: '',
         items,
         currency: settings.currency || 'CHF',
@@ -183,15 +225,22 @@ export function InvoiceWizardButton() {
       } as Omit<Invoice, 'id' | 'number'>,
       settings.profileName || settings.companyName,
     );
-    invoices.update(entity.id, {
-      qrReference: referenceFor(entity.number, payment),
-    } as never);
+    const qrReference = referenceFor(entity.number, payment);
+    invoices.update(entity.id, { qrReference } as never);
+
+    /** Bei Rapport-Grundlage den Rapport als verrechnet markieren. */
+    if (picked?.reportId) {
+      reportsCollection.update(picked.reportId, {
+        invoicedAt: new Date().toISOString(),
+        invoicedInvoiceId: entity.id,
+      });
+    }
+
     setOpen(false);
-    setCustomerId('');
-    setPropertyId('');
-    setSource(FREE);
+    reset();
     toast.success(t('invoiceWizard.created'));
     router.push(`/invoices/${entity.id}`);
+    void pdf.open({ ...entity, qrReference, items, dueDate });
   };
 
   return (
@@ -201,57 +250,59 @@ export function InvoiceWizardButton() {
         {t('invoiceWizard.open')}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>{t('invoiceWizard.title')}</DialogTitle>
           </DialogHeader>
           <div className="grid gap-4">
-            <div className="grid gap-1.5">
-              <Label>{t('offer.customer')}</Label>
-              <Select
-                value={customerId}
-                onValueChange={(v) => {
-                  setCustomerId(v);
-                  setPropertyId('');
-                  setSource(FREE);
-                }}
-              >
-                <SelectTrigger data-testid="invoice-wizard-customer">
-                  <SelectValue placeholder={t('offerWizard.pickCustomer')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {customers.map((c) => (
-                    <SelectItem key={c.id} value={c.id}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="grid gap-1.5">
-              <Label>{t('offer.object')}</Label>
-              <Select
-                value={propertyId}
-                onValueChange={(v) => {
-                  setPropertyId(v);
-                  setSource(FREE);
-                }}
-              >
-                <SelectTrigger data-testid="invoice-wizard-property">
-                  <SelectValue placeholder={t('offerWizard.pickProperty')} />
-                </SelectTrigger>
-                <SelectContent>
-                  {customerProperties.map((p) => (
-                    <SelectItem key={p.id} value={p.id}>
-                      {p.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            <div className="grid gap-1.5 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <Label>{t('offer.customer')}</Label>
+                <Select
+                  value={customerId}
+                  onValueChange={(v) => {
+                    setCustomerId(v);
+                    setPropertyId('');
+                    pickSource(FREE);
+                  }}
+                >
+                  <SelectTrigger data-testid="invoice-wizard-customer">
+                    <SelectValue placeholder={t('offerWizard.pickCustomer')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {customers.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-1.5">
+                <Label>{t('offer.object')}</Label>
+                <Select
+                  value={propertyId}
+                  onValueChange={(v) => {
+                    setPropertyId(v);
+                    pickSource(FREE);
+                  }}
+                >
+                  <SelectTrigger data-testid="invoice-wizard-property">
+                    <SelectValue placeholder={t('offerWizard.pickProperty')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {customerProperties.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>
+                        {p.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
             <div className="grid gap-1.5">
               <Label>{t('invoiceWizard.source')}</Label>
-              <Select value={source} onValueChange={setSource}>
+              <Select value={source} onValueChange={pickSource}>
                 <SelectTrigger data-testid="invoice-wizard-source">
                   <SelectValue />
                 </SelectTrigger>
@@ -265,25 +316,85 @@ export function InvoiceWizardButton() {
                 </SelectContent>
               </Select>
             </div>
-            {items.length > 0 ? (
-              <div className="rounded-lg border p-3" data-testid="invoice-wizard-items">
-                <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
-                  {t('invoiceWizard.positions')}
-                </p>
-                <ul className="flex flex-col gap-1 text-sm">
-                  {items.map((item) => (
-                    <li key={item.id} className="flex justify-between gap-3">
-                      <span className="min-w-0 truncate">
-                        {item.description}
-                      </span>
-                      <span className="shrink-0 tabular-nums">
-                        {item.quantity} {item.unit} × {formatMoney(item.unitPrice, settings.currency || 'CHF')}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+            <div className="grid gap-1.5 sm:grid-cols-3">
+              <div className="grid gap-1.5">
+                <Label>{t('common.title')}</Label>
+                <Input
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder={`${t('module.invoices.singular')} – ${property?.name ?? ''}`}
+                  data-testid="invoice-wizard-title"
+                />
               </div>
-            ) : null}
+              <div className="grid gap-1.5">
+                <Label>{t('common.date')}</Label>
+                <Input
+                  type="date"
+                  value={date}
+                  onChange={(e) => setDate(e.target.value)}
+                  data-testid="invoice-wizard-date"
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label>{t('invoice.dueDate')}</Label>
+                <Input
+                  type="date"
+                  value={dueDate}
+                  onChange={(e) => setDueDate(e.target.value)}
+                  data-testid="invoice-wizard-due"
+                />
+              </div>
+            </div>
+            <div className="grid gap-2">
+              <Label>{t('invoiceWizard.positions')}</Label>
+              {rows.length === 0 ? (
+                <p className="text-sm text-muted-foreground">{t('invoiceWizard.noPositions')}</p>
+              ) : null}
+              {rows.map((row) => (
+                <div key={row.id} className="flex items-center gap-2">
+                  <Input
+                    className="min-w-0 flex-1"
+                    value={row.description}
+                    onChange={(e) => patchRow(row.id, { description: e.target.value })}
+                    placeholder={t('common.description')}
+                  />
+                  <Input
+                    type="number"
+                    min={0}
+                    step={0.5}
+                    className="w-20 text-right"
+                    value={row.quantity}
+                    onChange={(e) => patchRow(row.id, { quantity: Number(e.target.value) })}
+                    title={t('invoiceWizard.qtyHint')}
+                  />
+                  <Input
+                    className="w-16"
+                    value={row.unit}
+                    onChange={(e) => patchRow(row.id, { unit: e.target.value })}
+                  />
+                  <Input
+                    type="number"
+                    min={0}
+                    step={0.5}
+                    className="w-24 text-right"
+                    value={row.unitPrice}
+                    onChange={(e) => patchRow(row.id, { unitPrice: Number(e.target.value) })}
+                    title={t('common.price')}
+                  />
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    onClick={() => removeRow(row.id)}
+                    aria-label={t('action.delete')}
+                  >
+                    <Trash2 className="size-4" aria-hidden />
+                  </Button>
+                </div>
+              ))}
+              <Button variant="outline" size="sm" className="justify-self-start" onClick={addRow}>
+                {t('invoiceWizard.addPosition')}
+              </Button>
+            </div>
             <p className="text-sm font-medium">
               {t('invoiceWizard.total')}: {formatMoney(total, settings.currency || 'CHF')}
             </p>
@@ -292,7 +403,7 @@ export function InvoiceWizardButton() {
             <Button variant="outline" onClick={() => setOpen(false)}>
               {t('action.cancel')}
             </Button>
-            <Button onClick={create} data-testid="invoice-wizard-create">
+            <Button onClick={() => void create()} data-testid="invoice-wizard-create">
               <Printer className="size-4" aria-hidden />
               {t('invoiceWizard.create')}
             </Button>
