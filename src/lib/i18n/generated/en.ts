@@ -104,6 +104,7 @@ export const table: Record<string, string> = {
   "hazard.storageLocation": "Storage location",
   "hazard.responsible": "Responsible person",
   "hazard.safetyDataSheet": "Safety data sheet",
+  "hazard.operatingInstructions": "Operating instructions",
   "hazard.expiryDate": "Expiry date",
   "hazard.inspectionDueDate": "Next inspection",
   "hazard.pictograms": "Hazard pictograms",

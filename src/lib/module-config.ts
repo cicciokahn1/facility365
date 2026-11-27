@@ -2252,6 +2252,7 @@ const hazardsConfig: ModuleConfig<"hazards"> = {
     { kind: "relation", name: "safetyDataSheetId", labelKey: "hazard.safetyDataSheet", collection: "documents", filter: true },
     { kind: "date", name: "expiryDate", labelKey: "hazard.expiryDate" },
     text("hazardPictograms", "hazard.pictograms", { span: 2 }),
+    { kind: "textarea", name: "storageInstructions", labelKey: "hazard.operatingInstructions", span: 2 },
     { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
   ],
   searchOf: (hazard) =>

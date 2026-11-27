@@ -220,6 +220,7 @@ export const dictionary = {
   "hazard.storageLocation": { de: "Lagerort", fr: "Lieu de stockage", it: "Luogo di stoccaggio", en: "Storage location" },
   "hazard.responsible": { de: "Verantwortliche Person", fr: "Responsable", it: "Persona responsabile", en: "Responsible person" },
   "hazard.safetyDataSheet": { de: "Sicherheitsdatenblatt", fr: "Fiche de données de sécurité", it: "Scheda di sicurezza", en: "Safety data sheet" },
+  "hazard.operatingInstructions": { de: "Betriebsanweisung", fr: "Instruction d'exploitation", it: "Istruzione operativa", en: "Operating instructions" },
   "hazard.expiryDate": { de: "Ablaufdatum", fr: "Date d’expiration", it: "Data di scadenza", en: "Expiry date" },
   "hazard.inspectionDueDate": { de: "Nächster Prüftermin", fr: "Prochaine inspection", it: "Prossimo controllo", en: "Next inspection" },
   "hazard.pictograms": { de: "Gefahrenpiktogramme", fr: "Pictogrammes de danger", it: "Pittogrammi di pericolo", en: "Hazard pictograms" },
