@@ -427,6 +427,7 @@ export const MODULES: ModuleDefinition[] = [
     path: "/tools",
     icon: Wrench,
     group: "operations",
+    hideFromNav: true,
     labelKey: "module.tools",
     singularKey: "module.tools.singular",
   },
