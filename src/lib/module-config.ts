@@ -3275,13 +3275,6 @@ const usersConfig: ModuleConfig<"users"> = {
       options: USER_STATUS_OPTIONS,
       filter: true,
     },
-    {
-      kind: "relation",
-      name: "organizationId",
-      labelKey: "module.organizations.singular",
-      collection: "organizations",
-      filter: true,
-    },
     text("team", "user.team"),
     { kind: "number", name: "hourlyRate", labelKey: "settings.hourlyRate" },
     { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
