@@ -51,6 +51,7 @@ import {
   VISITOR_STATUS_OPTIONS,
   PARKING_STATUS_OPTIONS,
   WASTE_STATUS_OPTIONS,
+  WASTE_TYPE_OPTIONS,
   RCD_RESULT_OPTIONS,
   USER_ROLE_OPTIONS,
   USER_STATUS_OPTIONS,
@@ -2185,7 +2186,7 @@ const wasteConfig: ModuleConfig<"waste"> = {
   statusOptions: WASTE_STATUS_OPTIONS,
   fields: [
     text("title", "common.title", { required: true, span: 2 }),
-    text("wasteType", "waste.type"),
+    { kind: "select", name: "wasteType", labelKey: "waste.type", options: WASTE_TYPE_OPTIONS, filter: true },
     { kind: "select", name: "status", labelKey: "common.status", options: WASTE_STATUS_OPTIONS, filter: true },
     { kind: "relation", name: "propertyId", labelKey: "module.properties.singular", collection: "properties", filter: true },
     { kind: "relation", name: "buildingId", labelKey: "module.buildings.singular", collection: "buildings", filter: true },

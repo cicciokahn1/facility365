@@ -1,4 +1,4 @@
-import { EntityDetail } from '@/components/module/entity-detail';
+import { WasteDetail } from '@/components/modules/waste-detail';
 
 export default async function WasteDetailPage({
   params,
@@ -6,5 +6,5 @@ export default async function WasteDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  return <EntityDetail collection="waste" id={id} />;
+  return <WasteDetail id={id} />;
 }

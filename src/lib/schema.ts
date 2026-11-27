@@ -642,6 +642,22 @@ export const WASTE_STATUS_OPTIONS: SelectOption[] = [
   { value: "completed", labelKey: "waste.completed", tone: "neutral" },
 ];
 
+/** Abfallarten fuer Entsorgungsstellen und Aushaenge. */
+export const WASTE_TYPE_OPTIONS: SelectOption[] = [
+  option("pet", "waste.type.pet"),
+  option("alu", "waste.type.alu"),
+  option("metal", "waste.type.metal"),
+  option("paper", "waste.type.paper"),
+  option("cardboard", "waste.type.cardboard"),
+  option("glass", "waste.type.glass"),
+  option("green", "waste.type.green"),
+  option("rubbish", "waste.type.rubbish"),
+  option("oil", "waste.type.oil"),
+  option("electronics", "waste.type.electronics"),
+  option("batteries", "waste.type.batteries"),
+  option("special", "waste.type.special"),
+];
+
 /** Kategorien fuer Inventar und Werkzeuge. */
 export const INVENTORY_CATEGORY_OPTIONS: SelectOption[] = [
   option("furniture", "inventory.category.furniture"),
