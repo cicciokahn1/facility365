@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { ArrowDownLeft, ArrowUpRight, Trash2 } from 'lucide-react';
+import { AlertTriangle, ArrowDownLeft, ArrowUpRight, Printer, Trash2 } from 'lucide-react';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { Button } from '@/components/ui/button';
@@ -38,12 +38,17 @@ const defaultMovementLabels: MovementLabels = {
   historyReturned: 'keys.historyReturned',
 };
 
+const esc = (value: string) =>
+  value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
 /**
  * Bewegungen eines ausgegebenen Gegenstands.
  *
  * Ausgabe und Ruecknahme laufen ueber dieselbe Liste: jede Bewegung haelt
  * Person, Datum und Bemerkung fest und setzt zugleich Status, Ausgabe an,
- * Ausgabedatum und Rueckgabe.
+ * Ausgabedatum und Rueckgabe. Jede Bewegung kann als Beleg mit
+ * Unterschriftsfeldern gedruckt werden; ein Verlust wird als eigene
+ * Bewegung mit Status "lost" erfasst.
  */
 export function KeyMovements<T extends Issuable>({
   entity,
@@ -60,6 +65,9 @@ export function KeyMovements<T extends Issuable>({
   const [person, setPerson] = useState('');
   const [date, setDate] = useState(today());
   const [note, setNote] = useState('');
+
+  const named = entity as Issuable & { title?: string; number?: string; keyNumber?: string };
+  const itemName = [named.title, named.keyNumber].filter(Boolean).join(' · ') || named.number || '';
 
   const append = (movement: KeyMovement, values: Partial<T>, action: string) => {
     onChange({ ...values, movements: [...entity.movements, movement] } as Partial<T>, action);
@@ -84,6 +92,63 @@ export function KeyMovements<T extends Issuable>({
       { status: 'available', returnedAt: date } as Partial<T>,
       labels.historyReturned,
     );
+  };
+
+  const reportLoss = () => {
+    append(
+      { id: newId('movement'), type: 'lost', date, person: entity.issuedTo, note: note.trim() },
+      { status: 'lost' } as Partial<T>,
+      'keys.historyLost',
+    );
+  };
+
+  const movementLabel = (movement: KeyMovement) =>
+    movement.type === 'issue'
+      ? t(labels.issue)
+      : movement.type === 'lost'
+        ? t('keys.movementLost')
+        : t(labels.takeBack);
+
+  const printReceipt = (movement: KeyMovement) => {
+    const titleKey =
+      movement.type === 'issue'
+        ? 'keys.receiptIssue'
+        : movement.type === 'lost'
+          ? 'keys.receiptLost'
+          : 'keys.receiptReturn';
+    const win = window.open('', '_blank');
+    if (!win) return;
+    win.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(
+      t(titleKey),
+    )}</title><style>
+      @page { size: A4 portrait; margin: 2cm; }
+      body { font-family: Arial, sans-serif; color: #111; }
+      h1 { font-size: 20pt; margin: 0 0 24px; }
+      table { border-collapse: collapse; width: 100%; margin-bottom: 32px; }
+      td { border: 1px solid #999; padding: 8px 10px; font-size: 11pt; }
+      td:first-child { width: 35%; font-weight: bold; background: #f2f2f2; }
+      .sig { margin-top: 56px; display: flex; gap: 48px; }
+      .sig div { flex: 1; border-top: 1px solid #111; padding-top: 6px; font-size: 10pt; }
+      .foot { margin-top: 40px; font-size: 9pt; color: #555; }
+    </style></head><body>
+      <h1>${esc(t(titleKey))}</h1>
+      <table>
+        <tr><td>${esc(t('keys.receiptItem'))}</td><td>${esc(itemName)}</td></tr>
+        <tr><td>${esc(t('keys.movementType'))}</td><td>${esc(movementLabel(movement))}</td></tr>
+        <tr><td>${esc(t('common.date'))}</td><td>${esc(formatDate(movement.date, settings.language))}</td></tr>
+        <tr><td>${esc(t(labels.person))}</td><td>${esc(movement.person)}</td></tr>
+        ${movement.note ? `<tr><td>${esc(t('common.notes'))}</td><td>${esc(movement.note)}</td></tr>` : ''}
+      </table>
+      <div class="sig">
+        <div>${esc(t('keys.signatureIssuer'))}</div>
+        <div>${esc(t('keys.signatureReceiver'))}</div>
+      </div>
+      <p class="foot">Facility365 · ${esc(t(titleKey))} · ${esc(
+        formatDate(today(), settings.language),
+      )}</p>
+    </body></html>`);
+    win.document.close();
+    win.onload = () => win.print();
   };
 
   return (
@@ -126,12 +191,18 @@ export function KeyMovements<T extends Issuable>({
             data-testid="movement-note"
           />
         </div>
-        <div className="flex items-end">
+        <div className="flex items-end gap-2">
           {issued ? (
-            <Button onClick={takeBack} data-testid="movement-return">
-              <ArrowDownLeft className="size-4" aria-hidden />
-              {t(labels.takeBack)}
-            </Button>
+            <>
+              <Button onClick={takeBack} data-testid="movement-return">
+                <ArrowDownLeft className="size-4" aria-hidden />
+                {t(labels.takeBack)}
+              </Button>
+              <Button variant="outline" onClick={reportLoss} data-testid="movement-lost">
+                <AlertTriangle className="size-4" aria-hidden />
+                {t('keys.reportLost')}
+              </Button>
+            </>
           ) : (
             <Button onClick={issue} data-testid="movement-issue">
               <ArrowUpRight className="size-4" aria-hidden />
@@ -159,12 +230,19 @@ export function KeyMovements<T extends Issuable>({
               {[...entity.movements].reverse().map((movement) => (
                 <tr key={movement.id} className="border-b last:border-0" data-testid="key-movement">
                   <td className="py-2 pr-3">{formatDate(movement.date, settings.language)}</td>
-                  <td className="py-2 pr-3">
-                    {t(movement.type === 'issue' ? labels.issue : labels.takeBack)}
-                  </td>
+                  <td className="py-2 pr-3">{movementLabel(movement)}</td>
                   <td className="py-2 pr-3">{movement.person}</td>
                   <td className="py-2 pr-3">{movement.note}</td>
-                  <td className="py-2">
+                  <td className="py-2 whitespace-nowrap">
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      aria-label={t('keys.printReceipt')}
+                      title={t('keys.printReceipt')}
+                      onClick={() => printReceipt(movement)}
+                    >
+                      <Printer className="size-4" />
+                    </Button>
                     <Button
                       size="icon"
                       variant="ghost"

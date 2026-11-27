@@ -1038,7 +1038,7 @@ export type KeyStatus = "available" | "issued" | "lost" | "retired";
 /** Ausgabe oder Ruecknahme eines Schluessels. */
 export interface KeyMovement {
   id: string;
-  type: "issue" | "return";
+  type: "issue" | "return" | "lost";
   date: string;
   /** Person oder Firma, die den Schluessel erhalten oder zurueckgegeben hat. */
   person: string;
