@@ -89,6 +89,11 @@ export interface FilesField extends FieldBase {
   kind: "files";
 }
 
+/** Eine einzelne Datei hochladen; der Wert ist ein DocumentFile. */
+export interface FileField extends FieldBase {
+  kind: "file";
+}
+
 export type FieldDef =
   | InputField
   | SelectField
@@ -97,7 +102,8 @@ export type FieldDef =
   | AddressField
   | SuggestField
   | PictogramsField
-  | FilesField;
+  | FilesField
+  | FileField;
 
 export type FormValues = Record<string, unknown>;
 

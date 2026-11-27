@@ -740,6 +740,7 @@ const documentsConfig: ModuleConfig<"documents"> = {
       options: DOCUMENT_CATEGORY_OPTIONS,
       filter: true,
     },
+    { kind: "file", name: "file", labelKey: "documents.file", span: 2 },
     { kind: "date", name: "validUntil", labelKey: "documents.validUntil" },
     {
       kind: "relation",

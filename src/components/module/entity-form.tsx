@@ -415,6 +415,13 @@ function FieldControl({
       return (
         <PictogramPicker value={asString(raw)} onChange={onChange} />
       );
+    case "file":
+      return (
+        <SingleFilePicker
+          value={(raw as DocumentFile | undefined) ?? undefined}
+          onChange={onChange}
+        />
+      );
     case "files":
       return (
         <FilesPicker
@@ -527,6 +534,74 @@ function PictogramPicker({
           </button>
         );
       })}
+    </div>
+  );
+}
+
+/** Eine Datei direkt im Formular hochladen. */
+function SingleFilePicker({
+  value,
+  onChange,
+}: {
+  value?: DocumentFile;
+  onChange: (value: DocumentFile | undefined) => void;
+}) {
+  const t = useT();
+  const { settings } = useSettings();
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const addFile = async (files: FileList | null) => {
+    const selected = files?.[0];
+    if (!selected) return;
+    const user = settings.profileName || settings.companyName;
+    onChange(await documentFromFile(selected, user));
+  };
+
+  return (
+    <div className="flex flex-col gap-2" data-testid="file-picker">
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="self-start"
+        onClick={() => inputRef.current?.click()}
+      >
+        <Upload className="size-4" aria-hidden />
+        {t("action.upload")}
+      </Button>
+      <input
+        ref={inputRef}
+        type="file"
+        accept={LINKED_DOCUMENT_ACCEPT}
+        className="hidden"
+        onChange={(event) => {
+          void addFile(event.target.files);
+          event.target.value = "";
+        }}
+      />
+      {value && (
+        <div className="flex items-center gap-2 rounded-lg border p-2 text-sm">
+          <span className="min-w-0 flex-1 truncate">{value.name}</span>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t("action.download")}
+            onClick={() => downloadDataUrl(value.url, value.name)}
+          >
+            <Download className="size-4" aria-hidden />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t("action.delete")}
+            onClick={() => onChange(undefined)}
+          >
+            <Trash2 className="size-4 text-destructive" aria-hidden />
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
