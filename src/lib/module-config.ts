@@ -756,6 +756,12 @@ const documentsConfig: ModuleConfig<"documents"> = {
       parentValueField: "propertyId",
       parentKey: "propertyId",
     },
+    {
+      kind: "relation",
+      name: "supplierId",
+      labelKey: "module.suppliers.singular",
+      collection: "suppliers",
+    },
     { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
   ],
   searchOf: (document) =>

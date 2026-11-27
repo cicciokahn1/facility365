@@ -1547,6 +1547,8 @@ export interface DocumentEntity extends BaseEntity {
   assetId: string;
   orderId: string;
   maintenanceId: string;
+  /** Lieferant/Verkaeufer, von dem Offerte, Rechnung oder Garantieschein stammt. */
+  supplierId?: string;
   validUntil: string;
   /** Im Kundenportal sichtbar; ohne Freigabe bleibt das Dokument intern. */
   sharedWithCustomer: boolean;
