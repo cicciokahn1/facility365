@@ -1815,6 +1815,12 @@ export const dictionary = {
     it: "Istruzione operativa",
     en: "Operating instruction",
   },
+  "documentCategory.receipt": {
+    de: "Kassenzettel",
+    fr: "Ticket de caisse",
+    it: "Scontrino",
+    en: "Receipt",
+  },
   "documentCategory.photo": {
     de: "Foto",
     fr: "Photo",

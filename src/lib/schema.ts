@@ -390,17 +390,13 @@ export const ASSET_CATEGORY_OPTIONS: SelectOption[] = [
 
 /** Kategorien eines Dokuments; "Sonstiges" faengt alles Uebrige auf. */
 export const DOCUMENT_CATEGORY_OPTIONS: SelectOption[] = [
-  option("contract", "documentCategory.contract"),
-  option("invoice", "documentCategory.invoice"),
-  option("quote", "documentCategory.quote"),
-  option("serviceReport", "documentCategory.serviceReport"),
-  option("maintenanceReport", "documentCategory.maintenanceReport"),
   option("manual", "documentCategory.manual"),
   option("warranty", "documentCategory.warranty"),
+  option("receipt", "documentCategory.receipt"),
+  option("quote", "documentCategory.quote"),
+  option("invoice", "documentCategory.invoice"),
+  option("maintenanceReport", "documentCategory.maintenanceReport"),
   option("plan", "documentCategory.plan"),
-  option("inspection", "documentCategory.inspection"),
-  option("safetySheet", "documentCategory.safetySheet"),
-  option("operatingInstruction", "documentCategory.operatingInstruction"),
   option("photo", "documentCategory.photo"),
   option("other", "documentCategory.other"),
 ];
