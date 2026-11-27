@@ -49,6 +49,10 @@ export function QuickWorkTime() {
     if (typeof window === 'undefined') return '168';
     return window.localStorage.getItem('workTime.sollHours') ?? '168';
   });
+  const [vacationAllowance, setVacationAllowance] = useState(() => {
+    if (typeof window === 'undefined') return '25';
+    return window.localStorage.getItem('workTime.vacationAllowance') ?? '25';
+  });
   const weekEnd = addDays(weekStart, 6);
   const entries = reports.filter((report) => {
     const own = !settings.profileName || report.author === settings.profileName;
@@ -105,6 +109,70 @@ export function QuickWorkTime() {
     return own && appointment.type === 'absence' && appointment.date.startsWith(month);
   });
   const overtime = Math.round((monthHours - (Number(sollHours) || 0)) * 100) / 100;
+  const year = month.slice(0, 4);
+  const isOwnEntry = (author: string) => !settings.profileName || author === settings.profileName;
+  const yearReports = reports.filter(
+    (report) =>
+      isOwnEntry(report.author) &&
+      !report.orderId &&
+      hasWorkTime({
+        start: report.workStart,
+        end: report.workEnd,
+        breakMinutes: report.breakMinutes,
+      }) &&
+      report.date.startsWith(year) &&
+      report.date.slice(0, 7) <= month,
+  );
+  const monthIndex = Number(month.slice(5, 7));
+  const yearHours = Array.from({ length: monthIndex }, (_, index) => {
+    const prefix = `${year}-${String(index + 1).padStart(2, '0')}`;
+    return yearReports
+      .filter((report) => report.date.startsWith(prefix))
+      .reduce(
+        (sum, report) =>
+          sum +
+          workedMinutes({
+            start: report.workStart,
+            end: report.workEnd,
+            breakMinutes: report.breakMinutes,
+          }),
+        0,
+      ) / 60;
+  });
+  const overtimeBalance = Math.round(
+    (yearHours.reduce((sum, hours) => sum + hours, 0) - (Number(sollHours) || 0) * monthIndex) * 100,
+  ) / 100;
+  const yearVacationDays = appointments.filter(
+    (appointment) =>
+      isOwnEntry(appointment.assignee) &&
+      appointment.type === 'absence' &&
+      appointment.date.startsWith(year),
+  ).length;
+  const vacationBalance =
+    (Number(vacationAllowance) || 0) - yearVacationDays;
+  type DayRow = { date: string; label: string; start: string; end: string; pause: string; hours: string };
+  const dayRows: DayRow[] = [
+    ...monthReports.map(
+      (report): DayRow => ({
+        date: report.date,
+        label: report.title || '',
+        start: report.workStart,
+        end: report.workEnd,
+        pause: `${report.breakMinutes || 0} min`,
+        hours: `${formatWorkTime({ start: report.workStart, end: report.workEnd, breakMinutes: report.breakMinutes })} h`,
+      }),
+    ),
+    ...vacationDays.map(
+      (appointment): DayRow => ({
+        date: appointment.date,
+        label: appointment.title || t('quickWorkTime.vacation'),
+        start: '–',
+        end: '–',
+        pause: '–',
+        hours: t('quickWorkTime.vacation'),
+      }),
+    ),
+  ].sort((left, right) => left.date.localeCompare(right.date));
   const monthLabel = new Intl.DateTimeFormat(settings.language || 'de-CH', {
     month: 'long',
     year: 'numeric',
@@ -251,6 +319,120 @@ export function QuickWorkTime() {
                   </div>
                 ))
             )}
+          </div>
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between gap-3">
+          <CardTitle className="text-base">{t('quickWorkTime.month')}</CardTitle>
+          <div className="flex items-center gap-1">
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={t('quickWorkTime.previousMonth')}
+              onClick={() => shiftMonth(-1)}
+            >
+              <ChevronLeft className="size-4" aria-hidden />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-label={t('quickWorkTime.nextMonth')}
+              onClick={() => shiftMonth(1)}
+            >
+              <ChevronRight className="size-4" aria-hidden />
+            </Button>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <p className="text-sm font-medium capitalize text-muted-foreground">{monthLabel}</p>
+          {dayRows.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{t('quickWorkTime.noEntries')}</p>
+          ) : (
+            <div className="overflow-x-auto rounded-lg border">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b bg-muted/50 text-left">
+                    <th className="px-3 py-2 font-medium">{t('common.date')}</th>
+                    <th className="px-3 py-2 font-medium">{t('quickWorkTime.activity')}</th>
+                    <th className="px-3 py-2 font-medium">{t('quickWorkTime.fromTo')}</th>
+                    <th className="px-3 py-2 font-medium">{t('quickWorkTime.pause')}</th>
+                    <th className="px-3 py-2 text-right font-medium">h</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {dayRows.map((row) => (
+                    <tr key={`${row.date}-${row.label}-${row.start}`} className="border-b last:border-0">
+                      <td className="px-3 py-2 whitespace-nowrap">{formatDate(row.date, settings.language)}</td>
+                      <td className="px-3 py-2">{row.label}</td>
+                      <td className="px-3 py-2 whitespace-nowrap">{row.start}{row.end ? ` – ${row.end}` : ''}</td>
+                      <td className="px-3 py-2">{row.pause}</td>
+                      <td className="px-3 py-2 text-right whitespace-nowrap">{row.hours}</td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot>
+                  <tr className="border-t bg-muted/30 font-medium">
+                    <td className="px-3 py-2" colSpan={4}>{t('quickWorkTime.monthTotal')}</td>
+                    <td className="px-3 py-2 text-right whitespace-nowrap">{monthHours} h</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-3">
+            <div className="rounded-xl border bg-muted/30 p-4">
+              <p className="text-2xl font-semibold">
+                {overtime > 0 ? '+' : ''}
+                {overtime} h
+              </p>
+              <p className="text-sm text-muted-foreground">{t('quickWorkTime.overtimeMonth')}</p>
+            </div>
+            <div className="rounded-xl border bg-muted/30 p-4">
+              <p className="text-2xl font-semibold">
+                {overtimeBalance > 0 ? '+' : ''}
+                {overtimeBalance} h
+              </p>
+              <p className="text-sm text-muted-foreground">{t('quickWorkTime.overtimeBalance')}</p>
+            </div>
+            <div className="rounded-xl border bg-muted/30 p-4">
+              <p className="text-2xl font-semibold">{vacationDays.length}</p>
+              <p className="text-sm text-muted-foreground">{t('quickWorkTime.vacationDays')}</p>
+            </div>
+            <div className="rounded-xl border bg-muted/30 p-4">
+              <p className="text-2xl font-semibold">{vacationBalance}</p>
+              <p className="text-sm text-muted-foreground">{t('quickWorkTime.vacationBalance')}</p>
+            </div>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="work-soll">{t('quickWorkTime.targetHours')}</Label>
+              <Input
+                id="work-soll"
+                type="number"
+                min="0"
+                step="0.5"
+                value={sollHours}
+                onChange={(event) => {
+                  setSollHours(event.target.value);
+                  window.localStorage.setItem('workTime.sollHours', event.target.value);
+                }}
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="work-vacation-allowance">{t('quickWorkTime.vacationAllowance')}</Label>
+              <Input
+                id="work-vacation-allowance"
+                type="number"
+                min="0"
+                step="0.5"
+                value={vacationAllowance}
+                onChange={(event) => {
+                  setVacationAllowance(event.target.value);
+                  window.localStorage.setItem('workTime.vacationAllowance', event.target.value);
+                }}
+              />
+            </div>
           </div>
         </CardContent>
       </Card>
