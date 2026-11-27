@@ -45,7 +45,7 @@ function WasteSignPanel({ entry }: { entry: WasteEntry }) {
   const { settings } = useSettings();
   const typeOption = WASTE_TYPE_OPTIONS.find((option) => option.value === entry.wasteType);
   const typeLabel = typeOption ? t(typeOption.labelKey) : entry.wasteType || entry.title;
-  const icon = WASTE_ICONS[entry.wasteType] ?? '/waste/rubbish.svg';
+  const icon = WASTE_ICONS[entry.wasteType] ?? '/waste/rubbish.png';
 
   const printSign = (size: 'A4' | 'A3') => {
     const win = window.open('', '_blank');
