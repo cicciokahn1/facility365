@@ -2,7 +2,7 @@
 
 /** Positionen einer Offerte oder Rechnung inkl. Zwischensumme und MWST. */
 import { useState } from 'react';
-import { Plus, Trash2 } from 'lucide-react';
+import { Clock, Plus, Trash2 } from 'lucide-react';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { Button } from '@/components/ui/button';
@@ -34,7 +34,44 @@ export function LineItemEditor({
   const t = useT();
   const { settings } = useSettings();
   const [draft, setDraft] = useState({ description: '', quantity: '1', unitPrice: '' });
+  const [timeOpen, setTimeOpen] = useState(false);
+  const [timeDraft, setTimeDraft] = useState({
+    description: '',
+    start: '',
+    end: '',
+    breakMinutes: '',
+    rate: '',
+  });
   const totals = lineItemTotals(items);
+
+  /** Aus Von–Bis und Pause die verrechenbaren Stunden rechnen. */
+  const workedTime = (): number => {
+    const start = Date.parse(`2000-01-01T${timeDraft.start}`);
+    const end = Date.parse(`2000-01-01T${timeDraft.end}`);
+    if (!Number.isFinite(start) || !Number.isFinite(end) || end <= start) return 0;
+    const breakMs = (Number(timeDraft.breakMinutes) || 0) * 60000;
+    return Math.max(0, Math.round(((end - start - breakMs) / 3600000) * 4) / 4);
+  };
+
+  const addTime = () => {
+    const description = timeDraft.description.trim();
+    const hours = workedTime();
+    if (!description || hours <= 0) return;
+    onChange([
+      ...items,
+      {
+        id: newId('pos'),
+        position: items.length + 1,
+        description,
+        quantity: hours,
+        unit: 'h',
+        unitPrice: Number(timeDraft.rate.replace(',', '.')) || 0,
+        vatRate: settings.vatRate,
+      },
+    ]);
+    setTimeDraft({ description: '', start: '', end: '', breakMinutes: '', rate: '' });
+    setTimeOpen(false);
+  };
 
   const add = () => {
     const description = draft.description.trim();
@@ -126,6 +163,62 @@ export function LineItemEditor({
           {t('action.add')}
         </Button>
       </div>
+
+      <button
+        type="button"
+        className="flex items-center gap-2 self-start text-sm font-medium text-primary"
+        onClick={() => setTimeOpen((open) => !open)}
+        data-testid="item-time-toggle"
+      >
+        <Clock className="size-4" aria-hidden />
+        {t('invoice.timeEntry')}
+      </button>
+      {timeOpen ? (
+        <div className="grid grid-cols-2 gap-2 rounded-xl border p-3 sm:grid-cols-6" data-testid="item-time">
+          <Input
+            className="col-span-2"
+            placeholder={t('invoice.timeDescription')}
+            value={timeDraft.description}
+            onChange={(event) => setTimeDraft({ ...timeDraft, description: event.target.value })}
+            data-testid="time-description"
+          />
+          <Input
+            type="time"
+            value={timeDraft.start}
+            onChange={(event) => setTimeDraft({ ...timeDraft, start: event.target.value })}
+            data-testid="time-start"
+          />
+          <Input
+            type="time"
+            value={timeDraft.end}
+            onChange={(event) => setTimeDraft({ ...timeDraft, end: event.target.value })}
+            data-testid="time-end"
+          />
+          <Input
+            inputMode="numeric"
+            placeholder={t('invoice.timeBreak')}
+            value={timeDraft.breakMinutes}
+            onChange={(event) => setTimeDraft({ ...timeDraft, breakMinutes: event.target.value })}
+            data-testid="time-break"
+          />
+          <Input
+            inputMode="decimal"
+            placeholder={t('invoice.timeRate')}
+            value={timeDraft.rate}
+            onChange={(event) => setTimeDraft({ ...timeDraft, rate: event.target.value })}
+            data-testid="time-rate"
+          />
+          <div className="col-span-2 flex items-center justify-between gap-2 sm:col-span-6">
+            <span className="text-sm text-muted-foreground">
+              {t('invoice.timeHours')}: <strong>{workedTime()} h</strong>
+            </span>
+            <Button onClick={addTime} data-testid="time-add">
+              <Plus className="size-4" aria-hidden />
+              {t('invoice.timeAdd')}
+            </Button>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 }
