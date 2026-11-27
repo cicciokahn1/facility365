@@ -4,6 +4,14 @@
 -- Aufbau, Mandant und Regeln entsprechen den
 -- bestehenden Sammlungen; vorhandene Daten bleiben unveraendert.
 
+create or replace function public.touch_updated_at()
+returns trigger language plpgsql as $f$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$f$;
+
 do $$
 declare
   collection text;
