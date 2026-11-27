@@ -61,7 +61,6 @@ export const OPTIONAL_MODULES: ModuleKey[] = [
   'firechecks',
   'audit',
   'walkthrough',
-  'handover',
   'cleaning',
   'cleaningtasks',
   'cleaningplans',
