@@ -529,6 +529,16 @@ export const MODULES: ModuleDefinition[] = [
     singularKey: "module.maintenances.singular",
   },
   {
+    key: "legionella",
+    collection: "legionella",
+    path: "/legionella",
+    icon: Droplets,
+    group: "technics",
+    labelKey: "module.legionella",
+    singularKey: "module.legionella.singular",
+    hideFromNav: true,
+  },
+  {
     key: "rcd",
     collection: "rcd",
     path: "/rcd",
