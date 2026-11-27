@@ -57,8 +57,10 @@ export function QuoteDetail({ id }: { id: string }) {
           </Button>
         );
         const existing = orders.existing(quote.id);
-        /** Der Weg beginnt erst mit der Annahme; vorher gibt es nichts auszufuehren. */
-        if (quote.status !== 'accepted' && !existing) return null;
+        /** Der Weg beginnt erst mit der Annahme; vorher gibt es nur den Druck. */
+        if (quote.status !== 'accepted' && !existing) {
+          return <div className="flex gap-2">{print}</div>;
+        }
         return (
           <div className="flex gap-2">
             {print}

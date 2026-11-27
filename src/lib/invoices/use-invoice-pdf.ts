@@ -108,6 +108,13 @@ export function useInvoicePdf(): InvoicePdfApi {
         })),
         net: formatMoney(totals.net, currency),
         vat: formatMoney(totals.vat, currency),
+        vatRateLabel: [...new Set(invoice.items.map((i) => `${i.vatRate}%`))].join(' / '),
+        paymentDays: (() => {
+          const from = Date.parse(invoice.date);
+          const to = Date.parse(invoice.dueDate);
+          if (!Number.isFinite(from) || !Number.isFinite(to) || to <= from) return '';
+          return `${Math.round((to - from) / 86400000)} ${t('invoice.days')}`;
+        })(),
         gross: formatMoney(totals.gross, currency),
         notes: invoice.notes,
         payment: {
@@ -162,6 +169,10 @@ export function useInvoicePdf(): InvoicePdfApi {
       grandTotal: t('invoice.grandTotal'),
       notes: t('common.notes'),
       vatNumber: t('settings.vatNumber'),
+      seller: t('invoice.seller'),
+      bank: t('invoice.bank'),
+      accountHolder: t('invoice.accountHolder'),
+      payableDays: t('invoice.payableDays'),
       payment: t('invoice.payment'),
       receipt: t('invoice.receipt'),
       account: t('invoice.account'),

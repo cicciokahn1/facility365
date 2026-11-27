@@ -40,13 +40,13 @@ export function openOfferPrint(input: OfferPrintInput): void {
   const vat = [...vatGroups.values()].reduce((a, b) => a + b, 0);
   const total = net + vat;
   const vatRows = [...vatGroups.entries()]
-    .map(([rate, amount]) => `<tr><td colspan="5" class="r">Mwst. ${rate}%</td><td class="r">${formatMoney(amount, currency)}</td></tr>`)
+    .map(([rate, amount]) => `<tr><td>MwSt. ${rate}%</td><td class="r">${formatMoney(amount, currency)}</td></tr>`)
     .join('');
 
   const positions = quote.items
     .map(
       (i, n) =>
-        `<tr><td class="num">${n + 1}</td><td>${esc(i.description)}</td><td class="r">${i.quantity.toFixed(2)}</td><td>${esc(i.unit)}</td><td class="r">${formatMoney(i.unitPrice, currency)}</td><td class="r">${formatMoney(i.quantity * i.unitPrice, currency)}</td></tr>`,
+        `<tr><td class="num">${n + 1}</td><td class="qty">${i.quantity.toFixed(2)} ${esc(i.unit)}</td><td>${esc(i.description)}</td><td class="r">${formatMoney(i.unitPrice, currency)}</td><td class="r">${formatMoney(i.quantity * i.unitPrice, currency)}</td></tr>`,
     )
     .join('');
 
@@ -84,56 +84,94 @@ export function openOfferPrint(input: OfferPrintInput): void {
         </tr></thead><tbody>${dutyRosterRows(input.tasks, input.buildings ?? [], input.assets ?? [], t('dutyRoster.empty'))}</tbody></table>`
       : '';
 
+  const senderLines = [
+    settings.companyName,
+    addressLine(settings.companyAddress),
+    settings.companyPhone && `Tel.: ${settings.companyPhone}`,
+    settings.companyEmail,
+  ]
+    .filter(Boolean)
+    .join('<br>');
+
+  const contactLine = settings.profileName
+    ? `<tr><td class="lbl">${esc(t('offer.contact'))}</td><td>${esc(settings.profileName)}</td></tr>`
+    : '';
+  const customerNumber = customer?.number
+    ? `<tr><td class="lbl">${esc(t('offer.customerNumber'))}</td><td>${esc(customer.number)}</td></tr>`
+    : '';
+
+  const bankFooter = [
+    settings.paymentIban && `IBAN ${esc(settings.paymentIban)}`,
+    settings.paymentBic && `BIC ${esc(settings.paymentBic)}`,
+    settings.companyVat && `MWST-ID: ${esc(settings.companyVat)}`,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
       printHtml(`<html><head><title>${esc(t('offer.title'))} ${esc(quote.number)}</title><style>
     @page{margin:18mm}
     body{font-family:system-ui,sans-serif;color:#111;max-width:170mm;margin:auto}
-    .head{display:flex;align-items:center;gap:6mm;border-bottom:3px solid #1b7a4a;padding-bottom:5mm}
+    .head{display:flex;align-items:flex-start;gap:8mm}
     .head img{max-width:45mm;max-height:16mm;object-fit:contain}
-    h1{font-size:20pt;margin:0}
-    .sub{margin:2px 0 0;color:#444;font-size:10pt}
-    .meta{display:flex;justify-content:space-between;margin:7mm 0 4mm;font-size:10pt}
-    .party{display:flex;gap:12mm;margin:6mm 0}
-    .party div{flex:1}
-    .party h3{margin:0 0 2mm;font-size:9pt;text-transform:uppercase;letter-spacing:.06em;color:#666}
-    .party p{margin:0;font-size:10.5pt;line-height:1.5}
-    h2{font-size:13pt;margin:5mm 0 3mm}
-    .intro{font-size:10.5pt;color:#333;margin:0 0 4mm;line-height:1.5;white-space:pre-wrap}
-    table{width:100%;border-collapse:collapse}
-    th{background:#f0f4f1;border:1px solid #ccc;padding:2.5mm;font-size:9.5pt;text-align:left}
-    td{border:1px solid #ccc;padding:2.5mm;font-size:10pt;vertical-align:top}
-    td.num{width:7mm;text-align:right;color:#555}
-    td.r{text-align:right;white-space:nowrap}
-    tr.total td{background:#eef2f0;font-weight:700}
+    .sender{font-size:9pt;color:#555;line-height:1.4}
+    h1{font-size:19pt;margin:6mm 0 2mm}
+    .meta{font-size:10pt;margin-bottom:7mm;border-collapse:collapse}
+    .meta td{padding:0 6mm 1mm 0;vertical-align:top}
+    .meta .lbl{color:#666;padding-right:2mm}
+    .addr{font-size:10.5pt;line-height:1.5;margin:0 0 7mm}
+    .salut{margin:0 0 3mm;font-size:10.5pt}
+    .intro{font-size:10.5pt;color:#333;margin:0 0 5mm;line-height:1.5;white-space:pre-wrap}
+    h2{font-size:13pt;margin:0 0 3mm}
+    table.items{width:100%;border-collapse:collapse}
+    table.items th{background:#1b7a4a;color:#fff;padding:2.5mm;font-size:9.5pt;text-align:left}
+    table.items td{border-bottom:1px solid #ddd;padding:2.5mm;font-size:10pt;vertical-align:top}
+    td.num{width:8mm;text-align:right;color:#555}
+    td.qty{width:22mm}
+    td.r{text-align:right;white-space:nowrap;width:28mm}
+    .sums{margin-left:auto;width:75mm;margin-top:2mm}
+    .sums td{padding:1.5mm 0;font-size:10.5pt;border:none}
+    .sums td.r{text-align:right}
+    .totalbox{margin-top:3mm;background:#1b7a4a;color:#fff;padding:3mm 4mm;display:flex;justify-content:space-between;font-size:11.5pt;font-weight:700}
+    .totalbox small{font-weight:400;font-size:8.5pt;display:block}
+    .sig{margin-top:10mm;font-size:10.5pt;line-height:1.6}
+    .foot{margin-top:8mm;font-size:8.5pt;color:#777;border-top:1px solid #ccc;padding-top:3mm}
     .muted{color:#777}
-    .sig{margin-top:12mm;font-size:10.5pt}
-    .foot{margin-top:8mm;font-size:9pt;color:#777;border-top:1px solid #ccc;padding-top:3mm;display:flex;justify-content:space-between}
     .pb{page-break-before:always}
     td.mark{width:11mm;text-align:center;font-weight:700}
     .grp td{background:#eef2f0;font-weight:700;font-size:9.5pt;text-transform:uppercase;letter-spacing:.04em}
     </style></head><body>
     <div class="head">
       <img src="${logoOf(settings.companyLogo)}" alt="" />
-      <div><h1>${esc(t('offer.title'))} Nr. ${esc(quote.number)}</h1>
-      <p class="sub">${esc(settings.companyName)}${propertyLine ? ` – ${propertyLine}` : ''}</p></div>
+      <div class="sender">${senderLines}</div>
     </div>
-    <div class="meta"><span>${esc(t('offer.date'))}: ${esc(quote.date || '–')}</span><span>${esc(t('offer.validUntil'))}: ${esc(quote.validUntil || '–')}</span></div>
-    <div class="party">
-      <div><h3>${esc(t('offer.customer'))}</h3><p>${customerLines}</p></div>
-      <div><h3>${esc(t('offer.object'))}</h3><p>${propertyLine || `<span class="muted">${esc(t('offer.noProperty'))}</span>`}</p></div>
-    </div>
+    <h1>Offerte Nr. ${esc(quote.number)}</h1>
+    <table class="meta"><tr>
+      <td class="lbl">${esc(t('offer.date'))}</td><td>${esc(quote.date || '–')}</td>
+      <td class="lbl">${esc(t('offer.validUntil'))}</td><td>${esc(quote.validUntil || '–')}</td>
+      ${customer ? `<td class="lbl">${esc(t('offer.customer'))}</td><td>${esc(customer.name)}</td>` : ''}
+    </tr><tr>
+      ${customerNumber.replace('<tr>', '').replace('</tr>', '')}
+      ${contactLine.replace('<tr>', '').replace('</tr>', '')}
+      ${propertyLine ? `<td class="lbl">${esc(t('offer.object'))}</td><td>${propertyLine}</td>` : ''}
+    </tr></table>
+    <p class="addr">${customerLines}</p>
+    <p class="salut">${esc(t('offer.salutation'))}</p>
     ${quote.title ? `<h2>${esc(quote.title)}</h2>` : ''}
-    ${quote.introText ? `<p class="intro">${esc(quote.introText)}</p>` : ''}
-    <table><thead><tr>
-      <th>Pos.</th><th>${esc(t('offer.description'))}</th><th>${esc(t('offer.quantity'))}</th>
-      <th>${esc(t('offer.unit'))}</th><th>${esc(t('offer.unitPrice'))}</th><th>${esc(t('offer.price'))} ${esc(currency)}</th>
+    <p class="intro">${esc(quote.introText || t('offer.defaultIntro'))}</p>
+    <table class="items"><thead><tr>
+      <th>Pos.</th><th>${esc(t('offer.quantity'))}</th><th>${esc(t('offer.description'))}</th>
+      <th>${esc(t('offer.unitPrice'))}</th><th>${esc(t('offer.price'))} ${esc(currency)}</th>
     </tr></thead><tbody>
-      ${positions || `<tr><td colspan="6" class="muted">${esc(t('offer.noItems'))}</td></tr>`}
-      <tr><td colspan="5" class="r"><strong>${esc(t('offer.net'))}</strong></td><td class="r">${formatMoney(net, currency)}</td></tr>
-      ${vatRows}
-      <tr class="total"><td colspan="5" class="r">TOTAL</td><td class="r">${formatMoney(total, currency)}</td></tr>
+      ${positions || `<tr><td colspan="5" class="muted">${esc(t('offer.noItems'))}</td></tr>`}
     </tbody></table>
+    <table class="sums">
+      <tr><td>${esc(t('offer.net'))}</td><td class="r">${formatMoney(net, currency)}</td></tr>
+      ${vatRows}
+      <tr><td colspan="2"></td></tr>
+    </table>
+    <div class="totalbox"><span>Rechnungsbetrag<small>${esc(t('offer.vatIncl'))}</small></span><span>${formatMoney(total, currency)}</span></div>
     <p class="sig">${esc(t('offer.closing'))}<br><br>${esc(settings.companyName)}</p>
-    <div class="foot"><span>${esc(companyLine)}</span><span>${esc(t('offer.printed'))} ${new Date().toLocaleDateString('de-CH')}</span></div>
+    <div class="foot">${esc(companyLine)}${bankFooter ? `<br>${bankFooter}` : ''}<br>${esc(t('offer.printed'))} ${new Date().toLocaleDateString('de-CH')}</div>
     ${roster}
     </body></html>`);
 }

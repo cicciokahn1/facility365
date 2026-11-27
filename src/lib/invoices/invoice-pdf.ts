@@ -33,6 +33,10 @@ export interface InvoicePdfData {
   items: InvoicePdfItem[];
   net: string;
   vat: string;
+  /** Angezeigte MwSt.-Sätze, z. B. "8.1%" oder "8.1% / 2.6%". */
+  vatRateLabel: string;
+  /** Zahlfrist in Tagen, z. B. "30 Tage"; leer wenn unbekannt. */
+  paymentDays: string;
   gross: string;
   notes: string;
   payment: {
@@ -68,6 +72,10 @@ export interface InvoicePdfLabels {
   grandTotal: string;
   notes: string;
   vatNumber: string;
+  seller: string;
+  bank: string;
+  accountHolder: string;
+  payableDays: string;
   payment: string;
   receipt: string;
   account: string;
@@ -138,10 +146,13 @@ const drawHeader = (
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(...MUTED);
+  doc.setFontSize(7.5);
+  doc.setTextColor(...MUTED);
+  doc.text(labels.seller.toUpperCase(), textX, textY + 4.2);
   const brandLines = [branding.companyName, branding.companyAddress, branding.companyContact]
     .filter((line) => line && line !== 'Facility365')
     .slice(0, 3);
-  brandLines.forEach((line, index) => doc.text(line, textX, textY + 4.5 + index * 4));
+  brandLines.forEach((line, index) => doc.text(line, textX, textY + 9 + index * 4));
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(18);
@@ -159,7 +170,7 @@ const drawHeader = (
     doc.text(`${labels.dueDate}: ${data.dueDate}`, WIDTH - MARGIN, MARGIN + 22, { align: 'right' });
   }
 
-  const y = Math.max(MARGIN + 26, textY + 4.5 + brandLines.length * 4 + 4);
+  const y = Math.max(MARGIN + 26, textY + 9 + brandLines.length * 4 + 4);
   doc.setDrawColor(...LINE);
   doc.line(MARGIN, y, WIDTH - MARGIN, y);
   return y + 8;
@@ -246,7 +257,7 @@ const drawItems = (doc: jsPDF, data: InvoicePdfData, labels: InvoicePdfLabels, y
   doc.text(data.net, COL_TOTAL, cursor, { align: 'right' });
   cursor += 5.4;
   doc.setTextColor(...MUTED);
-  doc.text(labels.vat, MARGIN + 105, cursor);
+  doc.text(`${labels.vat} ${data.vatRateLabel}`.trim(), MARGIN + 105, cursor);
   doc.setTextColor(...INK);
   doc.text(data.vat, COL_TOTAL, cursor, { align: 'right' });
   cursor += 3;
@@ -300,6 +311,30 @@ const drawPaymentPart = async (
   doc.text(`${labels.amount}: ${data.payment.amount} ${data.payment.currency}`, MARGIN + 5, top + 94);
 };
 
+const drawPaymentDetails = (doc: jsPDF, data: InvoicePdfData, labels: InvoicePdfLabels, y: number): number => {
+  const rows: Array<[string, string]> = ([
+    data.paymentDays ? [labels.payableDays, data.paymentDays] : null,
+    data.payment.bank ? [labels.bank, data.payment.bank] : null,
+    data.payment.iban ? [labels.account, data.payment.iban] : null,
+    data.payment.bic ? ['BIC/SWIFT', data.payment.bic] : null,
+    data.payment.recipient ? [labels.accountHolder, data.payment.recipient] : null,
+    data.payment.reference ? [labels.reference, data.payment.reference] : null,
+  ].filter((row): row is [string, string] => row !== null));
+  if (rows.length === 0) return y;
+  y = ensureSpace(doc, y, 10 + rows.length * 4.6);
+  y = drawSectionTitle(doc, labels.payment, y);
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(9.5);
+  rows.forEach(([label, value]) => {
+    doc.setTextColor(...MUTED);
+    doc.text(label, MARGIN, y);
+    doc.setTextColor(...INK);
+    doc.text(value, MARGIN + 45, y);
+    y += 4.6;
+  });
+  return y + 4;
+};
+
 const drawFooters = (doc: jsPDF, data: InvoicePdfData, labels: InvoicePdfLabels, branding: InvoicePdfBranding): void => {
   const pages = doc.getNumberOfPages();
   for (let page = 1; page <= pages; page += 1) {
@@ -333,6 +368,7 @@ export const buildInvoicePdf = (
 
   y = drawAddress(doc, data, labels, y);
   y = drawItems(doc, data, labels, y);
+  y = drawPaymentDetails(doc, data, labels, y);
 
   if (data.notes) {
     y = ensureSpace(doc, y, 20);
