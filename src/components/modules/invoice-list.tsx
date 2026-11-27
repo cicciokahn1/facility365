@@ -15,6 +15,7 @@ import { toast } from 'sonner';
 
 import { StatusBadge } from '@/components/common/status-badge';
 import { EntityForm } from '@/components/module/entity-form';
+import { InvoiceWizardButton } from '@/components/modules/invoice-wizard';
 import { lineItemTotals } from '@/components/module/line-item-editor';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -219,10 +220,13 @@ export function InvoiceList() {
           {t('module.invoices')}
         </h1>
         {mayWrite ? (
-          <Button size="lg" onClick={() => setFormOpen(true)} data-testid="invoice-new">
-            <Plus className="size-4" aria-hidden />
-            {t('action.new')}
-          </Button>
+          <div className="flex gap-2">
+            <InvoiceWizardButton />
+            <Button size="lg" onClick={() => setFormOpen(true)} data-testid="invoice-new">
+              <Plus className="size-4" aria-hidden />
+              {t('action.new')}
+            </Button>
+          </div>
         ) : null}
       </div>
 
