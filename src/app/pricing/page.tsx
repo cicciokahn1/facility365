@@ -28,6 +28,48 @@ import { disabledByPackage, packageLabelKey } from '@/lib/packages/packages';
 import { moduleByKey } from '@/lib/modules';
 import { useT } from '@/lib/i18n/provider';
 import type { IndustryPackage, ModuleKey } from '@/lib/types';
+
+/** Kurzbeschreibung je Zusatzmodul – ein Satz, was es bringt. */
+const ADDON_DESC: Partial<Record<ModuleKey, string>> = {
+  organizations: 'Mehrere Kundenorganisationen oder Verwaltungen in einem Konto führen.',
+  hazards: 'Gefahrstoffe, Gefahrenpiktogramme und Sicherheitsdatenblätter verwalten.',
+  sites: 'Mehrere Standorte oder Werke getrennt verwalten.',
+  suppliers: 'Firmenliste mit Kontakten, Aufträgen und Rechnungen je Lieferant.',
+  sources: 'Bewährte Bezugsquellen und Anbieter sammeln.',
+  keys: 'Schlüsselausgabe mit Abgabe-/Rückgabe-Beleg zum Unterschreiben.',
+  inventory: 'Inventar mit Standort, Anschaffung und Wert führen.',
+  waste: 'Entsorgungsstellen mit Abfallart und Aushang zum Ausdrucken.',
+  tools: 'Werkzeuge ausleihen, zurückgeben und zuordnen.',
+  stock: 'Lagerbestände mit Mindestmenge und automatischem Abbruch.',
+  visitors: 'Besucher ein- und auschecken und Parkplätze zuweisen.',
+  parking: 'Parkplätze vergeben und verwalten (Aussenbereich).',
+  workTimes: 'Monatsblatt mit Stunden, Ferien, Absenzen und Überzeit.',
+  energy: 'Zähler und Verbräuche von Strom, Wasser, Gas und Wärme erfassen.',
+  solarplants: 'Solaranlagen mit Leistung, Einweisung und Dokumenten verwalten.',
+  solaryields: 'Solarerträge erfassen und auswerten.',
+  vehicles: 'Fahrzeuge und Maschinen mit Service, Kontrolle und Übergaben.',
+  legionella: 'Legionellen-Kontrollen nachweisen (Temperatur, Systeme).',
+  rcd: 'FI-Schutzschalter-Kontrollen nachweisen.',
+  inspections: 'Eigene Kontrollen mit Intervall und nächstem Termin.',
+  playgroundchecks: 'Spielplatzkontrollen dokumentieren.',
+  firechecks: 'Feuerwehr- und Brandschutzkontrollen dokumentieren.',
+  audit: 'Betreiberpflichten-Nachweis als Bericht und PDF.',
+  walkthrough: 'Technischer Rundgang durchs Gebäude mit Mängelerfassung.',
+  handover: 'Objektübergabe mit Checkliste und Protokoll.',
+  cleaning: 'Reinigungspläne, Aufgaben, Kontrollen und Reklamationen.',
+  cleaningtasks: 'Reinigungsaufgaben pro Raum und Tag mit Abhaken.',
+  cleaningplans: 'Reinigungspläne mit Häufigkeit und Verantwortlichen.',
+  cleaningareas: 'Reinigungsbereiche und Räume zuordnen.',
+  cleaners: 'Reinigungskräfte mit Rollen und Stundensätzen verwalten.',
+  cleaningchecks: 'Qualitätskontrollen der Reinigung dokumentieren.',
+  cleaningcomplaints: 'Reinigungsreklamationen erfassen und abarbeiten.',
+  contracts: 'Verträge mit Laufzeit, Kündigungsfrist und Erinnerung.',
+  quotes: 'Offerten mit Assistent, Positionen und Vorlagen-Druck.',
+  invoices: 'Rechnungen mit Assistent, Zeit-Erfassung und QR-Einzahlungsschein.',
+  analytics: 'Auswertungen: Aufträge, Kosten, Kontrollen je Zeitraum und Liegenschaft.',
+  portal: 'Kundenportal: Kunden sehen ihre Aufträge, Rapporte und Dokumente.',
+  oncall: 'Pikettdienst: Plan, Notfallmeldungen und öffentliches Meldeformular.',
+};
 import { formatMoney } from '@/lib/utils/format';
 
 type PackageKey = (typeof CATALOG_ORDER)[number];
@@ -438,7 +480,12 @@ export default function PricingPage() {
                     checked={selectedAddons.includes(module)}
                     onCheckedChange={(checked) => toggleAddon(module, checked === true)}
                   />
-                  <span className="flex-1 text-sm">{t(moduleByKey(module).labelKey)}</span>
+                  <span className="flex-1 text-sm">
+                    <span className="block font-medium">{t(moduleByKey(module).labelKey)}</span>
+                    {ADDON_DESC[module] ? (
+                      <span className="block text-xs text-muted-foreground">{ADDON_DESC[module]}</span>
+                    ) : null}
+                  </span>
                   <span className="text-xs text-muted-foreground">
                     {price === undefined ? 'auf Anfrage' : `+ ${formatMoney(price)}/Mt.`}
                   </span>
