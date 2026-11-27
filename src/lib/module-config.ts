@@ -2748,7 +2748,7 @@ const quotesConfig: ModuleConfig<"quotes"> = {
     {
       kind: "textarea",
       name: "introText",
-      labelKey: "common.description",
+      labelKey: "offer.introText",
       span: 2,
     },
   ],

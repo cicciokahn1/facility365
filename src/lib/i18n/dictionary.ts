@@ -8956,6 +8956,7 @@ export const dictionary = {
   "offer.monthShort": { de: "Mt.", fr: "mois", it: "mese", en: "mo" },
   "offer.validFrom": { de: "Gültig ab", fr: "Valable dès", it: "Valido dal", en: "Valid from" },
   "offer.salutation": { de: "Sehr geehrte Damen und Herren", fr: "Madame, Monsieur", it: "Gentili Signore e Signori", en: "Dear Sir or Madam" },
+  "offer.introText": { de: "Einleitungstext", fr: "Texte d’introduction", it: "Testo introduttivo", en: "Introduction text" },
   "offer.contact": { de: "Ihr Ansprechpartner", fr: "Votre interlocuteur", it: "Il vostro referente", en: "Your contact" },
   "offer.customerNumber": { de: "Kundennummer", fr: "Numéro de client", it: "Numero cliente", en: "Customer no." },
   "offer.vatIncl": { de: "inkl. MwSt", fr: "TVA incluse", it: "IVA inclusa", en: "incl. VAT" },

@@ -918,8 +918,10 @@ export const emptyQuote = (): Omit<Quote, "id" | "number"> => ({
   customerId: "",
   propertyId: "",
   date: new Date().toISOString().slice(0, 10),
-  validUntil: "",
-  introText: "",
+  /** Standardmaessig 30 Tage gueltig, wie in der Offertvorlage ueblich. */
+  validUntil: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+  introText:
+    "Sehr geehrte Damen und Herren\n\nVielen Dank für Ihre Anfrage. Wir erlauben uns, Ihnen die folgende Offerte zu unterbreiten.",
   items: [],
   currency: "CHF",
 });
