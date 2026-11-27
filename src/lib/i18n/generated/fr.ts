@@ -105,6 +105,7 @@ export const table: Record<string, string> = {
   "hazard.responsible": "Responsable",
   "hazard.safetyDataSheet": "Fiche de données de sécurité",
   "hazard.operatingInstructions": "Instruction d'exploitation",
+  "hazard.uploadSheet": "Télécharger la FDS",
   "hazard.expiryDate": "Date d’expiration",
   "hazard.inspectionDueDate": "Prochaine inspection",
   "hazard.pictograms": "Pictogrammes de danger",

@@ -221,6 +221,7 @@ export const dictionary = {
   "hazard.responsible": { de: "Verantwortliche Person", fr: "Responsable", it: "Persona responsabile", en: "Responsible person" },
   "hazard.safetyDataSheet": { de: "Sicherheitsdatenblatt", fr: "Fiche de données de sécurité", it: "Scheda di sicurezza", en: "Safety data sheet" },
   "hazard.operatingInstructions": { de: "Betriebsanweisung", fr: "Instruction d'exploitation", it: "Istruzione operativa", en: "Operating instructions" },
+  "hazard.uploadSheet": { de: "Sicherheitsdatenblatt hochladen", fr: "Télécharger la FDS", it: "Carica scheda di sicurezza", en: "Upload safety data sheet" },
   "hazard.expiryDate": { de: "Ablaufdatum", fr: "Date d’expiration", it: "Data di scadenza", en: "Expiry date" },
   "hazard.inspectionDueDate": { de: "Nächster Prüftermin", fr: "Prochaine inspection", it: "Prossimo controllo", en: "Next inspection" },
   "hazard.pictograms": { de: "Gefahrenpiktogramme", fr: "Pictogrammes de danger", it: "Pittogrammi di pericolo", en: "Hazard pictograms" },
