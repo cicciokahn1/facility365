@@ -44,6 +44,7 @@ import {
   PROPERTY_STATUS_OPTIONS,
   QUOTE_STATUS_OPTIONS,
   CONDITION_OPTIONS,
+  ASSET_KIND_OPTIONS,
   INSPECTION_TYPE_OPTIONS,
   INVENTORY_CATEGORY_OPTIONS,
   VEHICLE_STATUS_OPTIONS,
@@ -93,7 +94,7 @@ import {
   EntityOf,
   MaintenanceInterval,
 } from "@/lib/types";
-import { assetChecklist, suvaChecklist } from "@/lib/suva-checklists";
+import { assetChecklist, assetChecklistKind, assetKindChecklist, suvaChecklist } from "@/lib/suva-checklists";
 
 export interface ModuleConfig<K extends CollectionKey> {
   collection: K;
@@ -1339,6 +1340,16 @@ const rcdConfig: ModuleConfig<"rcd"> = {
     text("distribution", "rcd.distribution"),
     text("device", "rcd.device"),
     {
+      kind: "select",
+      name: "assetKind",
+      labelKey: "inspection.assetKind",
+      options: ASSET_KIND_OPTIONS,
+      visibleWhen: (values) => values.type === "asset",
+      applyChange: (value) => ({
+        checklist: assetKindChecklist(asString(value)),
+      }),
+    },
+    {
       kind: "date",
       name: "date",
       labelKey: "rcd.testDate",
@@ -1439,6 +1450,12 @@ const inspectionsConfig: ModuleConfig<"inspections"> = {
           propertyId: asset.propertyId ?? values.propertyId,
           buildingId: asset.buildingId ?? values.buildingId,
           roomId: asset.roomId ?? values.roomId,
+          assetKind: assetChecklistKind({
+            category: asString(asset.category),
+            name: asset.name,
+            model: asset.model,
+            manufacturer: asset.manufacturer,
+          }),
           checklist: assetChecklist({
             category: asString(asset.category),
             name: asset.name,

@@ -552,6 +552,27 @@ export const INSPECTION_TYPE_OPTIONS: SelectOption[] = [
   option("custom", "inspection.type.custom"),
 ];
 
+/** Anlagenarten fuer die technische Anlagenkontrolle. */
+export const ASSET_KIND_OPTIONS: SelectOption[] = [
+  option("heatingPellet", "inspection.assetKind.heatingPellet"),
+  option("heatingGas", "inspection.assetKind.heatingGas"),
+  option("heatingOil", "inspection.assetKind.heatingOil"),
+  option("heatingHeatpump", "inspection.assetKind.heatingHeatpump"),
+  option("heating", "inspection.assetKind.heating"),
+  option("ventilationKwl", "inspection.assetKind.ventilationKwl"),
+  option("ventilationExhaust", "inspection.assetKind.ventilationExhaust"),
+  option("ventilation", "inspection.assetKind.ventilation"),
+  option("climate", "inspection.assetKind.climate"),
+  option("plumbingHotwater", "inspection.assetKind.plumbingHotwater"),
+  option("plumbing", "inspection.assetKind.plumbing"),
+  option("electrical", "inspection.assetKind.electrical"),
+  option("elevator", "inspection.assetKind.elevator"),
+  option("security", "inspection.assetKind.security"),
+  option("fireAlarm", "inspection.assetKind.fireAlarm"),
+  option("automation", "inspection.assetKind.automation"),
+  option("generic", "inspection.assetKind.generic"),
+];
+
 /** Arten der Spielplatzkontrolle. */
 export const PLAYGROUND_TYPE_OPTIONS: SelectOption[] = [
   option("visual", "playground.type.visual"),

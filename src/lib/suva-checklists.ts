@@ -529,50 +529,79 @@ const CHECKLISTS: Partial<
 const matches = (text: string, words: string[]): boolean =>
   words.some((word) => text.includes(word));
 
-/** Checkliste einer Anlage fuer die technische Anlagenkontrolle:
-    Art (Kategorie) und Brennstoff/Unterart aus dem Datensatz. */
+/** Anlagenarten mit eigener Checkliste (Schluessel = Auswahl im Formular). */
+export const ASSET_CHECKLIST_KINDS = {
+  heatingPellet: ASSET_HEATING_PELLET,
+  heatingGas: ASSET_HEATING_GAS,
+  heatingOil: ASSET_HEATING_OIL,
+  heatingHeatpump: ASSET_HEATING_HEATPUMP,
+  heating: ASSET_HEATING,
+  ventilationKwl: ASSET_VENTILATION_KWL,
+  ventilationExhaust: ASSET_VENTILATION_EXHAUST,
+  ventilation: ASSET_VENTILATION,
+  climate: ASSET_CLIMATE,
+  plumbingHotwater: ASSET_PLUMBING_HOTWATER,
+  plumbing: ASSET_PLUMBING,
+  electrical: ASSET_ELECTRICAL,
+  elevator: ASSET_ELEVATOR,
+  security: ASSET_SECURITY,
+  fireAlarm: ASSET_FIREALARM,
+  automation: ASSET_AUTOMATION,
+  generic: ASSET,
+} as const;
+
+export type AssetChecklistKind = keyof typeof ASSET_CHECKLIST_KINDS;
+
+/** Checkliste zur gewaehlten Anlagenart. */
+export const assetKindChecklist = (kind: string): ChecklistItem[] =>
+  (ASSET_CHECKLIST_KINDS[kind as AssetChecklistKind] ?? ASSET).map((key) => ({
+    id: newId("chk"),
+    text: key,
+    done: false,
+  }));
+
+/** Anlagenart aus dem Anlagedatensatz bestimmen (Kategorie + Stichworte). */
+export const assetChecklistKind = (asset: {
+  category?: string;
+  name?: string;
+  model?: string;
+  manufacturer?: string;
+}): AssetChecklistKind => {
+  const category = asset.category ?? "";
+  const text = `${asset.name ?? ""} ${asset.model ?? ""} ${asset.manufacturer ?? ""}`.toLowerCase();
+  if (category === "heating") {
+    if (matches(text, ["pellet", "holz", "schnitzel", "hackgut"])) return "heatingPellet";
+    if (matches(text, ["wärmepumpe", "waermepumpe", "heatpump", "sole", "luft-wasser"]))
+      return "heatingHeatpump";
+    if (matches(text, ["öl", "oel", "oil", "heizöl", "heizoel"])) return "heatingOil";
+    if (matches(text, ["gas", "erdgas", "brennwert"])) return "heatingGas";
+    return "heating";
+  }
+  if (category === "ventilation") {
+    if (matches(text, ["kwl", "komfort", "wohnungslüft", "wohnungslueft", "raumluft"]))
+      return "ventilationKwl";
+    if (matches(text, ["abluft", "dunst", "badlüft", "badlueft", "wc-lüft", "wc-lueft"]))
+      return "ventilationExhaust";
+    return "ventilation";
+  }
+  if (category === "plumbing") {
+    if (matches(text, ["boiler", "warmwasser", "durchlauf", "speicher"]))
+      return "plumbingHotwater";
+    return "plumbing";
+  }
+  return (Object.keys(ASSET_CHECKLIST_KINDS).includes(category)
+    ? category
+    : "generic") as AssetChecklistKind;
+};
+
+/** Checkliste einer Anlage fuer die technische Anlagenkontrolle. */
 export const assetChecklist = (asset: {
   category?: string;
   name?: string;
   model?: string;
   manufacturer?: string;
-}): ChecklistItem[] => {
-  const category = asset.category ?? "";
-  const text = `${asset.name ?? ""} ${asset.model ?? ""} ${asset.manufacturer ?? ""}`.toLowerCase();
-  let keys: string[];
-  if (category === "heating") {
-    if (matches(text, ["pellet", "holz", "schnitzel", "hackgut"]))
-      keys = ASSET_HEATING_PELLET;
-    else if (matches(text, ["gas", "erdgas", "brennwert"]))
-      keys = ASSET_HEATING_GAS;
-    else if (matches(text, ["öl", "oel", "oil", "heizöl", "heizoel"]))
-      keys = ASSET_HEATING_OIL;
-    else if (matches(text, ["wärmepumpe", "waermepumpe", "heatpump", "wp ", "sole", "luft-wasser"]))
-      keys = ASSET_HEATING_HEATPUMP;
-    else keys = ASSET_HEATING;
-  } else if (category === "ventilation") {
-    if (matches(text, ["kwl", "komfort", "wohnungslüft", "wohnungslueft", "raumluft"]))
-      keys = ASSET_VENTILATION_KWL;
-    else if (matches(text, ["abluft", "dunst", "badlüft", "badlueft", "wc-lüft", "wc-lueft"]))
-      keys = ASSET_VENTILATION_EXHAUST;
-    else keys = ASSET_VENTILATION;
-  } else if (category === "plumbing") {
-    if (matches(text, ["boiler", "warmwasser", "durchlauf", "speicher"]))
-      keys = ASSET_PLUMBING_HOTWATER;
-    else keys = ASSET_PLUMBING;
-  } else {
-    keys =
-      {
-        climate: ASSET_CLIMATE,
-        electrical: ASSET_ELECTRICAL,
-        elevator: ASSET_ELEVATOR,
-        security: ASSET_SECURITY,
-        fireAlarm: ASSET_FIREALARM,
-        automation: ASSET_AUTOMATION,
-      }[category] ?? ASSET;
-  }
-  return keys.map((key) => ({ id: newId("chk"), text: key, done: false }));
-};
+}): ChecklistItem[] => assetKindChecklist(assetChecklistKind(asset));
+
 
 /** Vorlage je Kontrollart; leer, wenn keine Vorlage existiert. */
 export const suvaChecklist = (
