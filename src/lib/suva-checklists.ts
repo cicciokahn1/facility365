@@ -561,14 +561,49 @@ export const assetKindChecklist = (kind: string): ChecklistItem[] =>
   }));
 
 /** Anlagenart aus dem Anlagedatensatz bestimmen (Kategorie + Stichworte). */
+/** Kategorie der Anlage auf die interne Art abbilden - die Kategorien sind
+    in den Daten deutsch ('Heizung', 'Lüftung', ...), die internen
+    Schluessel englisch. */
+const CATEGORY_KIND: Record<string, string> = {
+  heizung: "heating",
+  heating: "heating",
+  wärmeerzeuger: "heating",
+  waermeerzeuger: "heating",
+  lüftung: "ventilation",
+  lueftung: "ventilation",
+  ventilation: "ventilation",
+  klima: "climate",
+  klimaanlage: "climate",
+  climate: "climate",
+  sanitär: "plumbing",
+  sanitaer: "plumbing",
+  plumbing: "plumbing",
+  elektro: "electrical",
+  electrical: "electrical",
+  aufzug: "elevator",
+  lift: "elevator",
+  elevator: "elevator",
+  sicherheit: "security",
+  sicherheitstechnik: "security",
+  security: "security",
+  brandmeldeanlage: "fireAlarm",
+  brandmelde: "fireAlarm",
+  firealarm: "fireAlarm",
+  automation: "automation",
+  gebäudeautomation: "automation",
+  gebaeudeautomation: "automation",
+};
+
 export const assetChecklistKind = (asset: {
   category?: string;
   name?: string;
   model?: string;
   manufacturer?: string;
 }): AssetChecklistKind => {
-  const category = asset.category ?? "";
-  const text = `${asset.name ?? ""} ${asset.model ?? ""} ${asset.manufacturer ?? ""}`.toLowerCase();
+  const rawCategory = (asset.category ?? "").toLowerCase();
+  const category = CATEGORY_KIND[rawCategory] ?? rawCategory;
+  const text =
+    `${asset.name ?? ""} ${asset.model ?? ""} ${asset.manufacturer ?? ""} ${rawCategory}`.toLowerCase();
   if (category === "heating") {
     if (matches(text, ["pellet", "holz", "schnitzel", "hackgut"])) return "heatingPellet";
     if (matches(text, ["wärmepumpe", "waermepumpe", "heatpump", "sole", "luft-wasser"]))

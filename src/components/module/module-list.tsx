@@ -647,6 +647,9 @@ export function ModuleList({
       </Dialog>
 
       <EntityForm
+        /** Laedt der Speicher nach, aendern sich die vorbelegten Werte;
+            der Schluessel mounted das Formular dann mit dem vollen Stand neu. */
+        key={JSON.stringify(initialValues)}
         open={formOpen}
         onOpenChange={setFormOpen}
         title={`${t("action.new")} · ${t(moduleDef.singularKey)}`}
