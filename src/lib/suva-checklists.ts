@@ -319,6 +319,19 @@ const LEGIONELLA = [
   "suva.leg.protocol",
 ];
 
+/** Technische Anlagenkontrolle – generische Pruefpunkte je Anlage
+    (z. B. Asche leeren, Brenner reinigen, Pellets bestellen ergaenzen). */
+const ASSET = [
+  "suva.asset.visual",
+  "suva.asset.operation",
+  "suva.asset.cleaning",
+  "suva.asset.consumables",
+  "suva.asset.safety",
+  "suva.asset.leaks",
+  "suva.asset.noise",
+  "suva.asset.defects",
+];
+
 const CHECKLISTS: Partial<
   Record<
     "playgroundchecks" | "inspections" | "firechecks",
@@ -351,6 +364,7 @@ const CHECKLISTS: Partial<
     psa: PSA,
     legionella: LEGIONELLA,
     escapeRoute: ESCAPE_ROUTE,
+    asset: ASSET,
   },
 };
 
