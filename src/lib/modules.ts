@@ -759,6 +759,7 @@ export const MODULES: ModuleDefinition[] = [
     path: "/portal",
     icon: Handshake,
     group: "operations",
+    hideFromNav: true,
     labelKey: "module.portal",
     singularKey: "module.portal",
   },

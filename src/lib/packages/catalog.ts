@@ -60,7 +60,7 @@ export const MODULE_GROUPS: Record<string, ModuleGroup> = {
   },
   commerce: {
     title: 'Kaufmännisch',
-    description: 'Verträge, Offerten, Rechnungen, Auswertungen und Kundenportal.',
+    description: 'Verträge, Offerten, Rechnungen und Auswertungen.',
     modules: ['contracts', 'quotes', 'invoices', 'analytics', 'portal'],
   },
   oncall: {
@@ -167,7 +167,7 @@ export const PACKAGE_INFO: Record<Exclude<IndustryPackage, '' | 'custom'>, Packa
     whyThis:
       'Die breiteste Stufe nach Professional: enthält Reinigung und das Bürgermelde-Portal - die beiden Dinge, die eine Gemeinde braucht. Auch Flughäfen und Bahnhöfe sind mögliche Anwendungsfälle; sehr komplexe Betreiber betreuen wir über Enterprise.',
     groups: ['structure', 'technics', 'controls', 'cleaning', 'oncall'],
-    extraModules: ['vehicles', 'contracts', 'analytics', 'portal', 'hazards'],
+    extraModules: ['vehicles', 'contracts', 'analytics', 'hazards'],
   },
   hospital: {
     summary: 'Das Paket für Spitäler und Kliniken.',
@@ -293,7 +293,7 @@ export const ADDON_PRICES: Partial<Record<ModuleKey, number>> = {
  * Diese Module werden nicht als kostenpflichtige Zusatzmodule angeboten:
  * die Pikett-Untermodule sind im oncall-Preis enthalten.
  */
-const NO_ADDON: ModuleKey[] = ['oncallperiods', 'oncallincidents'];
+const NO_ADDON: ModuleKey[] = ['oncallperiods', 'oncallincidents', 'portal'];
 
 /**
  * Module, die NICHT im gewaehlten Paket sind = zubuchbare Zusatzmodule.
