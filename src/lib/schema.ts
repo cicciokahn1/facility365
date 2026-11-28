@@ -549,7 +549,6 @@ export const INSPECTION_TYPE_OPTIONS: SelectOption[] = [
   option("psa", "inspection.type.psa"),
   option("legionella", "inspection.type.legionella"),
   option("escapeRoute", "inspection.type.escapeRoute"),
-  option("asset", "inspection.type.asset"),
   option("custom", "inspection.type.custom"),
 ];
 

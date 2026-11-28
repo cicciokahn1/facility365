@@ -1435,6 +1435,7 @@ const inspectionsConfig: ModuleConfig<"inspections"> = {
         const asset = entity as Asset | undefined;
         if (!asset || asString(values.type) !== "asset") return {};
         return {
+          title: asString(values.title) || `Kontrolle ${asset.name}`,
           propertyId: asset.propertyId ?? values.propertyId,
           buildingId: asset.buildingId ?? values.buildingId,
           roomId: asset.roomId ?? values.roomId,
