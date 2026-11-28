@@ -31,7 +31,12 @@ interface FieldBase {
   /** Feld nur zeigen, wenn die Bedingung zutrifft. */
   visibleWhen?: (values: FormValues) => boolean;
   /** Weitere Felder mitfuehren, wenn sich dieses Feld aendert. */
-  applyChange?: (value: unknown, values: FormValues) => FormValues;
+  applyChange?: (
+    value: unknown,
+    values: FormValues,
+    /** Bei Relationsfeldern: der gewaehlte Datensatz. */
+    entity?: import("./types").BaseEntity,
+  ) => FormValues;
 }
 
 export interface InputField extends FieldBase {

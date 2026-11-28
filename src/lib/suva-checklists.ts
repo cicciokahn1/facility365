@@ -332,6 +332,91 @@ const ASSET = [
   "suva.asset.defects",
 ];
 
+/** Heizung (Pellets, Oel, Gas, Waermepumpe). */
+const ASSET_HEATING = [
+  "suva.heat.ash",
+  "suva.heat.burner",
+  "suva.heat.fuel",
+  "suva.heat.pressure",
+  "suva.heat.leaks",
+  "suva.heat.flue",
+  "suva.heat.safety",
+  "suva.heat.defects",
+];
+
+/** Lueftung und Klimaanlage. */
+const ASSET_VENTILATION = [
+  "suva.vent.filter",
+  "suva.vent.ducts",
+  "suva.vent.fan",
+  "suva.vent.condensate",
+  "suva.vent.noise",
+  "suva.vent.operation",
+  "suva.vent.defects",
+];
+
+/** Klimaanlage / Kuehlgeraet. */
+const ASSET_CLIMATE = [
+  "suva.vent.filter",
+  "suva.vent.condensate",
+  "suva.clim.refrigerant",
+  "suva.clim.operation",
+  "suva.asset.visual",
+  "suva.asset.defects",
+];
+
+/** Sanitaer / Wasser. */
+const ASSET_PLUMBING = [
+  "suva.plum.leaks",
+  "suva.plum.drips",
+  "suva.plum.pressure",
+  "suva.plum.corrosion",
+  "suva.plum.defects",
+];
+
+/** Elektroanlage. */
+const ASSET_ELECTRICAL = [
+  "suva.elec.connections",
+  "suva.elec.marks",
+  "suva.elec.operation",
+  "suva.elec.defects",
+];
+
+/** Lift / Aufzug. */
+const ASSET_ELEVATOR = [
+  "suva.lift.emergency",
+  "suva.lift.door",
+  "suva.lift.light",
+  "suva.lift.ride",
+  "suva.lift.certificate",
+  "suva.lift.defects",
+];
+
+/** Sicherheitstechnik (Alarm, Zutritt, Kamera). */
+const ASSET_SECURITY = [
+  "suva.sec.sensors",
+  "suva.sec.alarm",
+  "suva.sec.battery",
+  "suva.sec.function",
+  "suva.sec.defects",
+];
+
+/** Brandmeldeanlage. */
+const ASSET_FIREALARM = [
+  "suva.fa.detectors",
+  "suva.fa.buttons",
+  "suva.fa.alarmtest",
+  "suva.fa.defects",
+];
+
+/** Gebaeudeautomation. */
+const ASSET_AUTOMATION = [
+  "suva.auto.sensors",
+  "suva.auto.program",
+  "suva.auto.function",
+  "suva.auto.defects",
+];
+
 const CHECKLISTS: Partial<
   Record<
     "playgroundchecks" | "inspections" | "firechecks",
@@ -366,6 +451,23 @@ const CHECKLISTS: Partial<
     escapeRoute: ESCAPE_ROUTE,
     asset: ASSET,
   },
+};
+
+/** Checkliste einer Anlagenkategorie fuer die technische Anlagenkontrolle. */
+export const assetChecklist = (category: string): ChecklistItem[] => {
+  const keys =
+    {
+      heating: ASSET_HEATING,
+      ventilation: ASSET_VENTILATION,
+      climate: ASSET_CLIMATE,
+      plumbing: ASSET_PLUMBING,
+      electrical: ASSET_ELECTRICAL,
+      elevator: ASSET_ELEVATOR,
+      security: ASSET_SECURITY,
+      fireAlarm: ASSET_FIREALARM,
+      automation: ASSET_AUTOMATION,
+    }[category] ?? ASSET;
+  return keys.map((key) => ({ id: newId("chk"), text: key, done: false }));
 };
 
 /** Vorlage je Kontrollart; leer, wenn keine Vorlage existiert. */

@@ -87,12 +87,13 @@ import {
 } from "@/lib/schema";
 import { INTERVAL_MONTHS, nextControlDate } from "@/lib/legionella/evaluate";
 import {
+  Asset,
   BaseEntity,
   CollectionKey,
   EntityOf,
   MaintenanceInterval,
 } from "@/lib/types";
-import { suvaChecklist } from "@/lib/suva-checklists";
+import { assetChecklist, suvaChecklist } from "@/lib/suva-checklists";
 
 export interface ModuleConfig<K extends CollectionKey> {
   collection: K;
@@ -1425,6 +1426,18 @@ const inspectionsConfig: ModuleConfig<"inspections"> = {
       name: "assetId",
       labelKey: "module.assets.singular",
       collection: "assets",
+      /** Anlage waehlen uebernimmt ihre Bezuege und die passende Checkliste:
+          Heizung, Lueftung usw. bekommen je eigene Pruefpunkte. */
+      applyChange: (value, values, entity) => {
+        const asset = entity as Asset | undefined;
+        if (!asset || asString(values.type) !== "asset") return {};
+        return {
+          propertyId: asset.propertyId ?? values.propertyId,
+          buildingId: asset.buildingId ?? values.buildingId,
+          roomId: asset.roomId ?? values.roomId,
+          checklist: assetChecklist(asString(asset.category)),
+        };
+      },
     },
     {
       kind: "date",

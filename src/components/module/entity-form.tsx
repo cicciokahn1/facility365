@@ -33,7 +33,7 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useAccess } from "@/lib/auth/scope";
-import { useCollection } from "@/lib/data/store";
+import { useCollection, useCompleteStore } from "@/lib/data/store";
 import { useT } from "@/lib/i18n/provider";
 import { configOf, defaultValuesOf } from "@/lib/module-config";
 import { moduleByCollection } from "@/lib/modules";
@@ -110,12 +110,17 @@ function FormBody({
     )
     .map((field) => field.name);
 
+  const store = useCompleteStore();
+
   const setValue = (field: FieldDef, value: unknown) =>
     setValues((current) => {
       const next = { ...current, [field.name]: value };
-      return field.applyChange
-        ? { ...next, ...field.applyChange(value, current) }
-        : next;
+      if (!field.applyChange) return next;
+      const entity =
+        field.kind === "relation"
+          ? store[field.collection]?.find((item) => item.id === value)
+          : undefined;
+      return { ...next, ...field.applyChange(value, current, entity) };
     });
 
   const submit = () => {
