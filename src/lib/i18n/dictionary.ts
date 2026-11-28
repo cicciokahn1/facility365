@@ -11260,6 +11260,13 @@ export const dictionary = {
   "inspection.assetKind.fireAlarm": { de: "Brandmeldeanlage", fr: "Détection incendie", it: "Rivelazione incendi", en: "Fire alarm system" },
   "inspection.assetKind.automation": { de: "Gebäudeautomation", fr: "Automation du bâtiment", it: "Automazione edificio", en: "Building automation" },
   "inspection.assetKind.generic": { de: "Sonstige Anlage", fr: "Autre installation", it: "Altro impianto", en: "Other asset" },
+  "inspection.assetKind.heatingDistrict": { de: "Heizung – Fernwärme", fr: "Chauffage – chaleur à distance", it: "Riscaldamento – teleriscaldamento", en: "Heating – district heating" },
+  "suva.dh.station": { de: "Übergabestation kontrollieren/reinigen", fr: "Contrôler/nettoyer la station de transfert", it: "Controllare/pulire la stazione di scambio", en: "Check/clean transfer station" },
+  "suva.dh.heatex": { de: "Wärmetauscher prüfen", fr: "Contrôler l’échangeur de chaleur", it: "Controllare lo scambiatore di calore", en: "Check heat exchanger" },
+  "suva.dh.control": { de: "Regelung/Regelventil testen", fr: "Tester la régulation/vanne de régulation", it: "Testare regolazione/valvola", en: "Test controls/control valve" },
+  "suva.dh.temp": { de: "Vorlauf-/Rücklauftemperaturen und Druck prüfen", fr: "Contrôler températures d’aller/retour et pression", it: "Controllare temperature di mandata/ritorno e pressione", en: "Check flow/return temperatures and pressure" },
+  "suva.dh.meter": { de: "Wärmezähler/Verbrauch prüfen", fr: "Contrôler le compteur de chaleur/consommation", it: "Controllare il contacalore/consumo", en: "Check heat meter/consumption" },
+  "suva.dh.leaks": { de: "Station und Leitungen auf Lecks prüfen", fr: "Contrôler la station et les conduites (fuites)", it: "Controllare stazione e tubazioni (perdite)", en: "Check station and pipes for leaks" },
 } as const satisfies Record<string, Entry>;
 
 export type TranslationKey = keyof typeof dictionary;

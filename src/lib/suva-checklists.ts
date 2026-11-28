@@ -451,6 +451,17 @@ const ASSET_HEATING_OIL = [
   "suva.heat.defects",
 ];
 
+/** Heizung – Fernwaerme. */
+const ASSET_HEATING_DISTRICT = [
+  "suva.dh.station",
+  "suva.dh.heatex",
+  "suva.dh.control",
+  "suva.dh.temp",
+  "suva.dh.meter",
+  "suva.dh.leaks",
+  "suva.heat.defects",
+];
+
 /** Heizung – Waermepumpe. */
 const ASSET_HEATING_HEATPUMP = [
   "suva.hp.evaporator",
@@ -535,6 +546,7 @@ export const ASSET_CHECKLIST_KINDS = {
   heatingGas: ASSET_HEATING_GAS,
   heatingOil: ASSET_HEATING_OIL,
   heatingHeatpump: ASSET_HEATING_HEATPUMP,
+  heatingDistrict: ASSET_HEATING_DISTRICT,
   heating: ASSET_HEATING,
   ventilationKwl: ASSET_VENTILATION_KWL,
   ventilationExhaust: ASSET_VENTILATION_EXHAUST,
@@ -608,6 +620,8 @@ export const assetChecklistKind = (asset: {
     if (matches(text, ["pellet", "holz", "schnitzel", "hackgut"])) return "heatingPellet";
     if (matches(text, ["wärmepumpe", "waermepumpe", "heatpump", "sole", "luft-wasser"]))
       return "heatingHeatpump";
+    if (matches(text, ["fernwärme", "fernwaerme", "district", "nahwärme", "nahwaerme"]))
+      return "heatingDistrict";
     if (matches(text, ["öl", "oel", "oil", "heizöl", "heizoel"])) return "heatingOil";
     if (matches(text, ["gas", "erdgas", "brennwert"])) return "heatingGas";
     return "heating";

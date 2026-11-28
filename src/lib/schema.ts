@@ -558,6 +558,7 @@ export const ASSET_KIND_OPTIONS: SelectOption[] = [
   option("heatingGas", "inspection.assetKind.heatingGas"),
   option("heatingOil", "inspection.assetKind.heatingOil"),
   option("heatingHeatpump", "inspection.assetKind.heatingHeatpump"),
+  option("heatingDistrict", "inspection.assetKind.heatingDistrict"),
   option("heating", "inspection.assetKind.heating"),
   option("ventilationKwl", "inspection.assetKind.ventilationKwl"),
   option("ventilationExhaust", "inspection.assetKind.ventilationExhaust"),
