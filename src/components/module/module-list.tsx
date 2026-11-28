@@ -6,7 +6,7 @@
  * Enthaelt Suche, Filter, Sortierung und das Anlegen neuer Datensaetze - fuer
  * jedes Modul identisch aufgebaut.
  */
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CopyPlus, Plus } from "lucide-react";
@@ -133,10 +133,15 @@ export function ModuleList({
   >({});
   const [sort, setSort] = useState<SortKey>("newest");
   const searchParams = useSearchParams();
-  /** Schnellaktionen des Dashboards oeffnen das Formular direkt: ?new=1 */
+  /** Schnellaktionen (Dashboard, Objektuebersicht) oeffnen das Formular direkt:
+      ?new=1 - reaktiv, damit es auch bei der Navigation von einer anderen
+      Seite zuverlaessig aufgeht. */
   const [formOpen, setFormOpen] = useState(
     searchParams.get("new") === "1",
   );
+  useEffect(() => {
+    if (searchParams.get("new") === "1") setFormOpen(true);
+  }, [searchParams]);
   /** Serienerfassung: eine Kontrolle fuer viele Raeume oder Anlagen zugleich. */
   const [bulkOpen, setBulkOpen] = useState(false);
   const [massOpen, setMassOpen] = useState(false);
