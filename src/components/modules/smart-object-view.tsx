@@ -53,7 +53,7 @@ const ACTIONS: Record<ObjectCollection, {
   ],
   assets: [
     { href: '/maintenances?new=1', module: 'maintenances', labelKey: 'dashboard.quick.maintenance', icon: Wrench },
-    { href: '/inspections?new=1', module: 'inspections', labelKey: 'dashboard.quick.inspection', icon: ClipboardCheck },
+    { href: '/inspections?new=1&type=asset', module: 'inspections', labelKey: 'dashboard.quick.inspection', icon: ClipboardCheck },
     { href: '/damages?new=1', module: 'damages', labelKey: 'dashboard.quick.damage', icon: ShieldAlert },
     { href: '/orders?new=1', module: 'orders', labelKey: 'dashboard.quick.order', icon: FileText },
     { href: '/documents?new=1&photo=1', module: 'documents', labelKey: 'dashboard.quick.photo', icon: Camera },

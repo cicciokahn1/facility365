@@ -6003,6 +6003,12 @@ export const dictionary = {
     it: "Allarme amok / evacuazione",
     en: "Amok alarm / evacuation",
   },
+  "inspection.type.asset": {
+    de: "Technische Anlagenkontrolle",
+    fr: "Contrôle technique d'installation",
+    it: "Controllo tecnico dell'impianto",
+    en: "Technical asset inspection",
+  },
   "inspection.type.custom": {
     de: "Individuelle Prüfung",
     fr: "Contrôle individuel",

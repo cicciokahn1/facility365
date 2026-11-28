@@ -130,9 +130,10 @@ export function ModuleList({
     Record<string, string>
   >({});
   const [sort, setSort] = useState<SortKey>("newest");
+  const searchParams = useSearchParams();
   /** Schnellaktionen des Dashboards oeffnen das Formular direkt: ?new=1 */
   const [formOpen, setFormOpen] = useState(
-    useSearchParams().get("new") === "1",
+    searchParams.get("new") === "1",
   );
   /** Serienerfassung: eine Kontrolle fuer viele Raeume oder Anlagen zugleich. */
   const [bulkOpen, setBulkOpen] = useState(false);
@@ -249,10 +250,16 @@ export function ModuleList({
     setMassOpen(false);
   };
 
-  const initialValues = useMemo(
-    () => ({ ...defaultValuesOf(collection), ...defaults }),
-    [collection, defaults],
-  );
+  const initialValues = useMemo(() => {
+    /** Direktaktionen (z. B. Objektuebersicht) geben Bezuege in der Adresse mit:
+        jedes Formularfeld, dessen Name als Parameter vorkommt, wird vorbelegt. */
+    const fromUrl: Record<string, string> = {};
+    for (const field of config.fields) {
+      const value = searchParams.get(field.name);
+      if (value) fromUrl[field.name] = value;
+    }
+    return { ...defaultValuesOf(collection), ...fromUrl, ...defaults };
+  }, [collection, config, defaults, searchParams]);
 
   const handleCreate = (values: FormValues) => {
     if (collection === "suppliers") {

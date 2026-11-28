@@ -864,6 +864,7 @@ export type InspectionType =
   | "ladder"
   | "playground"
   | "emergencyEquipment"
+  | "asset"
   | "custom";
 
 /** Wiederkehrende Kontrolle der Betreiberpflichten. */
