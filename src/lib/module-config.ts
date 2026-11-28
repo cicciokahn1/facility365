@@ -1376,6 +1376,9 @@ const inspectionsConfig: ModuleConfig<"inspections"> = {
       labelKey: "inspection.kind",
       options: INSPECTION_TYPE_OPTIONS,
       filter: true,
+      /** Bei der technischen Anlagenkontrolle bleiben andere Kontrollarten
+          ausgeblendet - sie gehoeren nicht zu diesem Ablauf. */
+      visibleWhen: (values) => values.type !== "asset",
       applyChange: (value) => ({
         checklist: suvaChecklist("inspections", asString(value)),
       }),
@@ -1435,7 +1438,12 @@ const inspectionsConfig: ModuleConfig<"inspections"> = {
           propertyId: asset.propertyId ?? values.propertyId,
           buildingId: asset.buildingId ?? values.buildingId,
           roomId: asset.roomId ?? values.roomId,
-          checklist: assetChecklist(asString(asset.category)),
+          checklist: assetChecklist({
+            category: asString(asset.category),
+            name: asset.name,
+            model: asset.model,
+            manufacturer: asset.manufacturer,
+          }),
         };
       },
     },

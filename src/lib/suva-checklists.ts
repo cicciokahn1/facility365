@@ -417,6 +417,78 @@ const ASSET_AUTOMATION = [
   "suva.auto.defects",
 ];
 
+/** Heizung – Pellets. */
+const ASSET_HEATING_PELLET = [
+  "suva.pellet.ash",
+  "suva.pellet.burner",
+  "suva.pellet.store",
+  "suva.pellet.auger",
+  "suva.pellet.ignition",
+  "suva.pellet.flue",
+  "suva.heat.safety",
+  "suva.heat.defects",
+];
+
+/** Heizung – Gas. */
+const ASSET_HEATING_GAS = [
+  "suva.gas.burner",
+  "suva.gas.ignition",
+  "suva.gas.tight",
+  "suva.gas.flue",
+  "suva.gas.pressure",
+  "suva.heat.safety",
+  "suva.heat.defects",
+];
+
+/** Heizung – Oel. */
+const ASSET_HEATING_OIL = [
+  "suva.oil.burner",
+  "suva.oil.filter",
+  "suva.oil.tank",
+  "suva.oil.leaks",
+  "suva.oil.flue",
+  "suva.heat.safety",
+  "suva.heat.defects",
+];
+
+/** Heizung – Waermepumpe. */
+const ASSET_HEATING_HEATPUMP = [
+  "suva.hp.evaporator",
+  "suva.hp.refrigerant",
+  "suva.hp.mode",
+  "suva.hp.defrost",
+  "suva.hp.condensate",
+  "suva.hp.noise",
+  "suva.heat.defects",
+];
+
+/** Lueftung – Komfortlueftung/KWL. */
+const ASSET_VENTILATION_KWL = [
+  "suva.kwl.filters",
+  "suva.kwl.heatex",
+  "suva.kwl.fans",
+  "suva.kwl.condensate",
+  "suva.kwl.bypass",
+  "suva.vent.defects",
+];
+
+/** Lueftung – Abluft/Dunstabzug. */
+const ASSET_VENTILATION_EXHAUST = [
+  "suva.exh.grille",
+  "suva.exh.fan",
+  "suva.exh.airflow",
+  "suva.exh.clean",
+  "suva.vent.defects",
+];
+
+/** Sanitaer – Warmwasser/Boiler. */
+const ASSET_PLUMBING_HOTWATER = [
+  "suva.hw.temp",
+  "suva.hw.valve",
+  "suva.hw.leaks",
+  "suva.hw.defects",
+];
+
 const CHECKLISTS: Partial<
   Record<
     "playgroundchecks" | "inspections" | "firechecks",
@@ -453,20 +525,52 @@ const CHECKLISTS: Partial<
   },
 };
 
-/** Checkliste einer Anlagenkategorie fuer die technische Anlagenkontrolle. */
-export const assetChecklist = (category: string): ChecklistItem[] => {
-  const keys =
-    {
-      heating: ASSET_HEATING,
-      ventilation: ASSET_VENTILATION,
-      climate: ASSET_CLIMATE,
-      plumbing: ASSET_PLUMBING,
-      electrical: ASSET_ELECTRICAL,
-      elevator: ASSET_ELEVATOR,
-      security: ASSET_SECURITY,
-      fireAlarm: ASSET_FIREALARM,
-      automation: ASSET_AUTOMATION,
-    }[category] ?? ASSET;
+/** Stichwort-Match auf Name, Modell und Hersteller der Anlage. */
+const matches = (text: string, words: string[]): boolean =>
+  words.some((word) => text.includes(word));
+
+/** Checkliste einer Anlage fuer die technische Anlagenkontrolle:
+    Art (Kategorie) und Brennstoff/Unterart aus dem Datensatz. */
+export const assetChecklist = (asset: {
+  category?: string;
+  name?: string;
+  model?: string;
+  manufacturer?: string;
+}): ChecklistItem[] => {
+  const category = asset.category ?? "";
+  const text = `${asset.name ?? ""} ${asset.model ?? ""} ${asset.manufacturer ?? ""}`.toLowerCase();
+  let keys: string[];
+  if (category === "heating") {
+    if (matches(text, ["pellet", "holz", "schnitzel", "hackgut"]))
+      keys = ASSET_HEATING_PELLET;
+    else if (matches(text, ["gas", "erdgas", "brennwert"]))
+      keys = ASSET_HEATING_GAS;
+    else if (matches(text, ["öl", "oel", "oil", "heizöl", "heizoel"]))
+      keys = ASSET_HEATING_OIL;
+    else if (matches(text, ["wärmepumpe", "waermepumpe", "heatpump", "wp ", "sole", "luft-wasser"]))
+      keys = ASSET_HEATING_HEATPUMP;
+    else keys = ASSET_HEATING;
+  } else if (category === "ventilation") {
+    if (matches(text, ["kwl", "komfort", "wohnungslüft", "wohnungslueft", "raumluft"]))
+      keys = ASSET_VENTILATION_KWL;
+    else if (matches(text, ["abluft", "dunst", "badlüft", "badlueft", "wc-lüft", "wc-lueft"]))
+      keys = ASSET_VENTILATION_EXHAUST;
+    else keys = ASSET_VENTILATION;
+  } else if (category === "plumbing") {
+    if (matches(text, ["boiler", "warmwasser", "durchlauf", "speicher"]))
+      keys = ASSET_PLUMBING_HOTWATER;
+    else keys = ASSET_PLUMBING;
+  } else {
+    keys =
+      {
+        climate: ASSET_CLIMATE,
+        electrical: ASSET_ELECTRICAL,
+        elevator: ASSET_ELEVATOR,
+        security: ASSET_SECURITY,
+        fireAlarm: ASSET_FIREALARM,
+        automation: ASSET_AUTOMATION,
+      }[category] ?? ASSET;
+  }
   return keys.map((key) => ({ id: newId("chk"), text: key, done: false }));
 };
 
