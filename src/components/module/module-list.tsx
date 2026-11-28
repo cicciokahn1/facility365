@@ -43,6 +43,7 @@ import { useAccess } from "@/lib/auth/scope";
 import {
   useCollection,
   useCollectionItems,
+  useCompleteStore,
   useEntityIndex,
 } from "@/lib/data/store";
 import { fieldValue, stringField } from "@/lib/entity-values";
@@ -109,6 +110,7 @@ export function ModuleList({
     : moduleByCollection(collection);
   const config = configOf(collection);
   const { items: all, create, update } = useCollection(collection);
+  const store = useCompleteStore();
   const markDone = useMarkDone(collection as CompletableKey);
   const access = useAccess();
   /** Nur Datensaetze des eigenen Sichtbereichs; die Rolle entscheidet. */
@@ -258,8 +260,24 @@ export function ModuleList({
       const value = searchParams.get(field.name);
       if (value) fromUrl[field.name] = value;
     }
-    return { ...defaultValuesOf(collection), ...fromUrl, ...defaults };
-  }, [collection, config, defaults, searchParams]);
+    const merged: FormValues = {
+      ...defaultValuesOf(collection),
+      ...fromUrl,
+      ...defaults,
+    };
+    /** Vorbelegte Werte loesen ihre Folgewirkungen aus (Checklisten,
+        Bezugsfelder), als haette der Benutzer sie der Reihe nach gewaehlt. */
+    for (const field of config.fields) {
+      if (!field.applyChange || !(field.name in fromUrl)) continue;
+      const value = merged[field.name];
+      const entity =
+        field.kind === "relation"
+          ? store[field.collection]?.find((item) => item.id === value)
+          : undefined;
+      Object.assign(merged, field.applyChange(value, merged, entity));
+    }
+    return merged;
+  }, [collection, config, defaults, searchParams, store]);
 
   const handleCreate = (values: FormValues) => {
     if (collection === "suppliers") {
