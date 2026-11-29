@@ -59,6 +59,8 @@ import {
   PrivateFile,
   PrivateNote,
   WasteEntry,
+  BudgetItem,
+  PestCase,
 } from "@/lib/types";
 
 export const emptyAddress = (): Address => ({
@@ -129,6 +131,8 @@ export const NUMBER_PREFIX: Record<CollectionKey, string> = {
   privateFiles: "PF",
   oncallperiods: "PD",
   oncallincidents: "NM",
+  budgets: "BU",
+  pests: "UN",
 };
 
 /**
@@ -1093,6 +1097,36 @@ export const emptyPrivateFile = (): Omit<PrivateFile, "id" | "number"> => ({
   uploadedAt: new Date().toISOString(),
 });
 
+export const emptyBudgetItem = (): Omit<BudgetItem, "id" | "number"> => ({
+  ...base(),
+  title: "",
+  propertyId: "",
+  year: new Date().getFullYear(),
+  category: "",
+  description: "",
+  estimatedCost: 0,
+  actualCost: 0,
+  status: "planned",
+  supplierId: "",
+  plannedDate: "",
+});
+
+export const emptyPestCase = (): Omit<PestCase, "id" | "number"> => ({
+  ...base(),
+  title: "",
+  pestType: "",
+  propertyId: "",
+  buildingId: "",
+  roomId: "",
+  location: "",
+  reportedAt: new Date().toISOString().slice(0, 10),
+  status: "open",
+  measures: "",
+  responsibleId: "",
+  supplierId: "",
+  nextCheck: "",
+});
+
 const FACTORIES = {
   customers: emptyCustomer,
   suppliers: emptySupplier,
@@ -1144,6 +1178,8 @@ const FACTORIES = {
   privateFiles: emptyPrivateFile,
   oncallperiods: emptyOncallPeriod,
   oncallincidents: emptyOncallIncident,
+  budgets: emptyBudgetItem,
+  pests: emptyPestCase,
 } as const;
 
 /** Leerer Datensatz einer Sammlung, noch ohne Kennung und Nummer. */

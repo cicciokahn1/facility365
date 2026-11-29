@@ -51,6 +51,10 @@ import {
   VEHICLE_SERVICE_OPTIONS,
   VISITOR_STATUS_OPTIONS,
   PARKING_STATUS_OPTIONS,
+  BUDGET_CATEGORY_OPTIONS,
+  BUDGET_STATUS_OPTIONS,
+  PEST_STATUS_OPTIONS,
+  PEST_TYPE_OPTIONS,
   WASTE_STATUS_OPTIONS,
   WASTE_TYPE_OPTIONS,
   RCD_RESULT_OPTIONS,
@@ -3514,6 +3518,57 @@ const oncallIncidentsConfig: ModuleConfig<"oncallincidents"> = {
       .join(" "),
 };
 
+
+const budgetsConfig: ModuleConfig<"budgets"> = {
+  collection: "budgets",
+  titleOf: (entry) => entry.title || entry.number,
+  statusField: "status",
+  statusOptions: BUDGET_STATUS_OPTIONS,
+  fields: [
+    text("title", "common.title", { required: true, span: 2 }),
+    { kind: "relation", name: "propertyId", labelKey: "module.properties.singular", collection: "properties", filter: true },
+    { kind: "number", name: "year", labelKey: "budget.year", required: true },
+    { kind: "select", name: "category", labelKey: "budget.category", options: BUDGET_CATEGORY_OPTIONS, filter: true },
+    { kind: "select", name: "status", labelKey: "common.status", options: BUDGET_STATUS_OPTIONS, filter: true },
+    { kind: "money", name: "estimatedCost", labelKey: "budget.estimatedCost" },
+    { kind: "money", name: "actualCost", labelKey: "budget.actualCost" },
+    { kind: "date", name: "plannedDate", labelKey: "budget.plannedDate" },
+    { kind: "relation", name: "supplierId", labelKey: "module.suppliers.singular", collection: "suppliers" },
+    { kind: "textarea", name: "description", labelKey: "common.description", span: 2 },
+    { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
+  ],
+  searchOf: (entry) =>
+    [entry.number, entry.title, entry.category, String(entry.year)]
+      .filter(Boolean)
+      .join(" "),
+};
+
+const pestsConfig: ModuleConfig<"pests"> = {
+  collection: "pests",
+  titleOf: (entry) => entry.title || entry.number,
+  statusField: "status",
+  statusOptions: PEST_STATUS_OPTIONS,
+  fields: [
+    text("title", "common.title", { required: true, span: 2 }),
+    { kind: "select", name: "pestType", labelKey: "pest.type", options: PEST_TYPE_OPTIONS, filter: true },
+    { kind: "select", name: "status", labelKey: "common.status", options: PEST_STATUS_OPTIONS, filter: true },
+    { kind: "relation", name: "propertyId", labelKey: "module.properties.singular", collection: "properties", filter: true },
+    { kind: "relation", name: "buildingId", labelKey: "module.buildings.singular", collection: "buildings" },
+    { kind: "relation", name: "roomId", labelKey: "module.rooms.singular", collection: "rooms" },
+    text("location", "pest.location"),
+    { kind: "date", name: "reportedAt", labelKey: "pest.reportedAt" },
+    { kind: "relation", name: "responsibleId", labelKey: "user.assignee", collection: "users" },
+    { kind: "relation", name: "supplierId", labelKey: "pest.exterminator", collection: "suppliers" },
+    { kind: "date", name: "nextCheck", labelKey: "pest.nextCheck" },
+    { kind: "textarea", name: "measures", labelKey: "pest.measures", span: 2 },
+    { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
+  ],
+  searchOf: (entry) =>
+    [entry.number, entry.title, entry.pestType, entry.location]
+      .filter(Boolean)
+      .join(" "),
+};
+
 export const MODULE_CONFIGS: { [K in CollectionKey]: ModuleConfig<K> } = {
   customers: customersConfig,
   suppliers: suppliersConfig,
@@ -3565,6 +3620,8 @@ export const MODULE_CONFIGS: { [K in CollectionKey]: ModuleConfig<K> } = {
   privateFiles: privateFilesConfig,
   oncallperiods: oncallPeriodsConfig,
   oncallincidents: oncallIncidentsConfig,
+  budgets: budgetsConfig,
+  pests: pestsConfig,
 };
 
 export const configOf = <K extends CollectionKey>(

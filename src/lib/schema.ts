@@ -880,3 +880,46 @@ export const PLAN_TYPE_OPTIONS: SelectOption[] = [
   { value: "garden", labelKey: "plan.type.garden" },
   { value: "other", labelKey: "plan.type.other" },
 ];
+
+/** Status einer Budgetposition. */
+export const BUDGET_STATUS_OPTIONS: SelectOption[] = [
+  { value: "planned", labelKey: "budget.status.planned", tone: "info" },
+  { value: "approved", labelKey: "budget.status.approved", tone: "success" },
+  { value: "inProgress", labelKey: "budget.status.inProgress", tone: "warning" },
+  { value: "done", labelKey: "budget.status.done", tone: "neutral" },
+  { value: "postponed", labelKey: "budget.status.postponed", tone: "neutral" },
+];
+
+/** Kategorie einer Budgetposition. */
+export const BUDGET_CATEGORY_OPTIONS: SelectOption[] = [
+  option("heating", "budget.category.heating"),
+  option("facade", "budget.category.facade"),
+  option("roof", "budget.category.roof"),
+  option("windows", "budget.category.windows"),
+  option("elevator", "budget.category.elevator"),
+  option("sanitary", "budget.category.sanitary"),
+  option("electric", "budget.category.electric"),
+  option("outdoor", "budget.category.outdoor"),
+  option("safety", "budget.category.safety"),
+  option("other", "budget.category.other"),
+];
+
+/** Schaedinge und Ungeziefer. */
+export const PEST_TYPE_OPTIONS: SelectOption[] = [
+  option("rodents", "pest.type.rodents"),
+  option("wasps", "pest.type.wasps"),
+  option("ants", "pest.type.ants"),
+  option("cockroaches", "pest.type.cockroaches"),
+  option("bedbugs", "pest.type.bedbugs"),
+  option("moths", "pest.type.moths"),
+  option("pigeons", "pest.type.pigeons"),
+  option("other", "pest.type.other"),
+];
+
+/** Stand einer Schaedinge-Meldung. */
+export const PEST_STATUS_OPTIONS: SelectOption[] = [
+  { value: "open", labelKey: "pest.status.open", tone: "danger" },
+  { value: "inTreatment", labelKey: "pest.status.inTreatment", tone: "warning" },
+  { value: "monitoring", labelKey: "pest.status.monitoring", tone: "info" },
+  { value: "resolved", labelKey: "pest.status.resolved", tone: "success" },
+];

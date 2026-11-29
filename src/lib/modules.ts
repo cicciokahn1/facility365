@@ -7,6 +7,8 @@
  */
 import {
   Boxes,
+  Bug,
+  PiggyBank,
   Brush,
   Building2,
   CalendarClock,
@@ -812,6 +814,24 @@ export const MODULES: ModuleDefinition[] = [
     group: "system",
     labelKey: "module.settings",
     singularKey: "module.settings",
+  },
+  {
+    key: "budgets",
+    collection: "budgets",
+    path: "/budgets",
+    icon: PiggyBank,
+    group: "operations",
+    labelKey: "module.budgets",
+    singularKey: "module.budgets.singular",
+  },
+  {
+    key: "pests",
+    collection: "pests",
+    path: "/pests",
+    icon: Bug,
+    group: "operations",
+    labelKey: "module.pests",
+    singularKey: "module.pests.singular",
   },
 ];
 

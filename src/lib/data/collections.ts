@@ -57,4 +57,6 @@ export const COLLECTIONS: CollectionKey[] = [
   "privateFiles",
   "oncallperiods",
   "oncallincidents",
+  "budgets",
+  "pests",
 ];

@@ -77,6 +77,8 @@ export const OPTIONAL_MODULES: ModuleKey[] = [
   'oncall',
   'oncallperiods',
   'oncallincidents',
+  'budgets',
+  'pests',
 ];
 
 /** Pikettdienst als Einheit: Uebersicht, Pikettplan und Notfallmeldungen. */

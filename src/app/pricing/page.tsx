@@ -44,6 +44,8 @@ const ADDON_DESC: Partial<Record<ModuleKey, string>> = {
   visitors: 'Besucher ein-/auschecken und Parkplätze vergeben – beides in einem Modul.',
   microsoft: 'Outlook/M365: Mails einer Liegenschaft zuordnen und Termine abgleichen.',
   workTimes: 'Monatsblatt mit Stunden, Ferien, Absenzen und Überzeit.',
+  budgets: 'Jahresplanung: geplante Arbeiten und Kosten je Liegenschaft.',
+  pests: 'Schädlinge und Ungeziefer: Meldung, Massnahmen und Protokoll.',
   energy: 'Zähler und Verbräuche von Strom, Wasser, Gas und Wärme erfassen.',
   solarplants: 'Solaranlagen mit Leistung, Einweisung und Dokumenten verwalten.',
   solaryields: 'Solarerträge erfassen und auswerten.',

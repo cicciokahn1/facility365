@@ -255,6 +255,7 @@ export const ADDON_PRICES: Partial<Record<ModuleKey, number>> = {
   visitors: 15,
   parking: 15,
   workTimes: 15,
+  budgets: 15,
   // Kontrollen, Nachweise und mittlere Module
   energy: 29,
   solarplants: 29,
@@ -267,6 +268,7 @@ export const ADDON_PRICES: Partial<Record<ModuleKey, number>> = {
   firechecks: 29,
   audit: 29,
   walkthrough: 29,
+  pests: 29,
   handover: 29,
   // Reinigung (gesamter Reinigungsbereich pro Modul)
   cleaning: 39,

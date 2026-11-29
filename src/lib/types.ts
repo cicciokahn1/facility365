@@ -75,7 +75,9 @@ export type ModuleKey =
   | "privateFiles"
   | "oncall"
   | "oncallperiods"
-  | "oncallincidents";
+  | "oncallincidents"
+  | "budgets"
+  | "pests";
 
 /** Sammlungen, die Datensaetze fuehren. */
 export type CollectionKey = Exclude<
@@ -2109,6 +2111,40 @@ export interface CollectionMap {
   privateFiles: PrivateFile;
   oncallperiods: OncallPeriod;
   oncallincidents: OncallIncident;
+  budgets: BudgetItem;
+  pests: PestCase;
+}
+
+/** Geplante, groessere Arbeit oder Investition in der Jahresplanung. */
+export interface BudgetItem extends BaseEntity {
+  title: string;
+  propertyId: string;
+  /** Jahr der geplanten Umsetzung, z. B. 2028. */
+  year: number;
+  category: string;
+  description: string;
+  estimatedCost: number;
+  actualCost: number;
+  status: string;
+  /** Anbieter oder beauftragte Firma. */
+  supplierId: string;
+  plannedDate: string;
+}
+
+/** Schaedinge oder Ungeziefer: Meldung, Massnahmen und Erledigung. */
+export interface PestCase extends BaseEntity {
+  title: string;
+  pestType: string;
+  propertyId: string;
+  buildingId: string;
+  roomId: string;
+  location: string;
+  reportedAt: string;
+  status: string;
+  measures: string;
+  responsibleId: string;
+  supplierId: string;
+  nextCheck: string;
 }
 
 export type EntityOf<K extends CollectionKey> = CollectionMap[K];
