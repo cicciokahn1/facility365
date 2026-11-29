@@ -63,11 +63,6 @@ export const MODULE_GROUPS: Record<string, ModuleGroup> = {
     description: 'Verträge, Offerten, Rechnungen und Auswertungen.',
     modules: ['contracts', 'quotes', 'invoices', 'analytics', 'portal'],
   },
-  oncall: {
-    title: 'Pikettdienst',
-    description: 'Pikettplan, Notfallmeldungen und öffentliches Meldeformular.',
-    modules: ['oncall', 'oncallperiods', 'oncallincidents'],
-  },
 };
 
 export interface PackageInfo {
@@ -109,7 +104,7 @@ export const PACKAGE_INFO: Record<Exclude<IndustryPackage, '' | 'custom'>, Packa
       'Alle Module in einem System: vom Auftrag über Wartung, Kontrollen und Reinigung bis zu Offerten und Rechnungen.',
     whyThis:
       'Das Komplettpaket: höchste Stufe mit festem Preis - alles enthalten, nichts dazubuchen, keine Überraschungen.',
-    groups: ['structure', 'technics', 'controls', 'cleaning', 'commerce', 'oncall'],
+    groups: ['structure', 'technics', 'controls', 'cleaning', 'commerce'],
     extraModules: ['visitors', 'parking', 'waste', 'hazards'],
   },
   property: {
@@ -166,7 +161,7 @@ export const PACKAGE_INFO: Record<Exclude<IndustryPackage, '' | 'custom'>, Packa
       'Vom Schulhaus bis zur Werkhalle: Kontrollen (Spielplatz, Brandschutz, Legionella), Reinigung, Aufträge und ein Meldeportal für die Bevölkerung.',
     whyThis:
       'Die breiteste Stufe nach Professional: enthält Reinigung und das Bürgermelde-Portal - die beiden Dinge, die eine Gemeinde braucht. Auch Flughäfen und Bahnhöfe sind mögliche Anwendungsfälle; sehr komplexe Betreiber betreuen wir über Enterprise.',
-    groups: ['structure', 'technics', 'controls', 'cleaning', 'oncall'],
+    groups: ['structure', 'technics', 'controls', 'cleaning'],
     extraModules: ['vehicles', 'contracts', 'analytics', 'hazards'],
   },
   hospital: {
@@ -177,7 +172,7 @@ export const PACKAGE_INFO: Record<Exclude<IndustryPackage, '' | 'custom'>, Packa
       'Hohe Dokumentations- und Kontrolltiefe: Audits, Begehungen, Nachweise und Reinigungsplanung - ergänzt um Besucher und Gefahrstoffe.',
     whyThis:
       'Baut auf Care auf und ergänzt Besucher- und Gefahrstoff-Management - die Bereiche, die in Kliniken zusätzlich zum Pflege-Alltag dazukommen. Grössere Betreiber offerieren wir individuell.',
-    groups: ['structure', 'technics', 'controls', 'cleaning', 'oncall'],
+    groups: ['structure', 'technics', 'controls', 'cleaning'],
     extraModules: ['contracts', 'analytics', 'visitors', 'hazards'],
     priceFrom: true,
   },
@@ -189,7 +184,7 @@ export const PACKAGE_INFO: Record<Exclude<IndustryPackage, '' | 'custom'>, Packa
       'Statt ein festes Paket zu nehmen, stellst du aus allen verfügbaren Modulen deine eigene Lösung zusammen - Umfang und Preis werden individuell vereinbart.',
     whyThis:
       'Für Kunden, die weder das Komplettpaket noch ein Standardpaket brauchen: maximal flexibel, alles auswählbar, Angebot nach Auswahl.',
-    groups: ['structure', 'technics', 'controls', 'cleaning', 'commerce', 'oncall'],
+    groups: ['structure', 'technics', 'controls', 'cleaning', 'commerce'],
     extraModules: ['visitors', 'parking', 'waste', 'hazards'],
   },
 };
@@ -255,7 +250,6 @@ export const ADDON_PRICES: Partial<Record<ModuleKey, number>> = {
   visitors: 15,
   parking: 15,
   workTimes: 15,
-  budgets: 15,
   // Kontrollen, Nachweise und mittlere Module
   energy: 29,
   solarplants: 29,
@@ -287,15 +281,12 @@ export const ADDON_PRICES: Partial<Record<ModuleKey, number>> = {
   microsoft: 39,
   // Kundenportal
   portal: 59,
-  // Pikettdienst: ein Preis fuer die ganze Einheit (Uebersicht, Plan, Meldungen)
-  oncall: 39,
 };
 
 /**
- * Diese Module werden nicht als kostenpflichtige Zusatzmodule angeboten:
- * die Pikett-Untermodule sind im oncall-Preis enthalten.
+ * Diese Module werden nicht als kostenpflichtige Zusatzmodule angeboten.
  */
-const NO_ADDON: ModuleKey[] = ['oncallperiods', 'oncallincidents', 'portal'];
+const NO_ADDON: ModuleKey[] = ['portal'];
 
 /**
  * Module, die NICHT im gewaehlten Paket sind = zubuchbare Zusatzmodule.

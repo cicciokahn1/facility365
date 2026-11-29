@@ -74,15 +74,8 @@ export const OPTIONAL_MODULES: ModuleKey[] = [
   'analytics',
   'portal',
   'microsoft',
-  'oncall',
-  'oncallperiods',
-  'oncallincidents',
-  'budgets',
   'pests',
 ];
-
-/** Pikettdienst als Einheit: Uebersicht, Pikettplan und Notfallmeldungen. */
-const ONCALL: ModuleKey[] = ['oncall', 'oncallperiods', 'oncallincidents'];
 
 const CLEANING: ModuleKey[] = [
   'cleaning',
@@ -144,7 +137,6 @@ const PACKAGES: Record<Exclude<IndustryPackage, '' | 'custom'>, ModuleKey[]> = {
     'analytics',
     'portal',
     'hazards',
-    ...ONCALL,
   ],
   /** Spitaeler und Kliniken: wie Care, plus Besucher und Gefahrstoffe. */
   hospital: [
@@ -156,7 +148,6 @@ const PACKAGES: Record<Exclude<IndustryPackage, '' | 'custom'>, ModuleKey[]> = {
     'analytics',
     'visitors',
     'hazards',
-    ...ONCALL,
   ],
   /** Enterprise: vollständiger Umfang ohne individuelle Paketbeschränkung. */
   enterprise: OPTIONAL_MODULES,
