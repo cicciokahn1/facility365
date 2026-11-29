@@ -2667,4 +2667,11 @@ export const table: Record<string, string> = {
   "inspection.assetKind.fireAlarm": "Détection incendie",
   "inspection.assetKind.automation": "Automation du bâtiment",
   "inspection.assetKind.generic": "Autre installation",
+  "inspection.assetKind.heatingDistrict": "Chauffage – chaleur à distance",
+  "suva.dh.station": "Contrôler/nettoyer la station de transfert",
+  "suva.dh.heatex": "Contrôler l’échangeur de chaleur",
+  "suva.dh.control": "Tester la régulation/vanne de régulation",
+  "suva.dh.temp": "Contrôler températures d’aller/retour et pression",
+  "suva.dh.meter": "Contrôler le compteur de chaleur/consommation",
+  "suva.dh.leaks": "Contrôler la station et les conduites (fuites)",
 };

@@ -2667,4 +2667,11 @@ export const table: Record<string, string> = {
   "inspection.assetKind.fireAlarm": "Brandmeldeanlage",
   "inspection.assetKind.automation": "Gebäudeautomation",
   "inspection.assetKind.generic": "Sonstige Anlage",
+  "inspection.assetKind.heatingDistrict": "Heizung – Fernwärme",
+  "suva.dh.station": "Übergabestation kontrollieren/reinigen",
+  "suva.dh.heatex": "Wärmetauscher prüfen",
+  "suva.dh.control": "Regelung/Regelventil testen",
+  "suva.dh.temp": "Vorlauf-/Rücklauftemperaturen und Druck prüfen",
+  "suva.dh.meter": "Wärmezähler/Verbrauch prüfen",
+  "suva.dh.leaks": "Station und Leitungen auf Lecks prüfen",
 };

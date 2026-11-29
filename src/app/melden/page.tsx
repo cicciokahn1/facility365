@@ -7,6 +7,7 @@
  * Die Meldung wird direkt als Schaden im Modul angelegt.
  */
 import { Suspense, useEffect, useRef, useState } from 'react';
+import NextImage from 'next/image';
 import { useSearchParams } from 'next/navigation';
 import { Camera, CheckCircle2, ImagePlus } from 'lucide-react';
 
@@ -183,9 +184,12 @@ function ReportForm() {
               onChange={(event) => pickPhoto(event.target.files?.[0])}
             />
             {photo ? (
-              <img
+              <NextImage
                 src={photo.url}
                 alt="Foto vom Schaden"
+                width={400}
+                height={160}
+                unoptimized
                 className="max-h-40 w-fit rounded-md border object-cover"
               />
             ) : null}

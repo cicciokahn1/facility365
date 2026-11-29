@@ -6,7 +6,7 @@
  * Enthaelt Suche, Filter, Sortierung und das Anlegen neuer Datensaetze - fuer
  * jedes Modul identisch aufgebaut.
  */
-import { type ReactNode, useEffect, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CopyPlus, Plus } from "lucide-react";
@@ -139,9 +139,15 @@ export function ModuleList({
   const [formOpen, setFormOpen] = useState(
     searchParams.get("new") === "1",
   );
-  useEffect(() => {
-    if (searchParams.get("new") === "1") setFormOpen(true);
-  }, [searchParams]);
+  // Aenderung der URL-Parameter waehrend die Liste offen ist (z. B. andere
+  // Anlage): Formular wieder aufmachen. Render-Zeit-Abgleich statt Effekt,
+  // damit kein kaskadierender Render entsteht.
+  const newMarker = searchParams.get("new") === "1" ? searchParams.toString() : "";
+  const [seenNewMarker, setSeenNewMarker] = useState(newMarker);
+  if (newMarker && newMarker !== seenNewMarker) {
+    setSeenNewMarker(newMarker);
+    setFormOpen(true);
+  }
   /** Serienerfassung: eine Kontrolle fuer viele Raeume oder Anlagen zugleich. */
   const [bulkOpen, setBulkOpen] = useState(false);
   const [massOpen, setMassOpen] = useState(false);

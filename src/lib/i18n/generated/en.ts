@@ -2667,4 +2667,11 @@ export const table: Record<string, string> = {
   "inspection.assetKind.fireAlarm": "Fire alarm system",
   "inspection.assetKind.automation": "Building automation",
   "inspection.assetKind.generic": "Other asset",
+  "inspection.assetKind.heatingDistrict": "Heating – district heating",
+  "suva.dh.station": "Check/clean transfer station",
+  "suva.dh.heatex": "Check heat exchanger",
+  "suva.dh.control": "Test controls/control valve",
+  "suva.dh.temp": "Check flow/return temperatures and pressure",
+  "suva.dh.meter": "Check heat meter/consumption",
+  "suva.dh.leaks": "Check station and pipes for leaks",
 };

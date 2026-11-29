@@ -145,6 +145,7 @@ export function useInvoicePdf(): InvoicePdfApi {
       settings.paymentQrIban,
       settings.paymentRecipient,
       settings.paymentReferenceType,
+      t,
     ],
   );
 
