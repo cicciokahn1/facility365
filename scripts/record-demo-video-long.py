@@ -274,6 +274,72 @@ async def main():
             if await qr.count():
                 await sub("QR-Code an der Anlage scannen – und vor Ort steht sofort alles zur Verfügung.", 3400)
                 await click(qr, 3300)
+
+            # ---------- Heizung / Anlagenkontrolle ----------
+            await chapter("Heizung")
+            dost = page.get_by_role("tab", name="Dossier")
+            if await dost.count():
+                await click(dost, 1400)
+            ctl = page.locator('a[href*="/inspections?new=1"]').first
+            if await ctl.count():
+                await sub("Direkt bei der Anlage «Kontrolle durchführen» wählen.", 2800)
+                await click(ctl, 2600)
+                await sub("Die Kontrolle ist gleich mit der Anlage verknüpft – Liegenschaft, Gebäude und Raum sind ausgefüllt.", 4000)
+                await sub("Die Checkliste passt zur Anlage: Asche leeren, Brenner reinigen, Brennstoff nachbestellen.", 4000)
+                more2 = page.get_by_role("button", name="Mehr anzeigen")
+                if await more2.count():
+                    await click(more2, 1100)
+                kind = page.locator("#field-assetKind")
+                if await kind.count():
+                    await sub("Die Anlagenart ist voreingestellt – und kann geändert werden, z. B. auf Wärmepumpe.", 3400)
+                    await click(kind, 1300)
+                    opt = page.get_by_role("option", name="Heizung – Wärmepumpe")
+                    if await opt.count():
+                        await click(opt, 2000)
+                    await sub("Die Checkliste wechselt sofort – jetzt Lamellen, Kältemittel und Abtauung prüfen.", 3800)
+                cancel = page.locator('[data-testid="form-cancel"]')
+                if await cancel.count():
+                    await click(cancel, 1500)
+
+        # ---------- Mieter-Meldung ----------
+        await chapter("Mieter-Meldung")
+        await goto("/properties", 800)
+        plink = page.locator('a[href^="/properties/"]').first
+        if await plink.count():
+            await click(plink, 1800)
+            mtab = page.get_by_role("tab", name="Mieter-Meldung")
+            if await mtab.count():
+                await sub("Bewohner melden Schäden selbst: den QR-Code ausdrucken und an der Liegenschaft aufhängen.", 3600)
+                await click(mtab, 3000)
+                await sub("Ein Scan genügt – ohne Login öffnet sich das Meldeformular.", 3000)
+
+                async def melden_api(route):
+                    if route.request.method == "GET":
+                        await route.fulfill(status=200, content_type="application/json",
+                            body=json.dumps({"name": "Musterliegenschaft", "buildings": [{"id": "b1", "name": "Wohnhaus"}]}))
+                    else:
+                        await route.fulfill(status=200, content_type="application/json", body='{"ok":true}')
+
+                await page.route("**/api/damage-report*", melden_api)
+                await page.goto(f"{BASE}/melden?p=demo", wait_until="networkidle")
+                await ensure()
+                await page.wait_for_timeout(1600)
+                await sub("So sieht das Formular für den Mieter aus – Titel und Beschreibung eintragen.", 3400)
+                ti = page.get_by_label("Was ist defekt?")
+                if not await ti.count():
+                    ti = page.locator("input").first
+                await type_into(ti, "Lüftungsgitter Bad defekt")
+                ta = page.get_by_label("Beschreibung")
+                if not await ta.count():
+                    ta = page.locator("textarea").first
+                await type_into(ta, "Das Gitter hängt schief und zieht kaum Luft.")
+                await sub("Optional ein Foto dazu – dann absenden.", 2400)
+                send = page.get_by_role("button", name="Meldung senden")
+                if await send.count():
+                    await click(send, 2400)
+                await sub("Fertig – die Meldung landet direkt als neuer Schaden bei dir im Modul Schäden.", 3600)
+                await page.unroute("**/api/damage-report*")
+
         await chapter("Rechnungen")
         await goto("/invoices", 800)
         await sub("Rechnungen: aus Auftrag und Rapport entstehen Rechnungen mit QR-Einzahlungsschein.", 3800)

@@ -45,10 +45,10 @@ const scene = (
 export const HELP_INTRO_VIDEO: HelpVideo = {
   id: 'intro',
   title: 'Facility365 Schritt für Schritt',
-  summary: 'Ein kompletter Auftrag: Meldung, Arbeit, Zeit, Rapport – jeder Schritt in der echten App gezeigt (3 Minuten).',
+  summary: 'Ein kompletter Auftrag: Meldung, Arbeit, Zeit, Rapport – plus Mieter-Meldung und Anlagenkontrolle (4 Minuten).',
   src: '/help/video/facility365-in-2-minuten.mp4',
   poster: '/help/video/facility365-in-2-minuten.jpg',
-  durationSeconds: 185,
+  durationSeconds: 258,
   scenes: [
     scene(
       'dashboard',

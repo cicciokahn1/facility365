@@ -1344,16 +1344,6 @@ const rcdConfig: ModuleConfig<"rcd"> = {
     text("distribution", "rcd.distribution"),
     text("device", "rcd.device"),
     {
-      kind: "select",
-      name: "assetKind",
-      labelKey: "inspection.assetKind",
-      options: ASSET_KIND_OPTIONS,
-      visibleWhen: (values) => values.type === "asset",
-      applyChange: (value) => ({
-        checklist: assetKindChecklist(asString(value)),
-      }),
-    },
-    {
       kind: "date",
       name: "date",
       labelKey: "rcd.testDate",
@@ -1468,6 +1458,16 @@ const inspectionsConfig: ModuleConfig<"inspections"> = {
           }),
         };
       },
+    },
+    {
+      kind: "select",
+      name: "assetKind",
+      labelKey: "inspection.assetKind",
+      options: ASSET_KIND_OPTIONS,
+      visibleWhen: (values) => values.type === "asset",
+      applyChange: (value) => ({
+        checklist: assetKindChecklist(asString(value)),
+      }),
     },
     {
       kind: "date",
