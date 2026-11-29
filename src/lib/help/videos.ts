@@ -44,8 +44,11 @@ const scene = (
 
 export const HELP_INTRO_VIDEO: HelpVideo = {
   id: 'intro',
-  title: 'Facility365 in 1 Minute',
-  summary: 'Vom Schaden bis zum erledigten Auftrag – ein kompletter Ablauf in der echten App.',
+  title: 'Facility365 Schritt für Schritt',
+  summary: 'Ein kompletter Auftrag: Meldung, Arbeit, Zeit, Rapport – jeder Schritt in der echten App gezeigt (3 Minuten).',
+  src: '/help/video/facility365-in-2-minuten.mp4',
+  poster: '/help/video/facility365-in-2-minuten.jpg',
+  durationSeconds: 185,
   scenes: [
     scene(
       'dashboard',
@@ -331,16 +334,16 @@ export const helpShortVideosFor = (language: Language): HelpVideo[] => {
 
 const INTRO_COPY: Partial<Record<Language, Pick<HelpVideo, 'title' | 'summary'>>> = {
   fr: {
-    title: 'Facility365 en 1 minute',
-    summary: 'Du dommage au mandat terminé – un parcours complet dans l’application.',
+    title: 'Facility365 pas à pas',
+    summary: 'Un mandat complet : du signalement à la facture, chaque étape dans l’application.',
   },
   it: {
-    title: 'Facility365 in 1 minuto',
-    summary: 'Dal danno all’ordine completato – un flusso completo nell’app.',
+    title: 'Facility365 passo a passo',
+    summary: 'Un mandato completo: dalla segnalazione alla fattura, ogni passo nell’app.',
   },
   en: {
-    title: 'Facility365 in 1 minute',
-    summary: 'From damage report to completed order – a complete workflow in the real app.',
+    title: 'Facility365 step by step',
+    summary: 'A complete job from report to invoice, each step shown in the real app.',
   },
 };
 
@@ -349,8 +352,5 @@ export const helpIntroFor = (language: Language): HelpVideo => ({
   ...(INTRO_COPY[language] ?? {}),
   captions: {
     de: '/help/video/captions/de.vtt',
-    fr: '/help/video/captions/fr.vtt',
-    it: '/help/video/captions/it.vtt',
-    en: '/help/video/captions/en.vtt',
   },
 });
