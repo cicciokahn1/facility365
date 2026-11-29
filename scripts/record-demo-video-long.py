@@ -340,12 +340,29 @@ async def main():
                 await sub("Fertig – die Meldung landet direkt als neuer Schaden bei dir im Modul Schäden.", 3600)
                 await page.unroute("**/api/damage-report*")
 
-        await chapter("Rechnungen")
-        await goto("/invoices", 800)
-        await sub("Rechnungen: aus Auftrag und Rapport entstehen Rechnungen mit QR-Einzahlungsschein.", 3800)
-        await chapter("Berichte")
-        await goto("/analytics", 800)
-        await sub("Berichte: Kosten, Stunden und offene Arbeiten auf einen Blick.", 3600)
+        # ---------- Alle Module ----------
+        TOUR = [
+            ("Kalender", "/calendar", "Kalender: alle Termine, Fristen und wiederkehrende Arbeiten im Blick."),
+            ("Kunden", "/customers", "Kunden: Auftraggeber mit Kontakten, Offerten und Verträgen."),
+            ("Liegenschaften", "/properties", "Liegenschaften: der Ausgangspunkt – Gebäude, Räume, Anlagen und Mieter-QR hängen daran."),
+            ("Gebäude", "/buildings", "Gebäude: Stockwerke, Räume und technische Anlagen je Haus."),
+            ("Arbeitszeit", "/work-time", "Arbeitszeit: alle erfassten Stunden je Mitarbeiter und Auftrag."),
+            ("Aussenanlagen", "/outdoor-areas", "Aussenanlagen: Areale und Grünflächen mit Zuständigkeit."),
+            ("Lieferanten", "/suppliers", "Lieferanten: Handwerker und Firmen – einmal erfasst, überall verknüpft."),
+            ("Outlook-Mails", "/microsoft", "Outlook-Mails: E-Mails lesen und direkt zu Aufträgen verknüpfen."),
+            ("Rapporte", "/reports", "Rapporte: alle Arbeitsrapporte – unterschrieben und verrechnungsbereit."),
+            ("Rechnungen", "/invoices", "Rechnungen: aus Auftrag und Rapport – mit QR-Einzahlungsschein."),
+            ("Winterdienst", "/winterdienst", "Winterdienst: Räumen und Streuen nachweisbar protokollieren – wichtig bei Unfällen."),
+            ("Schädlinge", "/pests", "Schädlinge: Meldung, Massnahmen und Kontrollen dokumentiert."),
+            ("Berichte", "/analytics", "Berichte: Kosten, Stunden und offene Arbeiten auf einen Blick."),
+            ("Papierkorb", "/trash", "Papierkorb: versehentlich Gelöschtes wiederherstellen."),
+            ("Einstellungen", "/settings", "Einstellungen: Module aktivieren, Benutzer und Firma verwalten."),
+            ("Hilfe", "/help", "Hilfe: dieses Video und weitere Anleitungen – jederzeit griffbereit."),
+        ]
+        for name, path, text in TOUR:
+            await chapter(name)
+            await goto(path, 900)
+            await sub(text, 3400)
 
         # ---------- Outro ----------
         await chapter("")

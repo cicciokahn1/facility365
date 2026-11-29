@@ -45,10 +45,10 @@ const scene = (
 export const HELP_INTRO_VIDEO: HelpVideo = {
   id: 'intro',
   title: 'Facility365 Schritt für Schritt',
-  summary: 'Ein kompletter Auftrag: Meldung, Arbeit, Zeit, Rapport – plus Mieter-Meldung und Anlagenkontrolle (4 Minuten).',
+  summary: 'Die ganze App: kompletter Auftrag von der Meldung bis zur Rechnung, plus alle Module im Überblick (5½ Minuten).',
   src: '/help/video/facility365-in-2-minuten.mp4',
   poster: '/help/video/facility365-in-2-minuten.jpg',
-  durationSeconds: 258,
+  durationSeconds: 335,
   scenes: [
     scene(
       'dashboard',
@@ -335,15 +335,15 @@ export const helpShortVideosFor = (language: Language): HelpVideo[] => {
 const INTRO_COPY: Partial<Record<Language, Pick<HelpVideo, 'title' | 'summary'>>> = {
   fr: {
     title: 'Facility365 pas à pas',
-    summary: 'Un mandat complet : du signalement à la facture, chaque étape dans l’application.',
+    summary: 'Toute l’application : un mandat complet du signalement à la facture, plus tous les modules.',
   },
   it: {
     title: 'Facility365 passo a passo',
-    summary: 'Un mandato completo: dalla segnalazione alla fattura, ogni passo nell’app.',
+    summary: 'Tutta l’app: un mandato completo dalla segnalazione alla fattura, più tutti i moduli.',
   },
   en: {
     title: 'Facility365 step by step',
-    summary: 'A complete job from report to invoice, each step shown in the real app.',
+    summary: 'The whole app: a complete job from report to invoice, plus every module shown.',
   },
 };
 
