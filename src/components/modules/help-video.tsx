@@ -16,7 +16,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Progress } from '@/components/ui/progress';
-import { helpIntroFor, helpShortVideosFor, type HelpVideo } from '@/lib/help/videos';
+import { helpIntroFor, helpMobileFor, helpShortVideosFor, type HelpVideo } from '@/lib/help/videos';
 import { useI18n, useT } from '@/lib/i18n/provider';
 
 const TICK_MS = 100;
@@ -41,7 +41,36 @@ export function HelpVideos() {
   const duration = useDurationLabel();
   const [active, setActive] = useState<HelpVideo | null>(null);
   const introVideo = useMemo(() => helpIntroFor(language), [language]);
+  const mobileVideo = useMemo(() => helpMobileFor(language), [language]);
   const shortVideos = useMemo(() => helpShortVideosFor(language), [language]);
+
+  const posterButton = (video: HelpVideo, testid: string) => (
+    <button
+      key={video.id}
+      type="button"
+      onClick={() => setActive(video)}
+      className="group relative overflow-hidden rounded-xl border bg-muted text-left"
+      data-testid={testid}
+      aria-label={`${t('help.video.start')}: ${video.title}`}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={video.poster ?? video.scenes[0].image}
+        alt=""
+        className="aspect-video w-full object-cover object-top opacity-90 transition-opacity group-hover:opacity-100"
+        loading="lazy"
+      />
+      <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/35 text-white">
+        <span className="flex size-16 items-center justify-center rounded-full bg-primary shadow-lg sm:size-20">
+          <Play className="size-8 fill-current sm:size-10" aria-hidden />
+        </span>
+        <span className="text-lg font-semibold sm:text-xl">{video.title}</span>
+        <span className="px-3 text-center text-xs opacity-90 sm:text-sm">
+          {video.summary} · {duration(video)}
+        </span>
+      </span>
+    </button>
+  );
 
   return (
     <>
@@ -54,30 +83,10 @@ export function HelpVideos() {
           <p className="text-sm text-muted-foreground">{t('help.video.sectionHint')}</p>
         </CardHeader>
         <CardContent className="flex flex-col gap-5">
-          <button
-            type="button"
-            onClick={() => setActive(introVideo)}
-            className="group relative overflow-hidden rounded-xl border bg-muted text-left"
-            data-testid="help-video-intro"
-            aria-label={`${t('help.video.start')}: ${introVideo.title}`}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={introVideo.poster ?? introVideo.scenes[0].image}
-              alt=""
-              className="aspect-video w-full object-cover object-top opacity-90 transition-opacity group-hover:opacity-100"
-              loading="lazy"
-            />
-            <span className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black/35 text-white">
-              <span className="flex size-16 items-center justify-center rounded-full bg-primary shadow-lg sm:size-20">
-                <Play className="size-8 fill-current sm:size-10" aria-hidden />
-              </span>
-              <span className="text-lg font-semibold sm:text-xl">{t('help.video.start')}</span>
-              <span className="text-xs opacity-90 sm:text-sm">
-                {introVideo.summary} · {duration(introVideo)}
-              </span>
-            </span>
-          </button>
+          <div className="grid gap-4 md:grid-cols-2">
+            {posterButton(introVideo, 'help-video-intro')}
+            {posterButton(mobileVideo, 'help-video-mobile')}
+          </div>
 
           <div>
             <p className="mb-2 text-sm font-semibold">{t('help.video.shorts')}</p>

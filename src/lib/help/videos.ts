@@ -129,6 +129,22 @@ export const HELP_INTRO_VIDEO: HelpVideo = {
   ],
 };
 
+export const HELP_MOBILE_VIDEO: HelpVideo = {
+  id: 'mobile',
+  title: 'Facility365 am Handy',
+  summary: 'QR-Code scannen, Schaden melden, Foto aufnehmen und arbeiten – alles direkt vom Smartphone (1½ Minuten).',
+  src: '/help/video/facility365-am-handy.mp4',
+  poster: '/help/video/facility365-am-handy.jpg',
+  durationSeconds: 95,
+  scenes: [
+    {
+      image: '/help/video/facility365-am-handy.jpg',
+      caption: 'QR scannen, Schaden melden, Foto aufnehmen – direkt vom Handy.',
+      seconds: 95,
+    },
+  ],
+};
+
 export const HELP_SHORT_VIDEOS: HelpVideo[] = [
   {
     id: 'dashboard',
@@ -352,5 +368,28 @@ export const helpIntroFor = (language: Language): HelpVideo => ({
   ...(INTRO_COPY[language] ?? {}),
   captions: {
     de: '/help/video/captions/de.vtt',
+  },
+});
+
+const MOBILE_COPY: Partial<Record<Language, Pick<HelpVideo, 'title' | 'summary'>>> = {
+  fr: {
+    title: 'Facility365 sur mobile',
+    summary: 'Scanner le QR, signaler un dégât, prendre une photo et travailler – tout depuis le smartphone.',
+  },
+  it: {
+    title: 'Facility365 sul cellulare',
+    summary: 'Scansionare il QR, segnalare un danno, scattare una foto e lavorare – tutto dallo smartphone.',
+  },
+  en: {
+    title: 'Facility365 on your phone',
+    summary: 'Scan the QR code, report damage, take photos and work – all from your smartphone.',
+  },
+};
+
+export const helpMobileFor = (language: Language): HelpVideo => ({
+  ...HELP_MOBILE_VIDEO,
+  ...(MOBILE_COPY[language] ?? {}),
+  captions: {
+    de: '/help/video/captions/de-mobile.vtt',
   },
 });
