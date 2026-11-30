@@ -357,6 +357,17 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         keywords: ["mieter", "meldung", "qr", "link", "bewohner", "schaden melden"],
       },
       {
+        id: "tenant-notice",
+        title: "Mieter-Aushang (PDF)",
+        summary: "Mitteilungen an Bewohner erstellen und ausdrucken.",
+        paragraphs: [
+          "Der «Mieter-Aushang» liegt auf der Liegenschaft im Reiter «Dossier». Titel und Text eintragen, optional ein «Gültig bis»-Datum setzen - fertig.",
+          "Mit «PDF öffnen» oder «PDF laden» entsteht ein druckfertiger Aushang mit Logo für das Treppenhaus - ideal für Heizungsunterhalt, Wasser abstellen oder Reinigungspläne.",
+        ],
+        path: "/properties",
+        keywords: ["mieter", "aushang", "mitteilung", "pdf", "treppenhaus", "bewohner", "ankündigung"],
+      },
+      {
         id: "walkthrough",
         title: "Rundgang und Prüfmappe",
         summary: "Kontrollgänge ohne Umwege.",
