@@ -132,15 +132,15 @@ export const HELP_INTRO_VIDEO: HelpVideo = {
 export const HELP_MOBILE_VIDEO: HelpVideo = {
   id: 'mobile',
   title: 'Facility365 am Handy',
-  summary: 'QR-Code scannen, Schaden melden, Foto aufnehmen und arbeiten – alles direkt vom Smartphone (1½ Minuten).',
+  summary: 'Schritt für Schritt am Smartphone: QR-Code scannen, Schaden melden, Foto aufnehmen, Arbeitszeit, erledigt (knapp 2 Minuten).',
   src: '/help/video/facility365-am-handy.mp4',
   poster: '/help/video/facility365-am-handy.jpg',
-  durationSeconds: 95,
+  durationSeconds: 110,
   scenes: [
     {
       image: '/help/video/facility365-am-handy.jpg',
       caption: 'QR scannen, Schaden melden, Foto aufnehmen – direkt vom Handy.',
-      seconds: 95,
+      seconds: 110,
     },
   ],
 };

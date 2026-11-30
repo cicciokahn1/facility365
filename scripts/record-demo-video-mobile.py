@@ -140,10 +140,11 @@ async def main():
         # ---------- Intro ----------
         await card("Facility365 am Handy", "QR scannen · melden · fotografieren", "Alles Wichtige geht direkt vom Smartphone aus", 3800)
 
-        # ---------- QR-Code ----------
-        await chapter("QR-Code")
+        # ---------- Schritt 1: QR-Code scannen ----------
+        await chapter("Schritt 1: QR-Code scannen")
         await goto("/melde-qr", 1800)
         await sub("Jede Liegenschaft hat ihr QR-Poster – ausdrucken und im Eingang aufhängen.", 4000)
+        await sub("Der Bewohner hält die Handy-Kamera auf den Code – ohne Login öffnet sich das Formular.", 4200)
 
         async def melden_api(route):
             if route.request.method == "GET":
@@ -152,11 +153,13 @@ async def main():
             else:
                 await route.fulfill(status=200, content_type="application/json", body='{"ok":true}')
 
+        # ---------- Schritt 2: Schaden melden ----------
+        await chapter("Schritt 2: Schaden melden")
         await page.route("**/api/damage-report*", melden_api)
         await page.goto(f"{BASE}/melden?p=demo", wait_until="networkidle")
         await ensure()
         await page.wait_for_timeout(1600)
-        await sub("Der Bewohner hält die Handy-Kamera auf den QR-Code – ohne Login öffnet sich das Meldeformular.", 4600)
+        await sub("So sieht das Formular aus: was ist defekt, kurz beschreiben – fertig.", 4000)
         ti = page.get_by_label("Was ist defekt?")
         if not await ti.count():
             ti = page.locator("input").first
@@ -172,17 +175,8 @@ async def main():
         await sub("Fertig – die Meldung landet sofort als neuer Schaden bei dir.", 3600)
         await page.unroute("**/api/damage-report*")
 
-        # ---------- QR scannen in der App ----------
-        await chapter("QR scannen")
-        await goto("/dashboard", 1600)
-        scan = page.locator('[data-testid="header-scan"]')
-        if await scan.count():
-            await sub("Oben rechts: das Scan-Symbol öffnet die Kamera.", 3200)
-            await move_to(scan)
-            await sub("Den QR an einer Anlage, einem Raum oder Werkzeug vorhalten – der Eintrag öffnet sich sofort.", 4400)
-
-        # ---------- Kamera / Foto ----------
-        await chapter("Foto & Kamera")
+        # ---------- Schritt 3: Foto aufnehmen ----------
+        await chapter("Schritt 3: Foto aufnehmen")
         await goto("/damages", 1400)
         dlink = page.locator('a[href^="/damages/"]').first
         if await dlink.count():
@@ -193,7 +187,7 @@ async def main():
                 await click(ptab, 2200)
             cam = page.locator('[data-testid="photo-camera"]')
             if await cam.count():
-                await sub("«Foto aufnehmen» öffnet am Handy direkt die Kamera – schiessen und bestätigen.", 4200)
+                await sub("«Foto aufnehmen» tippen – am Handy öffnet sich direkt die Kamera.", 4200)
                 await move_to(cam)
                 await page.wait_for_timeout(600)
                 cam_input = page.locator('[data-testid="photo-gallery"] input[type="file"][capture]')
@@ -202,13 +196,34 @@ async def main():
                     await page.wait_for_timeout(2500)
                     await sub("Das Foto hängt sofort am Eintrag – für Rapport, Nachweis und Rechnung.", 3800)
 
-        # ---------- Arbeitszeit am Handy ----------
-        await chapter("Arbeitszeit")
+        # ---------- Schritt 4: QR in der App scannen ----------
+        await chapter("Schritt 4: QR in der App scannen")
+        await goto("/dashboard", 1600)
+        scan = page.locator('[data-testid="header-scan"]')
+        if await scan.count():
+            await sub("Oben rechts: das Scan-Symbol öffnet die Kamera.", 3200)
+            await move_to(scan)
+            await sub("QR an einer Anlage, einem Raum oder Werkzeug vorhalten – der Eintrag öffnet sich sofort.", 4400)
+
+        # ---------- Schritt 5: Arbeitszeit ----------
+        await chapter("Schritt 5: Arbeitszeit erfassen")
         await goto("/work-time", 1600)
         await sub("Die Zeit erfasst du direkt auf der Baustelle – «Start» tippen, arbeiten, «Stopp».", 4200)
 
-        # ---------- Menü ----------
-        await chapter("Alles dabei")
+        # ---------- Schritt 6: Erledigt ----------
+        await chapter("Schritt 6: Erledigt melden")
+        await goto("/damages", 1400)
+        dlink2 = page.locator('a[href^="/damages/"]').first
+        if await dlink2.count():
+            await click(dlink2, 2200)
+            done = page.get_by_role("button", name="Erledigt")
+            if await done.count():
+                await sub("Ist die Arbeit fertig? «Erledigt» tippen – mit Foto, Zeit und Rapport dokumentiert.", 4200)
+                await move_to(done)
+                await page.wait_for_timeout(800)
+
+        # ---------- Schritt 7: Menü ----------
+        await chapter("Schritt 7: Das ganze Menü")
         await goto("/help", 1400)
         await sub("Das ganze Menü ist am Handy unten erreichbar – dieselben Daten wie am Computer.", 4200)
 
