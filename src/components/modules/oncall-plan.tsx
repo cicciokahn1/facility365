@@ -36,6 +36,12 @@ import { AppUser, OncallPeriod } from "@/lib/types";
 type Range = "week" | "month";
 
 const iso = (d: Date) => d.toISOString();
+
+/** Feste Locale/Zeitzone: Server und Client rendern identisch (Hydration). */
+const fmtDate = (d: Date) =>
+  d.toLocaleDateString("de-CH", { timeZone: "Europe/Zurich" });
+const fmtDateTime = (s: string) =>
+  new Date(s).toLocaleString("de-CH", { timeZone: "Europe/Zurich" });
 const localInput = (isoValue: string) =>
   isoValue ? isoValue.slice(0, 16) : "";
 const toIso = (local: string) =>
@@ -159,7 +165,7 @@ export function OncallPlan() {
           <ChevronLeft className="size-4" />
         </Button>
         <span className="text-sm font-medium">
-          {start.toLocaleDateString()} – {end.toLocaleDateString()}
+          {fmtDate(start)} – {fmtDate(end)}
         </span>
         <Button size="sm" variant="ghost" onClick={() => shift(1)}>
           <ChevronRight className="size-4" />
@@ -202,8 +208,7 @@ export function OncallPlan() {
                 {p.title ? ` · ${p.title}` : ""}
               </p>
               <p className="text-xs text-muted-foreground">
-                {new Date(p.startAt).toLocaleString()} –{" "}
-                {new Date(p.endAt).toLocaleString()}
+                {fmtDateTime(p.startAt)} – {fmtDateTime(p.endAt)}
                 {p.deputyUserId &&
                   ` · ${t("oncall.deputy")}: ${nameOf(p.deputyUserId)}`}
                 {isPast(p) && ` · ${t("oncall.plan.pastReadonly")}`}
