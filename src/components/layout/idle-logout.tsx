@@ -44,15 +44,29 @@ export function IdleLogout() {
 
   useEffect(() => {
     if (!userId) return;
-    const read = () => {
+    /** Kein gespeicherter Stand heisst: noch keine Eingabe seit der Anmeldung.
+     *  Darf nicht als «jetzt aktiv» gelten - sonst wuerde jede Pruefung die
+     *  Frist von neuem starten und eine unbenutzte Sitzung nie enden. */
+    const read = (): number | null => {
       try {
         const stored = Number(window.localStorage.getItem(STORAGE_KEY));
-        return Number.isFinite(stored) && stored > 0 ? stored : Date.now();
+        return Number.isFinite(stored) && stored > 0 ? stored : null;
       } catch {
-        return Date.now();
+        return null;
       }
     };
-    let lastActivity = read();
+    const write = (value: number) => {
+      try {
+        window.localStorage.setItem(STORAGE_KEY, String(value));
+      } catch {
+        /* ignorieren */
+      }
+    };
+    const stored = read();
+    let lastActivity = stored ?? Date.now();
+    /** Fehlt der Zeitstempel ganz, jetzt anlegen - aber nie einen vorhandenen
+     *  (allenfalls abgelaufenen) Stand ueberschreiben. */
+    if (stored === null) write(lastActivity);
     let lastWrite = 0;
     let loggingOut = false;
 
@@ -68,7 +82,8 @@ export function IdleLogout() {
     };
 
     const check = () => {
-      lastActivity = Math.max(lastActivity, read());
+      const current = read();
+      if (current !== null) lastActivity = Math.max(lastActivity, current);
       if (Date.now() - lastActivity >= IDLE_MS) logout();
     };
 
