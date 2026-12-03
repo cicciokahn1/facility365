@@ -199,6 +199,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const client = await supabase();
     if (!client) return 'auth.errorGeneric' as AuthMessage;
     const { error } = await client.auth.signInWithPassword({ email, password });
+    /** Neue Anmeldung startet die Inaktivitaetsfrist neu - sonst wuerde ein
+     *  alter Zeitstempel die frische Sitzung sofort wieder beenden. */
+    if (!error) {
+      try {
+        window.localStorage.removeItem('facility365.idle.lastActivity');
+      } catch {
+        /* ignorieren */
+      }
+    }
     return error ? authMessage(error) : null;
   }, []);
 

@@ -13,6 +13,12 @@
  * Der Zeitstempel liegt im localStorage: er ueberlebt Browser-Neustarts
  * und wird von allen Tabs geteilt, sonst bliebe eine Sitzung nach dem
  * Schliessen des Browsers auf unbestimmte Zeit angemeldet.
+ *
+ * Der Effekt darf bei der Hintergrund-Erneuerung der Anmeldung den Zaehler
+ * nicht zuruecksetzen: Supabase frischt die Sitzung regelmaessig auf und
+ * erzeugt dabei ein neues Benutzerobjekt. Darum haengt der Effekt nur an
+ * der Benutzer-ID und der gespeicherte Zeitstempel wird nie beim Einhaengen
+ * ueberschrieben - nur echte Eingaben des Benutzers verlaengern die Frist.
  */
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -34,9 +40,10 @@ const EVENTS: (keyof WindowEventMap)[] = [
 export function IdleLogout() {
   const { signOut, user } = useAuth();
   const router = useRouter();
+  const userId = user?.id;
 
   useEffect(() => {
-    if (!user) return;
+    if (!userId) return;
     const read = () => {
       try {
         const stored = Number(window.localStorage.getItem(STORAGE_KEY));
@@ -76,7 +83,6 @@ export function IdleLogout() {
         }
       }
     };
-    reset();
 
     EVENTS.forEach((event) => window.addEventListener(event, reset, { passive: true }));
     document.addEventListener('visibilitychange', check);
@@ -88,7 +94,7 @@ export function IdleLogout() {
       window.removeEventListener('focus', check);
       window.clearInterval(interval);
     };
-  }, [user, signOut, router]);
+  }, [userId, signOut, router]);
 
   return null;
 }
