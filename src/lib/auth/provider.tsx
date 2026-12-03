@@ -200,10 +200,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (!client) return 'auth.errorGeneric' as AuthMessage;
     const { error } = await client.auth.signInWithPassword({ email, password });
     /** Neue Anmeldung startet die Inaktivitaetsfrist neu - sonst wuerde ein
-     *  alter Zeitstempel die frische Sitzung sofort wieder beenden. */
+     *  alter Zeitstempel die frische Sitzung sofort wieder beenden. Der
+     *  Anmeldezeitpunkt wird festgehalten: nach der Hohestdauer ist auch bei
+     *  aktiver Nutzung Schluss. */
     if (!error) {
       try {
         window.localStorage.removeItem('facility365.idle.lastActivity');
+        window.localStorage.setItem('facility365.auth.since', String(Date.now()));
       } catch {
         /* ignorieren */
       }
