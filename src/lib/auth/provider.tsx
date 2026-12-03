@@ -85,6 +85,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     let unsubscribe: (() => void) | null = null;
 
     const init = async () => {
+      /** Erreichbarkeit und Sitzung laufen parallel - sonst wartet der Start
+       *  nacheinander auf zwei Antworten aus der Datenbank. */
       const client = await supabase();
       if (!client) {
         if (active) {
@@ -94,13 +96,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       if (!active) return;
-      if (!(await isSupabaseReachable())) {
+      const [reachableNow, sessionResult] = await Promise.all([
+        isSupabaseReachable(),
+        client.auth.getSession(),
+      ]);
+      if (!reachableNow) {
         if (!active) return;
         setReachable(false);
         setReady(true);
         return;
       }
-      const { data } = await client.auth.getSession();
+      const { data } = sessionResult;
       if (!active) return;
       const current = data.session?.user;
       setMembership(null);
