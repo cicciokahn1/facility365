@@ -83,7 +83,6 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
   const { settings: live, save } = useSettings();
   const push = usePushPermission();
   const clearAll = useClearAllData();
-  const cleaners = useCollectionItems('cleaners');
   const users = useCollectionItems('users');
   const [draft, setDraft] = useState<AppSettings>(settings);
   const [usage] = useState(() => storageUsage());
@@ -723,41 +722,6 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
 
       <Card>
         <CardHeader>
-          <CardTitle className="text-base">{t('settings.cleaning')}</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-col gap-3">
-          <p className="text-sm text-muted-foreground">{t('settings.cleaningHint')}</p>
-          <Field label={t('settings.cleaningCleaner')}>
-            <Select
-              value={draft.cleaningCleanerId || 'none'}
-              onValueChange={(value) => set('cleaningCleanerId', value === 'none' ? '' : value)}
-            >
-              <SelectTrigger data-testid="settings-cleaner">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">{t('common.none')}</SelectItem>
-                {cleaners.map((cleaner) => (
-                  <SelectItem key={cleaner.id} value={cleaner.id}>
-                    {[cleaner.firstName, cleaner.name].filter(Boolean).join(' ') || cleaner.number}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </Field>
-          <label className="flex items-center justify-between gap-4">
-            <span className="text-sm">{t('settings.cleaningOwnOnly')}</span>
-            <Switch
-              checked={draft.cleaningOwnTasksOnly}
-              onCheckedChange={(checked) => set('cleaningOwnTasksOnly', checked)}
-              data-testid="settings-cleaning-own"
-            />
-          </label>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
           <CardTitle className="text-base">{t('settings.notifications')}</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-col gap-3">
@@ -824,14 +788,6 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
           <p className="text-sm text-muted-foreground">{t('settings.accountHint')}</p>
           <Button variant="outline" asChild data-testid="settings-account">
             <Link href="/account">{t('account.title')}</Link>
-          </Button>
-          <p className="text-sm text-muted-foreground">{t('settings.trashHint')}</p>
-          <Button variant="outline" asChild data-testid="settings-trash">
-            <Link href="/trash">{t('trash.title')}</Link>
-          </Button>
-          <p className="text-sm text-muted-foreground">{t('help.intro')}</p>
-          <Button variant="outline" asChild data-testid="settings-help">
-            <Link href="/help">{t('help.title')}</Link>
           </Button>
           <Button variant="outline" asChild data-testid="settings-legal">
             <Link href="/legal">{t('legal.title')}</Link>
