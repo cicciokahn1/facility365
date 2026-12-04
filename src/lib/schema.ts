@@ -916,6 +916,41 @@ export const PEST_TYPE_OPTIONS: SelectOption[] = [
   option("other", "pest.type.other"),
 ];
 
+/** Art einer Abwesenheit. */
+export const ABSENCE_TYPE_OPTIONS: SelectOption[] = [
+  option("vacation", "absence.type.vacation"),
+  option("sick", "absence.type.sick"),
+  option("accident", "absence.type.accident"),
+  option("military", "absence.type.military"),
+  option("course", "absence.type.course"),
+  option("other", "absence.type.other"),
+];
+
+/** Stand einer Abwesenheit. */
+export const ABSENCE_STATUS_OPTIONS: SelectOption[] = [
+  option("planned", "absence.status.planned"),
+  option("approved", "absence.status.approved"),
+  option("rejected", "absence.status.rejected"),
+];
+
+/** Art einer Garantie. */
+export const WARRANTY_TYPE_OPTIONS: SelectOption[] = [
+  option("manufacturer", "warranty.type.manufacturer"),
+  option("installer", "warranty.type.installer"),
+  option("serviceContract", "warranty.type.serviceContract"),
+  option("other", "warranty.type.other"),
+];
+
+/** Art eines Zaehlers. */
+export const METER_TYPE_OPTIONS: SelectOption[] = [
+  option("electricity", "meter.type.electricity"),
+  option("water", "meter.type.water"),
+  option("heating", "meter.type.heating"),
+  option("gas", "meter.type.gas"),
+  option("warmwater", "meter.type.warmwater"),
+  option("other", "meter.type.other"),
+];
+
 /** Stand einer Schaedinge-Meldung. */
 export const PEST_STATUS_OPTIONS: SelectOption[] = [
   { value: "open", labelKey: "pest.status.open", tone: "danger" },

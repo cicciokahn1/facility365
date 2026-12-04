@@ -75,6 +75,9 @@ export const OPTIONAL_MODULES: ModuleKey[] = [
   'portal',
   'microsoft',
   'pests',
+  'absences',
+  'warranties',
+  'meterreadings',
 ];
 
 const CLEANING: ModuleKey[] = [

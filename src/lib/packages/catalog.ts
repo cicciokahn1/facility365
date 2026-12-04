@@ -263,6 +263,10 @@ export const ADDON_PRICES: Partial<Record<ModuleKey, number>> = {
   audit: 29,
   walkthrough: 29,
   pests: 29,
+  meterreadings: 29,
+  // Absenzen und Garantien
+  absences: 15,
+  warranties: 15,
   handover: 29,
   // Reinigung (gesamter Reinigungsbereich pro Modul)
   cleaning: 39,

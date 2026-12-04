@@ -61,6 +61,9 @@ import {
   WasteEntry,
   BudgetItem,
   PestCase,
+  Absence,
+  Warranty,
+  MeterReading,
 } from "@/lib/types";
 
 export const emptyAddress = (): Address => ({
@@ -133,6 +136,9 @@ export const NUMBER_PREFIX: Record<CollectionKey, string> = {
   oncallincidents: "NM",
   budgets: "BU",
   pests: "UN",
+  absences: "AB",
+  warranties: "GA",
+  meterreadings: "ZS",
 };
 
 /**
@@ -1127,6 +1133,40 @@ export const emptyPestCase = (): Omit<PestCase, "id" | "number"> => ({
   nextCheck: "",
 });
 
+export const emptyAbsence = (): Omit<Absence, "id" | "number"> => ({
+  ...base(),
+  userId: "",
+  type: "vacation",
+  startAt: "",
+  endAt: "",
+  substituteUserId: "",
+  status: "planned",
+});
+
+export const emptyWarranty = (): Omit<Warranty, "id" | "number"> => ({
+  ...base(),
+  title: "",
+  type: "manufacturer",
+  assetId: "",
+  propertyId: "",
+  buildingId: "",
+  supplierId: "",
+  startAt: "",
+  endAt: "",
+});
+
+export const emptyMeterReading = (): Omit<MeterReading, "id" | "number"> => ({
+  ...base(),
+  meterType: "electricity",
+  meterNumber: "",
+  propertyId: "",
+  buildingId: "",
+  location: "",
+  readingAt: new Date().toISOString().slice(0, 10),
+  value: 0,
+  unit: "kWh",
+});
+
 const FACTORIES = {
   customers: emptyCustomer,
   suppliers: emptySupplier,
@@ -1180,6 +1220,9 @@ const FACTORIES = {
   oncallincidents: emptyOncallIncident,
   budgets: emptyBudgetItem,
   pests: emptyPestCase,
+  absences: emptyAbsence,
+  warranties: emptyWarranty,
+  meterreadings: emptyMeterReading,
 } as const;
 
 /** Leerer Datensatz einer Sammlung, noch ohne Kennung und Nummer. */

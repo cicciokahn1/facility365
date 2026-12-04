@@ -77,7 +77,10 @@ export type ModuleKey =
   | "oncallperiods"
   | "oncallincidents"
   | "budgets"
-  | "pests";
+  | "pests"
+  | "absences"
+  | "warranties"
+  | "meterreadings";
 
 /** Sammlungen, die Datensaetze fuehren. */
 export type CollectionKey = Exclude<
@@ -2113,6 +2116,9 @@ export interface CollectionMap {
   oncallincidents: OncallIncident;
   budgets: BudgetItem;
   pests: PestCase;
+  absences: Absence;
+  warranties: Warranty;
+  meterreadings: MeterReading;
 }
 
 /** Geplante, groessere Arbeit oder Investition in der Jahresplanung. */
@@ -2145,6 +2151,40 @@ export interface PestCase extends BaseEntity {
   responsibleId: string;
   supplierId: string;
   nextCheck: string;
+}
+
+/** Ferien, Krankheit oder andere Abwesenheit eines Mitarbeitenden. */
+export interface Absence extends BaseEntity {
+  userId: string;
+  type: string;
+  startAt: string;
+  endAt: string;
+  substituteUserId: string;
+  status: string;
+}
+
+/** Garantie oder Gewaehrleistung einer Anlage oder Arbeit, mit Enddatum. */
+export interface Warranty extends BaseEntity {
+  title: string;
+  type: string;
+  assetId: string;
+  propertyId: string;
+  buildingId: string;
+  supplierId: string;
+  startAt: string;
+  endAt: string;
+}
+
+/** Ablesung eines Zaehlers (Strom, Wasser, Heizung) an einem Datum. */
+export interface MeterReading extends BaseEntity {
+  meterType: string;
+  meterNumber: string;
+  propertyId: string;
+  buildingId: string;
+  location: string;
+  readingAt: string;
+  value: number;
+  unit: string;
 }
 
 export type EntityOf<K extends CollectionKey> = CollectionMap[K];

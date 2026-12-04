@@ -915,6 +915,83 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         keywords: ["schädling", "ungeziefer", "wespen", "ratten", "mäuse", "ameisen", "befall"],
       },
       {
+        id: "absences",
+        title: "Absenzen",
+        summary: "Ferien, Krankheit und Absenzen planen - mit Vertretung.",
+        paragraphs: [
+          "Unter «Absenzen» wird eingetragen, wer wann abwesend ist: Ferien, Krankheit, Unfall, Militär oder Kurs. Dazu gehört die Vertretung - so weiss das Team immer, wer im Notfall einspringt.",
+          "Jede Absenz hat einen Status: «Geplant», «Bewilligt» oder «Abgelehnt».",
+        ],
+        steps: [
+          OPEN("«Absenzen»"),
+          CREATE,
+          EDIT,
+          SAVE,
+        ],
+        path: "/absences",
+        keywords: ["ferien", "urlaub", "krank", "absenz", "vertretung", "abwesend", "militär"],
+      },
+      {
+        id: "warranties",
+        title: "Garantien",
+        summary: "Garantie-Enddaten von Anlagen und Arbeiten im Blick.",
+        paragraphs: [
+          "Unter «Garantien» wird festgehalten, wie lange eine Anlage oder eine Handwerkerarbeit garantiert ist: Herstellergarantie, Monteur-Garantie oder Servicevertrag - mit Beginn und Ende.",
+          "So wird keine Frist verpasst: ein Defekt kurz vor Garantieende kann noch kostenlos behoben werden.",
+        ],
+        steps: [
+          OPEN("«Garantien»"),
+          CREATE,
+          EDIT,
+          SAVE,
+        ],
+        path: "/warranties",
+        keywords: ["garantie", "gewährleistung", "frist", "ablauf", "herstellergarantie"],
+      },
+      {
+        id: "meterreadings",
+        title: "Zählerstände",
+        summary: "Strom, Wasser, Gas und Wärme ablesen und festhalten.",
+        paragraphs: [
+          "Unter «Zählerstände» wird jede Ablesung mit Datum und Wert eingetragen - Strom, Wasser, Heizung, Gas oder Warmwasser, verknüpft mit Liegenschaft und Gebäude.",
+          "Der Verlauf bleibt erhalten: so sieht man, wie sich der Verbrauch über die Jahre entwickelt.",
+        ],
+        steps: [
+          OPEN("«Zählerstände»"),
+          CREATE,
+          EDIT,
+          SAVE,
+        ],
+        path: "/meterreadings",
+        keywords: ["zähler", "ablesen", "strom", "wasser", "gas", "verbrauch", "heizung"],
+      },
+      {
+        id: "emergency",
+        title: "Notfall-Ordner (PDF)",
+        summary: "Aushang mit den wichtigsten Notfall-Kontakten.",
+        paragraphs: [
+          "Der Notfall-Ordner liegt bei der Liegenschaft: Liegenschaft öffnen, Reiter «Mieter-Meldung». Dort erzeugt der Knopf «PDF öffnen» beim Notfall-Ordner einen fertigen Aushang.",
+          "Darauf stehen: die eigene Firma mit Telefonnummer (Pikett) und alle erfassten Lieferanten mit ihren Nummern. Ausdrucken und im Treppenhaus aufhängen - im Notfall findet jeder sofort die richtige Nummer.",
+        ],
+        steps: [
+          OPEN("«Liegenschaften»"),
+          {
+            title: "2. Liegenschaft wählen",
+            text: "Die Liegenschaft öffnen und den Reiter «Mieter-Meldung» wählen. Dort steht die Karte «Notfall-Ordner».",
+          },
+          {
+            title: "3. PDF erzeugen",
+            text: "Auf «PDF öffnen» klicken. Der fertige Aushang öffnet sich - mit Pikett-Nummer und allen Lieferanten.",
+          },
+          {
+            title: "4. Aufhängen",
+            text: "Den Aushang ausdrucken und im Treppenhaus aufhängen. Nach Änderungen an den Lieferanten einfach neu erzeugen.",
+          },
+        ],
+        path: "/properties",
+        keywords: ["notfall", "ordner", "pikett", "aushang", "treppenhaus", "telefon"],
+      },
+      {
         id: "tools",
         title: "Werkzeuge",
         summary: "Wer hat welches Werkzeug.",

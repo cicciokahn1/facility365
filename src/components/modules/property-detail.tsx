@@ -8,6 +8,7 @@ import { PlanManager } from '@/components/modules/plan-manager';
 import { MapCard, NavigateButton } from '@/components/module/map-card';
 import { TenantReportQr } from '@/components/modules/tenant-report-qr';
 import { TenantNotice } from '@/components/modules/tenant-notice';
+import { EmergencyFolder } from '@/components/modules/emergency-folder';
 import { YearReport } from '@/components/modules/year-report';
 
 function ReportQrs({ property }: { property: Parameters<typeof TenantReportQr>[0]['property'] }) {
@@ -15,6 +16,7 @@ function ReportQrs({ property }: { property: Parameters<typeof TenantReportQr>[0
     <div className="grid gap-4">
       <TenantReportQr property={property} />
       <TenantNotice property={property} />
+      <EmergencyFolder property={property} />
     </div>
   );
 }

@@ -55,6 +55,10 @@ import {
   BUDGET_STATUS_OPTIONS,
   PEST_STATUS_OPTIONS,
   PEST_TYPE_OPTIONS,
+  ABSENCE_TYPE_OPTIONS,
+  ABSENCE_STATUS_OPTIONS,
+  WARRANTY_TYPE_OPTIONS,
+  METER_TYPE_OPTIONS,
   WASTE_STATUS_OPTIONS,
   WASTE_TYPE_OPTIONS,
   RCD_RESULT_OPTIONS,
@@ -3569,6 +3573,61 @@ const pestsConfig: ModuleConfig<"pests"> = {
       .join(" "),
 };
 
+const absencesConfig: ModuleConfig<"absences"> = {
+  collection: "absences",
+  titleOf: (entry) => entry.type || entry.number,
+  statusField: "status",
+  statusOptions: ABSENCE_STATUS_OPTIONS,
+  fields: [
+    { kind: "relation", name: "userId", labelKey: "module.users.singular", collection: "users", required: true, filter: true },
+    { kind: "select", name: "type", labelKey: "absence.type", options: ABSENCE_TYPE_OPTIONS, filter: true },
+    { kind: "select", name: "status", labelKey: "common.status", options: ABSENCE_STATUS_OPTIONS, filter: true },
+    { kind: "date", name: "startAt", labelKey: "absence.startAt", required: true },
+    { kind: "date", name: "endAt", labelKey: "absence.endAt", required: true },
+    { kind: "relation", name: "substituteUserId", labelKey: "absence.substitute", collection: "users" },
+    { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
+  ],
+  searchOf: (entry) => [entry.number, entry.type].filter(Boolean).join(" "),
+};
+
+const warrantiesConfig: ModuleConfig<"warranties"> = {
+  collection: "warranties",
+  titleOf: (entry) => entry.title || entry.number,
+  statusField: "type",
+  statusOptions: WARRANTY_TYPE_OPTIONS,
+  fields: [
+    text("title", "common.title", { required: true, span: 2 }),
+    { kind: "select", name: "type", labelKey: "warranty.type", options: WARRANTY_TYPE_OPTIONS, filter: true },
+    { kind: "relation", name: "assetId", labelKey: "module.assets.singular", collection: "assets" },
+    { kind: "relation", name: "propertyId", labelKey: "module.properties.singular", collection: "properties", filter: true },
+    { kind: "relation", name: "buildingId", labelKey: "module.buildings.singular", collection: "buildings" },
+    { kind: "relation", name: "supplierId", labelKey: "module.suppliers.singular", collection: "suppliers" },
+    { kind: "date", name: "startAt", labelKey: "warranty.startAt" },
+    { kind: "date", name: "endAt", labelKey: "warranty.endAt", required: true },
+    { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
+  ],
+  searchOf: (entry) => [entry.number, entry.title, entry.type].filter(Boolean).join(" "),
+};
+
+const meterReadingsConfig: ModuleConfig<"meterreadings"> = {
+  collection: "meterreadings",
+  titleOf: (entry) => entry.meterType || entry.number,
+  statusField: "meterType",
+  statusOptions: METER_TYPE_OPTIONS,
+  fields: [
+    { kind: "select", name: "meterType", labelKey: "meter.type", options: METER_TYPE_OPTIONS, filter: true },
+    text("meterNumber", "meter.number"),
+    { kind: "relation", name: "propertyId", labelKey: "module.properties.singular", collection: "properties", filter: true },
+    { kind: "relation", name: "buildingId", labelKey: "module.buildings.singular", collection: "buildings" },
+    text("location", "meter.location"),
+    { kind: "date", name: "readingAt", labelKey: "meter.readingAt", required: true },
+    { kind: "number", name: "value", labelKey: "meter.value", required: true },
+    text("unit", "meter.unit"),
+    { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
+  ],
+  searchOf: (entry) => [entry.number, entry.meterNumber, entry.location].filter(Boolean).join(" "),
+};
+
 export const MODULE_CONFIGS: { [K in CollectionKey]: ModuleConfig<K> } = {
   customers: customersConfig,
   suppliers: suppliersConfig,
@@ -3622,6 +3681,9 @@ export const MODULE_CONFIGS: { [K in CollectionKey]: ModuleConfig<K> } = {
   oncallincidents: oncallIncidentsConfig,
   budgets: budgetsConfig,
   pests: pestsConfig,
+  absences: absencesConfig,
+  warranties: warrantiesConfig,
+  meterreadings: meterReadingsConfig,
 };
 
 export const configOf = <K extends CollectionKey>(
