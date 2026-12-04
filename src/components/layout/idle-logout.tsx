@@ -32,7 +32,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/provider';
 
 const IDLE_MS = 30 * 60 * 1000;
-const SESSION_MAX_MS = 30 * 60 * 1000;
+const SESSION_MAX_MS = 0;
 const CHECK_MS = 60 * 1000;
 const WRITE_MS = 15 * 1000;
 const STORAGE_KEY = 'facility365.idle.lastActivity';
