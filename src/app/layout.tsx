@@ -77,7 +77,7 @@ const SESSION_EXPIRY_SNIPPET = `(function () {
       if (name.indexOf('sb-') === 0 && name.indexOf('auth-token') !== -1) cookieNames.push(name);
     });
     if (tokenKeys.length === 0 && cookieNames.length === 0) return;
-    var expired = !hasStamp || Date.now() - since >= 43200000;
+    var expired = !hasStamp || Date.now() - since >= 1800000;
     if (!expired) return;
     tokenKeys.forEach(function (key) { window.localStorage.removeItem(key); });
     cookieNames.forEach(function (name) {
