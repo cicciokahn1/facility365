@@ -77,6 +77,9 @@ const SESSION_EXPIRY_SNIPPET = `(function () {
       if (name.indexOf('sb-') === 0 && name.indexOf('auth-token') !== -1) cookieNames.push(name);
     });
     if (tokenKeys.length === 0 && cookieNames.length === 0) return;
+    /* Ohne Stempel: alte Sitzung von vor der Regel. Eine gestempelte
+       Sitzung bleibt bei aktiver Nutzung unbegrenzt bestehen; der normale
+       IdleLogout beendet sie nach 30 Minuten ohne Eingabe. */
     var expired = !hasStamp;
     if (!expired) return;
     tokenKeys.forEach(function (key) { window.localStorage.removeItem(key); });

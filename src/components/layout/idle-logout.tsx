@@ -19,12 +19,9 @@
  * erzeugt dabei ein neues Benutzerobjekt. Darum haengt der Effekt nur an
  * der Benutzer-ID und der gespeicherte Zeitstempel wird nie beim Einhaengen
  * ueberschrieben - nur echte Eingaben des Benutzers verlaengern die Frist.
- *
- * Zusaetzlich zur Inaktivitaet gilt eine feste Hohestdauer: SESSION_MAX_MS
- * nach der Anmeldung wird auch ein aktives Konto abgemeldet. Der Zeitpunkt
- * der Anmeldung wird beim Einloggen geschrieben. Sitzungen ohne diesen
- * Stempel stammen von vor dieser Regel und enden beim naechsten Aufruf -
- * sonst blieben bestehende Daueranmeldungen fuer immer offen.
+ * Sitzungen ohne Zeitstempel stammen von vor dieser Regel und werden beim
+ * naechsten Aufruf einmalig beendet. Danach verlaengert nur echte Aktivitaet
+ * die Sitzung; aktive Arbeit wird nicht nach einer festen Zeit unterbrochen.
  */
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -32,7 +29,6 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth/provider';
 
 const IDLE_MS = 30 * 60 * 1000;
-const SESSION_MAX_MS = 0;
 const CHECK_MS = 60 * 1000;
 const WRITE_MS = 15 * 1000;
 const STORAGE_KEY = 'facility365.idle.lastActivity';
@@ -100,14 +96,14 @@ export function IdleLogout() {
     };
 
     /** Ohne Anmeldestempel: Sitzung von vor dieser Regel - einmalig beenden. */
-    if (readSince() === null || Date.now() - (readSince() ?? 0) >= SESSION_MAX_MS) {
+    if (readSince() === null) {
       logout();
       return;
     }
 
     const check = () => {
       const since = readSince();
-      if (since === null || Date.now() - since >= SESSION_MAX_MS) {
+      if (since === null) {
         logout();
         return;
       }
