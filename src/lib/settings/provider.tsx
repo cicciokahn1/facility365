@@ -16,6 +16,7 @@ import { supabaseRepository } from '@/lib/data/supabase-repository';
 import { I18nProvider } from '@/lib/i18n/provider';
 import { normalizePackage, OPTIONAL_MODULES } from '@/lib/packages/packages';
 import { AppSettings, ModuleKey, ThemeMode } from '@/lib/types';
+import type { Language } from '@/lib/i18n/dictionary';
 
 export const defaultSettings: AppSettings = {
   companyName: 'Facility365',
@@ -81,6 +82,20 @@ const applyTheme = (theme: ThemeMode) => {
   document.documentElement.classList.toggle('dark', dark);
 };
 
+/** Geraetespeicher fuer die Sprachwahl auf der Anmeldeseite. */
+export const LOGIN_LANGUAGE_KEY = 'facility365.login.lang';
+const LOGIN_LANGUAGE_EVENT = 'facility365-login-lang';
+
+/** Wird von der Anmeldeseite aufgerufen, wenn die Sprache gewechselt wird. */
+export const chooseLoginLanguage = (language: Language) => {
+  try {
+    window.localStorage.setItem(LOGIN_LANGUAGE_KEY, language);
+  } catch {
+    /* Speicher nicht erreichbar */
+  }
+  window.dispatchEvent(new Event(LOGIN_LANGUAGE_EVENT));
+};
+
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
 
@@ -101,7 +116,36 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const saveVersion = useRef(0);
 
   const current = loaded.scope === scope && scope !== '';
-  const settings = current ? loaded.settings : defaultSettings;
+
+  /**
+   * Sprache der Anmeldeseite: ohne Konto gibt es keine gespeicherten
+   * Einstellungen; die Wahl liegt darum im Geraetespeicher und gilt nur
+   * bis zur Anmeldung. Danach zaehlt die Sprache des Kontos.
+   */
+  const [loginLanguage, setLoginLanguage] = useState<Language | ''>('');
+  useEffect(() => {
+    const read = () => {
+      try {
+        const value = window.localStorage.getItem(LOGIN_LANGUAGE_KEY);
+        setLoginLanguage(value === 'fr' || value === 'it' || value === 'en' || value === 'de' ? value : '');
+      } catch {
+        /* Speicher nicht erreichbar */
+      }
+    };
+    read();
+    window.addEventListener(LOGIN_LANGUAGE_EVENT, read);
+    return () => window.removeEventListener(LOGIN_LANGUAGE_EVENT, read);
+  }, []);
+
+  const settings: AppSettings = useMemo(
+    () =>
+      current
+        ? loaded.settings
+        : loginLanguage
+          ? { ...defaultSettings, language: loginLanguage }
+          : defaultSettings,
+    [current, loaded.settings, loginLanguage],
+  );
   const ready = current;
 
   useEffect(() => {

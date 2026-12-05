@@ -44,7 +44,7 @@ export const MODULE_GROUPS: Record<string, ModuleGroup> = {
   technics: {
     title: 'Technik und Material',
     description: 'Energie, Solaranlagen, Schlüssel, Inventar, Werkzeuge und Lager.',
-    modules: ['energy', 'solarplants', 'solaryields', 'keys', 'inventory', 'tools', 'stock'],
+    modules: ['meterreadings', 'solarplants', 'solaryields', 'keys', 'inventory', 'tools', 'stock'],
   },
   controls: {
     title: 'Kontrollen und Nachweise',
@@ -251,7 +251,6 @@ export const ADDON_PRICES: Partial<Record<ModuleKey, number>> = {
   parking: 15,
   workTimes: 15,
   // Kontrollen, Nachweise und mittlere Module
-  energy: 29,
   solarplants: 29,
   solaryields: 29,
   vehicles: 29,

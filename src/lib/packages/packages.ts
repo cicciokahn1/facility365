@@ -41,7 +41,6 @@ export const OPTIONAL_MODULES: ModuleKey[] = [
   'sites',
   'suppliers',
   'sources',
-  'energy',
   'solarplants',
   'solaryields',
   'keys',
@@ -75,9 +74,9 @@ export const OPTIONAL_MODULES: ModuleKey[] = [
   'portal',
   'microsoft',
   'pests',
+  'meterreadings',
   'absences',
   'warranties',
-  'meterreadings',
 ];
 
 const CLEANING: ModuleKey[] = [
@@ -91,7 +90,7 @@ const CLEANING: ModuleKey[] = [
 ];
 
 const TECHNICS: ModuleKey[] = [
-  'energy',
+  'meterreadings',
   'solarplants',
   'solaryields',
   'keys',

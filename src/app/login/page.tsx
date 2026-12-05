@@ -22,7 +22,8 @@ import { Label } from "@/components/ui/label";
 import { useAuth } from "@/lib/auth/provider";
 import { passwordProblem } from "@/lib/auth/errors";
 import { BRAND_LOGO_SRC } from "@/lib/branding/logo";
-import { useT } from "@/lib/i18n/provider";
+import { useT, LANGUAGES } from "@/lib/i18n/provider";
+import { useSettings, chooseLoginLanguage } from "@/lib/settings/provider";
 import { useTrial } from "@/lib/trial/provider";
 import Link from "next/link";
 
@@ -273,6 +274,8 @@ export default function LoginPage() {
           </p>
         </div>
 
+        <LanguagePicker />
+
         <div className="relative w-full max-w-sm">
           <Suspense>
             <LoginForm />
@@ -284,6 +287,28 @@ export default function LoginPage() {
         </p>
       </div>
     </main>
+  );
+}
+
+function LanguagePicker() {
+  const { settings } = useSettings();
+  return (
+    <div className="relative flex justify-center gap-1" data-testid="login-language">
+      {LANGUAGES.map((language) => (
+        <button
+          key={language.value}
+          type="button"
+          onClick={() => chooseLoginLanguage(language.value)}
+          className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+            settings.language === language.value
+              ? "bg-primary text-primary-foreground"
+              : "text-muted-foreground hover:bg-muted"
+          }`}
+        >
+          {language.value.toUpperCase()}
+        </button>
+      ))}
+    </div>
   );
 }
 

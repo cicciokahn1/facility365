@@ -389,6 +389,7 @@ export const MODULES: ModuleDefinition[] = [
     path: "/energy",
     icon: Gauge,
     group: "energy",
+    hideFromNav: true,
     labelKey: "module.energy",
     singularKey: "module.energy.singular",
   },
