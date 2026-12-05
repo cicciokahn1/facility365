@@ -357,7 +357,7 @@ export const emptyEnergyEntry = (): Omit<EnergyEntry, "id" | "number"> => ({
   propertyId: "",
   buildingId: "",
   month: new Date().toISOString().slice(0, 7),
-  unit: "kWh",
+  unit: "kwh",
 });
 
 export const emptySolarPlant = (): Omit<SolarPlant, "id" | "number"> => ({
@@ -1164,7 +1164,7 @@ export const emptyMeterReading = (): Omit<MeterReading, "id" | "number"> => ({
   location: "",
   readingAt: new Date().toISOString().slice(0, 10),
   value: 0,
-  unit: "kWh",
+  unit: "kwh",
 });
 
 const FACTORIES = {

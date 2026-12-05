@@ -941,6 +941,30 @@ export const WARRANTY_TYPE_OPTIONS: SelectOption[] = [
   option("other", "warranty.type.other"),
 ];
 
+/** Einheit eines Zaehlerstands. */
+export const METER_UNIT_OPTIONS: SelectOption[] = [
+  option("kwh", "meter.unit.kwh"),
+  option("m3", "meter.unit.m3"),
+  option("liter", "meter.unit.liter"),
+];
+
+/** Passende Einheit je Zaehler-Art. */
+export const METER_UNIT_BY_TYPE: Record<string, string> = {
+  electricity: "kwh",
+  water: "m3",
+  heating: "kwh",
+  gas: "m3",
+  warmwater: "m3",
+  other: "kwh",
+};
+
+/** Angezeigte Einheit zum Schluessel. */
+export const METER_UNIT_LABEL: Record<string, string> = {
+  kwh: "kWh",
+  m3: "m³",
+  liter: "Liter",
+};
+
 /** Art eines Zaehlers. */
 export const METER_TYPE_OPTIONS: SelectOption[] = [
   option("electricity", "meter.type.electricity"),
