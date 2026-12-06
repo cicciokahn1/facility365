@@ -96,6 +96,19 @@ export const chooseLoginLanguage = (language: Language) => {
   window.dispatchEvent(new Event(LOGIN_LANGUAGE_EVENT));
 };
 
+/** Merk der Anmeldeseite loeschen, nachdem er ins Konto uebernommen wurde. */
+const clearLoginLanguage = () => {
+  try {
+    window.localStorage.removeItem(LOGIN_LANGUAGE_KEY);
+  } catch {
+    /* Speicher nicht erreichbar */
+  }
+  window.dispatchEvent(new Event(LOGIN_LANGUAGE_EVENT));
+};
+
+/** Merkt, fuer welches Konto die Anmeldesprache bereits uebernommen wurde. */
+let carriedScopeFor = '';
+
 export function SettingsProvider({ children }: { children: React.ReactNode }) {
   const auth = useAuth();
 
@@ -267,6 +280,33 @@ export function SettingsProvider({ children }: { children: React.ReactNode }) {
     },
     [loaded, repository, scope],
   );
+
+  /**
+   * Auf der Anmeldeseite gewaehlte Sprache ins Konto uebernehmen: sobald die
+   * Konto-Einstellungen geladen sind, wird die merkte Sprache einmalig
+   * gespeichert und der Geraetemerk geloescht.
+   */
+  useEffect(() => {
+    if (!current || !loginLanguage) return;
+    if (carriedScopeFor === scope) return;
+    const mark = (value: string) => {
+      carriedScopeFor = value;
+    };
+    if (loaded.settings.language === loginLanguage) {
+      mark(scope);
+      clearLoginLanguage();
+      return;
+    }
+    mark(scope);
+    /** Verzoegert, damit die Speicherung nicht mitten im Rendern des
+        Anmelde-Uebergangs startet. */
+    const timer = window.setTimeout(() => {
+      void save({ ...loaded.settings, language: loginLanguage })
+        .then(() => clearLoginLanguage())
+        .catch(() => mark(''));
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [current, loginLanguage, loaded.settings, save, scope]);
 
   const value = useMemo<SettingsContextValue>(
     () => ({ settings, ready, save }),
