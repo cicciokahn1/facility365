@@ -1922,7 +1922,7 @@ export interface ModuleConfig {
 export type Language = "de" | "fr" | "it" | "en";
 export type ThemeMode = "light" | "dark" | "system";
 
-export type NotifyEvent = "assigned" | "newOrders" | "maintenance" | "reports" | "status";
+export type NotifyEvent = "assigned" | "newOrders" | "maintenance" | "reports" | "status" | "damageReport";
 
 export interface AppSettings {
   companyName: string;

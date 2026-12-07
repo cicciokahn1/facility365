@@ -10,6 +10,8 @@
  */
 import { NextResponse } from 'next/server';
 
+import { notifyTenant } from '@/lib/push/server-notify';
+
 const FIELD_MAX = 2000;
 
 const clean = (value: unknown, max = FIELD_MAX): string =>
@@ -166,5 +168,19 @@ export async function POST(request: Request) {
   if (!response || !response.ok) {
     return NextResponse.json({ error: 'request_failed' }, { status: 502 });
   }
+
+  /** Die Benutzer der Organisation werden per Push benachrichtigt; wer
+      Mieter-Meldungen abgeschaltet hat, wird ausgelassen. */
+  const propertyName = clean((property.data as Record<string, unknown>).name, 120) || property.number;
+  /** Serverless: der Versand wird abgewartet, sonst endet die Funktion
+      mit der Antwort und die Mitteilung geht verloren. */
+  await notifyTenant(property.tenant_id, {
+    title: `Neue Mieter-Meldung ${damage.number}`,
+    body: `${title} – ${propertyName}`,
+    href: `/damages/${damage.id}`,
+    event: 'damageReport',
+    tag: `damage-${damage.id}`,
+  }).catch(() => 0);
+
   return NextResponse.json({ ok: true });
 }

@@ -9826,6 +9826,12 @@ export const dictionary = {
     it: "Nuovi ordini",
     en: "New orders",
   },
+  "notify.event.damageReport": {
+    de: "Neue Mieter-Meldung",
+    fr: "Nouveau signalement de locataire",
+    it: "Nuova segnalazione inquilino",
+    en: "New tenant report",
+  },
   "notify.event.maintenance": {
     de: "Fällige und überfällige Wartungen",
     fr: "Maintenances dues et en retard",

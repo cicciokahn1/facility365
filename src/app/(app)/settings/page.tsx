@@ -66,7 +66,7 @@ import { cn } from '@/lib/utils';
 import { formatBytes, formatMoney } from '@/lib/utils/format';
 
 /** Das Formular wird erst eingehaengt, wenn die gespeicherten Werte vorliegen. */
-const NOTIFY_EVENTS: NotifyEvent[] = ['assigned', 'newOrders', 'maintenance', 'reports', 'status'];
+const NOTIFY_EVENTS: NotifyEvent[] = ['assigned', 'newOrders', 'damageReport', 'maintenance', 'reports', 'status'];
 
 export default function SettingsPage() {
   const t = useT();
