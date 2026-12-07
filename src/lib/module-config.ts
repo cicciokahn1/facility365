@@ -2511,6 +2511,7 @@ const damagesConfig: ModuleConfig<"damages"> = {
       collection: "tools",
     },
     text("reportedBy", "common.author"),
+    text("reporterContact", "damage.reporterContact"),
     {
       kind: "relation",
       name: "reportedById",

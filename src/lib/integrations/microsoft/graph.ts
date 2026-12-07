@@ -233,6 +233,30 @@ export const createEvent = async (config: GraphConfig, draft: EventDraft): Promi
   return created.id;
 };
 
+/**
+ * Einfache E-Mail aus dem eigenen Postfach versenden.
+ *
+ * Wird fuer die Erledigt-Meldung an Mieter verwendet; sie landet im Ordner
+ * «Gesendete Elemente» des angeschlossenen Postfachs.
+ */
+export const sendMail = async (
+  config: GraphConfig,
+  to: string,
+  subject: string,
+  text: string,
+): Promise<void> =>
+  graphFetch<void>(config, '/me/sendMail', {
+    method: 'POST',
+    body: JSON.stringify({
+      message: {
+        subject,
+        body: { contentType: 'Text', content: text },
+        toRecipients: [{ emailAddress: { address: to } }],
+      },
+      saveToSentItems: true,
+    }),
+  });
+
 export const updateEvent = (
   config: GraphConfig,
   id: string,

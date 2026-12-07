@@ -822,6 +822,7 @@ export const emptyDamage = (): Omit<Damage, "id" | "number"> => ({
   outdoorAreaId: "",
   vehicleId: "",
   reportedBy: "",
+  reporterContact: "",
   reportedById: "",
   assigneeUserId: "",
   assigneeTeam: "",

@@ -1276,6 +1276,8 @@ export interface Damage extends BaseEntity {
   vehicleId?: string;
   toolId?: string;
   reportedBy: string;
+  /** Telefon oder E-Mail der meldenden Person (Mieter-Meldung). */
+  reporterContact: string;
   /** Melderin oder Melder aus der Benutzerverwaltung. */
   reportedById: string;
   assigneeUserId: string;

@@ -143,6 +143,7 @@ export async function POST(request: Request) {
     assetId: '',
     outdoorAreaId: '',
     reportedBy: reporter || 'Mieter',
+    reporterContact: contact,
     reportedById: '',
     assigneeUserId: '',
     assigneeTeam: '',

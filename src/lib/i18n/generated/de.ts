@@ -1987,6 +1987,8 @@ export const table: Record<string, string> = {
   "settings.notifyEvents": "Was soll gemeldet werden?",
   "notify.event.assigned": "Zuweisungen an mich",
   "notify.event.newOrders": "Neue Aufträge",
+  "damage.reporterContact": "E-Mail des Mieters (für Erledigt-Meldung)",
+  "damage.mailSent": "Erledigt-Meldung an den Mieter gesendet",
   "notify.event.damageReport": "Neue Mieter-Meldung",
   "notify.event.maintenance": "Fällige und überfällige Wartungen",
   "notify.event.reports": "Neue Meldungen (Schäden, Tickets)",

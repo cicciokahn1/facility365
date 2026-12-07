@@ -9826,6 +9826,18 @@ export const dictionary = {
     it: "Nuovi ordini",
     en: "New orders",
   },
+  "damage.reporterContact": {
+    de: "E-Mail des Mieters (für Erledigt-Meldung)",
+    fr: "E-mail du locataire (pour confirmation)",
+    it: "E-mail dell'inquilino (per conferma)",
+    en: "Tenant email (for completion notice)",
+  },
+  "damage.mailSent": {
+    de: "Erledigt-Meldung an den Mieter gesendet",
+    fr: "Confirmation de clôture envoyée au locataire",
+    it: "Conferma di completamento inviata all'inquilino",
+    en: "Completion notice sent to the tenant",
+  },
   "notify.event.damageReport": {
     de: "Neue Mieter-Meldung",
     fr: "Nouveau signalement de locataire",

@@ -1987,6 +1987,8 @@ export const table: Record<string, string> = {
   "settings.notifyEvents": "What should be notified?",
   "notify.event.assigned": "Assigned to me",
   "notify.event.newOrders": "New orders",
+  "damage.reporterContact": "Tenant email (for completion notice)",
+  "damage.mailSent": "Completion notice sent to the tenant",
   "notify.event.damageReport": "New tenant report",
   "notify.event.maintenance": "Due and overdue maintenance",
   "notify.event.reports": "New reports (damages, tickets)",

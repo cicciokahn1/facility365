@@ -9,9 +9,16 @@
  * und faelligen Listen samt Dashboard, bleibt aber vollstaendig erhalten.
  */
 import { useCallback } from "react";
+import { toast } from "sonner";
+
+import { useT } from "@/lib/i18n/provider";
 
 import { nextCleaningDate } from "@/lib/cleaning/schedule";
 import { useCollection } from "@/lib/data/store";
+import { useCompleteStore } from "@/lib/data/store";
+import { useSettings } from "@/lib/settings/provider";
+import { notifyTenantDone } from "@/lib/integrations/microsoft/tenant-notify";
+import type { Property } from "@/lib/types";
 import { useCurrentUser } from "@/lib/settings/provider";
 import {
   CleaningTask,
@@ -126,6 +133,9 @@ export function useMarkDone(collection: CompletableKey): (id: string) => void {
   const { items, update } = useCollection(collection);
   const cleaningPlans = useCollection("cleaningplans");
   const user = useCurrentUser();
+  const store = useCompleteStore();
+  const { settings } = useSettings();
+  const t = useT();
 
   return useCallback(
     (id: string) => {
@@ -165,6 +175,23 @@ export function useMarkDone(collection: CompletableKey): (id: string) => void {
         return;
       }
       update(id, doneValues[collection](), "history.completed", user);
+      if (collection === "damages") {
+        /** Mieter mit hinterlegter E-Mail bekommen die Erledigt-Meldung
+            automatisch; ohne Microsoft-Verbindung passiert nichts. */
+        const damage = item as Damage;
+        if (damage.reporterContact) {
+          const property = store.properties.find(
+            (entry) => entry.id === damage.propertyId,
+          ) as Property | undefined;
+          void notifyTenantDone(
+            { ...damage, ...doneValues.damages() } as Damage,
+            property,
+            settings,
+          ).then((sent) => {
+            if (sent) toast.success(t("damage.mailSent"));
+          });
+        }
+      }
       if (collection === "cleaningtasks") {
         const task = item as CleaningTask;
         const plan = cleaningPlans.items.find(
@@ -188,6 +215,6 @@ export function useMarkDone(collection: CompletableKey): (id: string) => void {
         }
       }
     },
-    [cleaningPlans, collection, items, update, user],
+    [cleaningPlans, collection, items, settings, store, t, update, user],
   );
 }
