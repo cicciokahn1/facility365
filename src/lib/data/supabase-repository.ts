@@ -122,6 +122,21 @@ export const supabaseRepository: Repository = {
     /** Die Nummer ist im Mandanten schon vergeben (z. B. durch einen Datensatz
      *  im Papierkorb): naechste freie Nummer vom Server nehmen und anlegen,
      *  statt den neuen Datensatz zu verlieren. */
+    if (error?.code === '23505' && !error.message.includes('number')) {
+      /** Ein weiterer eindeutiger Schluessel (z. B. ein noch vorhandener
+       *  Primaerschluessel aus der Zeit vor den Mandanten) meldet denselben
+       *  Datensatz als bereits vorhanden: das ist kein Verlust, sondern der
+       *  normale Aktualisierungsfall - unten gezielt aktualisieren. */
+      const { data: updated, error: updateError } = await (await client())
+        .from(tableOf(collection))
+        .update(rowOf(item, userId, tenantId))
+        .eq('tenant_id', tenantId)
+        .eq('id', item.id)
+        .select('id');
+      if (updateError) throw new Error(updateError.message);
+      if (updated && updated.length > 0) return;
+      throw new Error(error.message);
+    }
     if (error?.code === '23505' && error.message.includes('number')) {
       const { data: taken, error: readError } = await (await client())
         .from(tableOf(collection))
