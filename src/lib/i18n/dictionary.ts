@@ -680,6 +680,7 @@ export const dictionary = {
     it: "Non puoi disattivare te stesso.",
     en: "You cannot deactivate your own account.",
   },
+  "user.noSelfDemote": { de: "Die eigene Rolle kann nicht eingeschränkt werden – sonst sperren Sie sich selbst aus.", fr: "Vous ne pouvez pas réduire votre propre rôle – sinon vous vous bloquez vous-même.", it: "Non puoi limitare il tuo ruolo – altrimenti ti blocchi da solo.", en: "You cannot reduce your own role – otherwise you lock yourself out." },
   "user.protected": {
     de: "Benutzer mit Daten können nicht gelöscht, sondern nur deaktiviert werden.",
     fr: "Les utilisateurs avec des données ne peuvent pas être supprimés, seulement désactivés.",

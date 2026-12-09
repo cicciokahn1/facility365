@@ -214,6 +214,7 @@ export const table: Record<string, string> = {
   "user.deactivate": "Deactivate",
   "user.deactivated": "Deactivated – no access",
   "user.noSelfDeactivate": "You cannot deactivate your own account.",
+  "user.noSelfDemote": "You cannot reduce your own role – otherwise you lock yourself out.",
   "user.protected": "Users with data cannot be deleted, only deactivated.",
   "user.inviteTitle": "Invite users",
   "user.inviteHint": "Enter email and role – the person registers themselves and automatically joins this account.",

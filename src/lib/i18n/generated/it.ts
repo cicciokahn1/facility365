@@ -214,6 +214,7 @@ export const table: Record<string, string> = {
   "user.deactivate": "Disattiva",
   "user.deactivated": "Disattivato – nessun accesso",
   "user.noSelfDeactivate": "Non puoi disattivare te stesso.",
+  "user.noSelfDemote": "Non puoi limitare il tuo ruolo – altrimenti ti blocchi da solo.",
   "user.protected": "Gli utenti con dati non possono essere eliminati, solo disattivati.",
   "user.inviteTitle": "Invita utenti",
   "user.inviteHint": "Inserire e-mail e ruolo – la persona si registra da sola e arriva automaticamente in questo account.",

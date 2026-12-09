@@ -63,7 +63,7 @@ import {
   EntityOf,
   Photo,
 } from "@/lib/types";
-import type { ChecklistItem, CleaningCheck } from "@/lib/types";
+import type { AppUser, ChecklistItem, CleaningCheck } from "@/lib/types";
 import { FOLLOW_UP_SOURCES } from "@/lib/links/follow-up";
 import { DossierLevel } from "@/lib/links/dossier";
 import { ChecklistEditor } from "@/components/module/checklist-editor";
@@ -162,6 +162,15 @@ export function EntityDetail<K extends CollectionKey>({
     values: Partial<EntityOf<K>>,
     action = "history.updated",
   ) => {
+    /** Die eigene Rolle darf nicht so weit eingeschraenkt werden, dass die
+     *  Benutzerverwaltung verloren geht - sonst sperrt man sich selbst aus. */
+    if (collection === "users" && id === access.user?.id) {
+      const nextRole = (values as Partial<AppUser>).role;
+      if (nextRole && nextRole !== "superadmin" && nextRole !== "orgadmin") {
+        toast.error(t("user.noSelfDemote"));
+        return;
+      }
+    }
     update(id, values, action, settings.profileName || settings.companyName);
     const result = (values as Partial<CleaningCheck>).result;
     if (
