@@ -39,17 +39,27 @@ const client = async (): Promise<SupabaseClient> => {
 };
 
 const currentUserId = async (): Promise<string> => {
-  const { data, error } = await (await client()).auth.getUser();
-  if (error || !data.user) throw new Error('Keine Anmeldung');
-  return data.user.id;
+  /** getSession liegt im Geraetespeicher und kostet - anders als getUser -
+   *  keinen Netzwerkaufruf; bei jedem Schreiben spart das eine Wartezeit. */
+  const { data, error } = await (await client()).auth.getSession();
+  if (error || !data.session?.user) throw new Error('Keine Anmeldung');
+  return data.session.user.id;
 };
+
+/** Der Mandant wechselt nie innerhalb einer Anmeldung; er wird einmal je
+ *  Konto gemerkt statt bei jedem Schreiben erneut abgefragt. */
+const tenantCache = new Map<string, string>();
 
 /** Mandant der Anmeldung; die Datenbank entscheidet, nicht die Oberflaeche. */
 export const currentTenantId = async (): Promise<string> => {
+  const userId = await currentUserId();
+  const cached = tenantCache.get(userId);
+  if (cached) return cached;
   const { data, error } = await (await client()).rpc('current_tenant');
   if (error) throw new Error(error.message);
   const tenant = typeof data === 'string' ? data : '';
   if (!tenant) throw new Error('Keine Organisation zugeordnet');
+  tenantCache.set(userId, tenant);
   return tenant;
 };
 

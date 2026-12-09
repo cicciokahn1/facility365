@@ -212,6 +212,11 @@ const countAttempt = (id: string, error?: unknown, op?: QueuedOp) => {
 const cached = <K extends CollectionKey>(collection: K): EntityOf<K>[] =>
   readJson<EntityOf<K>[]>(cacheKey(collection), []);
 
+/** Gespiegelter Stand einer Sammlung fuer den Sofort-Start; kann veraltet
+ *  sein und wird durch den Netzwerkstand ersetzt, sobald er eintrifft. */
+export const mirroredItems = <K extends CollectionKey>(collection: K): EntityOf<K>[] =>
+  cached(collection);
+
 const putCache = (collection: CollectionKey, items: BaseEntity[]) =>
   writeJson(cacheKey(collection), items);
 

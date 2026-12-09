@@ -37,6 +37,7 @@ import {
   subscribeSync,
   syncState,
   watchConnection,
+  mirroredItems,
 } from "@/lib/data/offline-repository";
 import {
   Repository,
@@ -257,6 +258,17 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
     let cancelled = false;
     const load = async () => {
       const next = emptyStore();
+      /** Sofort-Start: der auf dem Geraet gespiegelte Stand erscheint ohne
+       *  Wartezeit; das Netzwerk aktualisiert ihn wenige Augenblicke spaeter. */
+      let mirrored = false;
+      for (const key of COLLECTIONS) {
+        const mirror = mirroredItems(key) as BaseEntity[];
+        if (mirror.length > 0) {
+          next[key] = mirror;
+          mirrored = true;
+        }
+      }
+      if (mirrored && !cancelled) setLoaded({ scope, store: { ...next } });
       const read = async (keys: CollectionKey[]) => {
         await Promise.all(
           keys.map(async (key) => {
