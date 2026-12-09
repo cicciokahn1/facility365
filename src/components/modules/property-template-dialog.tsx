@@ -5,6 +5,8 @@ import { CopyPlus } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
@@ -195,6 +197,14 @@ const checklist = (text: string) => [
 export function PropertyTemplateDialog() {
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<TemplateKind>('property');
+  /** Einrichtungsblatt: einmal eintragen, die App verteilt die Angaben
+      auf Kunde, Standort, Liegenschaft, Gebaeude und Adresse. */
+  const [customerName, setCustomerName] = useState('');
+  const [propertyName, setPropertyName] = useState('');
+  const [buildingName, setBuildingName] = useState('');
+  const [street, setStreet] = useState('');
+  const [zip, setZip] = useState('');
+  const [city, setCity] = useState('');
   const access = useAccess();
   const { settings } = useSettings();
   const customers = useCollection('customers');
@@ -381,10 +391,15 @@ export function PropertyTemplateDialog() {
       createTestEnvironment();
       return;
     }
-    const address = addressOf(template);
+    const address = {
+      street: street || template.street,
+      zip: zip || template.postalCode,
+      city: city || template.city,
+      country: 'Schweiz',
+    };
     const marker = '';
     const customer = customers.create({
-      name: template.customer,
+      name: customerName || template.customer,
       firstName: '',
       type: 'company',
       address,
@@ -393,7 +408,7 @@ export function PropertyTemplateDialog() {
     } as Partial<Customer>, actor);
 
     const site = sites.create({
-      name: template.site,
+      name: template.site || customerName,
       shortName: template.site.slice(0, 3).toUpperCase(),
       customerId: customer.id,
       address,
@@ -428,7 +443,7 @@ export function PropertyTemplateDialog() {
     ];
 
     const property = properties.create({
-      name: template.property,
+      name: propertyName || template.property,
       siteId: site.id,
       customerId: customer.id,
       address,
@@ -440,7 +455,7 @@ export function PropertyTemplateDialog() {
     }, actor);
 
     const building = buildings.create({
-      name: template.building,
+      name: buildingName || template.building,
       propertyId: property.id,
       address,
       yearBuilt: '',
@@ -674,10 +689,74 @@ export function PropertyTemplateDialog() {
               ))}
             </SelectContent>
           </Select>
+          {kind === 'testdata' ? null : (
+            <div className="grid gap-3" data-testid="template-setup-sheet">
+              <div className="grid gap-1.5">
+                <Label htmlFor="template-customer">Name des Kunden</Label>
+                <Input
+                  id="template-customer"
+                  value={customerName}
+                  onChange={(event) => setCustomerName(event.target.value)}
+                  placeholder="z. B. Muster Immobilien AG"
+                  data-testid="template-customer-name"
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="template-property">Name der Liegenschaft</Label>
+                <Input
+                  id="template-property"
+                  value={propertyName}
+                  onChange={(event) => setPropertyName(event.target.value)}
+                  placeholder="z. B. Wohnüberbauung Sonnenmatt"
+                  data-testid="template-property-name"
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="template-building">Name des Gebäudes</Label>
+                <Input
+                  id="template-building"
+                  value={buildingName}
+                  onChange={(event) => setBuildingName(event.target.value)}
+                  placeholder="Hauptgebäude"
+                  data-testid="template-building-name"
+                />
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="grid gap-1.5 sm:col-span-2">
+                  <Label htmlFor="template-street">Strasse</Label>
+                  <Input
+                    id="template-street"
+                    value={street}
+                    onChange={(event) => setStreet(event.target.value)}
+                    data-testid="template-street"
+                  />
+                </div>
+                <div className="grid gap-1.5">
+                  <Label htmlFor="template-zip">PLZ</Label>
+                  <Input
+                    id="template-zip"
+                    value={zip}
+                    onChange={(event) => setZip(event.target.value)}
+                    inputMode="numeric"
+                    data-testid="template-zip"
+                  />
+                </div>
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="template-city">Ort</Label>
+                <Input
+                  id="template-city"
+                  value={city}
+                  onChange={(event) => setCity(event.target.value)}
+                  data-testid="template-city"
+                />
+              </div>
+            </div>
+          )}
           <p className="text-sm text-muted-foreground">
-            Erstellt wird eine leere Grundstruktur passend zum Produkt: Liegenschaft, Gebäude,
-            typische Räume und Anlagen mit Wartungen, Kontrolle, Reinigung und Dokumentation –
-            bereit für die Angaben des Betriebs.
+            Erstellt wird die Grundstruktur passend zum Produkt: Liegenschaft, Gebäude,
+            typische Räume und Anlagen mit Wartungen, Kontrolle, Reinigung und Dokumentation.
+            Die Angaben oben verteilt die App automatisch – was fehlt, kann später ergänzt werden.
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Abbrechen</Button>
