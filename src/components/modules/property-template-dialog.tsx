@@ -43,11 +43,11 @@ import type {
 } from '@/lib/types';
 
 type TemplateKind =
+  | 'property'
   | 'care'
-  | 'school'
-  | 'administration'
-  | 'residential'
+  | 'hospital'
   | 'industry'
+  | 'public'
   | 'testdata';
 
 type SnapshotRecord = Record<string, unknown>;
@@ -62,69 +62,106 @@ interface TemplateDefinition {
   street: string;
   postalCode: string;
   rooms: string[];
-  assets: string[];
+  assets: { name: string; category: string }[];
 }
 
 const TEMPLATES: Record<TemplateKind, TemplateDefinition> = {
+  /** Leere Branchenstrukturen passend zum verkauften Produkt: nur die
+      typische Gliederung, alle Angaben traegt der Betrieb selbst ein. */
+  property: {
+    label: 'Immobilienverwaltung – Wohnliegenschaft',
+    customer: '',
+    site: '',
+    property: '',
+    building: 'Hauptgebäude',
+    city: '',
+    street: '',
+    postalCode: '',
+    rooms: ['Waschküche', 'Technikraum', 'Veloraum', 'Treppenhaus', 'Keller', 'Eingangsbereich'],
+    assets: [
+      { name: 'Wärmeerzeugung', category: 'heating' },
+      { name: 'Warmwasseraufbereitung', category: 'plumbing' },
+      { name: 'Personenaufzug', category: 'elevator' },
+      { name: 'Lüftungsanlage', category: 'ventilation' },
+      { name: 'Brandmeldeanlage', category: 'fireAlarm' },
+      { name: 'Elektroinstallation', category: 'electrical' },
+    ],
+  },
   care: {
-    label: 'Pflegeheim',
-    customer: 'Vorlage Pflegezentrum',
-    site: 'Standort Pflegezentrum',
-    property: 'Pflegeheim Sonnenhof',
-    building: 'Hauptgebäude Pflegeheim',
-    city: 'Luzern',
-    street: 'Sonnenweg 12',
-    postalCode: '6005',
-    rooms: ['Empfang', 'Speisesaal', 'Pflegestation 1', 'Pflegestation 2', 'Technikraum', 'Andachtsraum'],
-    assets: ['Wärmeerzeugung', 'Aufzug', 'Notstromanlage'],
+    label: 'Care – Alters- und Pflegeheim',
+    customer: '',
+    site: '',
+    property: '',
+    building: 'Hauptgebäude',
+    city: '',
+    street: '',
+    postalCode: '',
+    rooms: ['Pflegestation', 'Speisesaal', 'Aufenthaltsraum', 'Küche', 'Wäscherei', 'Technikraum'],
+    assets: [
+      { name: 'Wärmeerzeugung', category: 'heating' },
+      { name: 'Personenaufzug', category: 'elevator' },
+      { name: 'Notstromaggregat', category: 'electrical' },
+      { name: 'Notrufsystem', category: 'security' },
+      { name: 'Warmwasseraufbereitung', category: 'plumbing' },
+      { name: 'Lüftungsanlage', category: 'ventilation' },
+    ],
   },
-  school: {
-    label: 'Schule',
-    customer: 'Vorlage Schulverband',
-    site: 'Schulstandort',
-    property: 'Schulgebäude',
-    building: 'Schulhaus',
-    city: 'Bern',
-    street: 'Schulhausweg 4',
-    postalCode: '3012',
-    rooms: ['Eingangshalle', 'Klassenzimmer 1', 'Klassenzimmer 2', 'Lehrerzimmer', 'Turnhalle', 'Werkraum'],
-    assets: ['Lüftungsanlage', 'Beleuchtung Turnhalle', 'Brandmeldeanlage'],
-  },
-  administration: {
-    label: 'Verwaltungsgebäude',
-    customer: 'Vorlage Stadtverwaltung',
-    site: 'Verwaltungsstandort',
-    property: 'Verwaltungsgebäude Zentrum',
-    building: 'Verwaltungshochhaus',
-    city: 'Zürich',
-    street: 'Rathausplatz 1',
-    postalCode: '8001',
-    rooms: ['Empfang', 'Büro 1', 'Büro 2', 'Sitzungszimmer', 'Archiv', 'Serverraum'],
-    assets: ['Kälteanlage', 'Personenaufzug', 'Serverklimatisierung'],
-  },
-  residential: {
-    label: 'Mehrfamilienhaus',
-    customer: 'Vorlage Immobilienverwaltung',
-    site: 'Wohnstandort',
-    property: 'Mehrfamilienhaus Limmatgarten',
-    building: 'Wohnhaus A',
-    city: 'Zürich',
-    street: 'Limmatstrasse 88',
-    postalCode: '8005',
-    rooms: ['Waschküche', 'Technikraum', 'Veloraum', 'Treppenhaus', 'Eingang', 'Gemeinschaftsraum'],
-    assets: ['Wärmepumpe', 'Boiler', 'Hebebühne Tiefgarage'],
+  hospital: {
+    label: 'Hospitaly – Spital / Klinik',
+    customer: '',
+    site: '',
+    property: '',
+    building: 'Hauptgebäude',
+    city: '',
+    street: '',
+    postalCode: '',
+    rooms: ['Notfallaufnahme', 'OP-Trakt', 'Patientenstation', 'Labor', 'Radiologie', 'Technikzentrale'],
+    assets: [
+      { name: 'Notstromanlage', category: 'electrical' },
+      { name: 'Medizingaseversorgung', category: 'plumbing' },
+      { name: 'Personenaufzug', category: 'elevator' },
+      { name: 'Kälteanlage', category: 'climate' },
+      { name: 'Wärmeerzeugung', category: 'heating' },
+      { name: 'OP-Lüftung', category: 'ventilation' },
+    ],
   },
   industry: {
-    label: 'Gewerbe/Industrie',
-    customer: 'Vorlage Industriebetrieb',
-    site: 'Produktionsstandort',
-    property: 'Gewerbe- und Industriegebäude',
-    building: 'Produktionshalle',
-    city: 'St. Gallen',
-    street: 'Industriestrasse 22',
-    postalCode: '9000',
-    rooms: ['Wareneingang', 'Produktion', 'Werkstatt', 'Labor', 'Büro', 'Versand'],
-    assets: ['Produktionsmaschine', 'Druckluftanlage', 'Absauganlage'],
+    label: 'Industry – Gewerbe / Industrie',
+    customer: '',
+    site: '',
+    property: '',
+    building: 'Hauptgebäude',
+    city: '',
+    street: '',
+    postalCode: '',
+    rooms: ['Wareneingang', 'Produktionshalle', 'Werkstatt', 'Lager', 'Büro', 'Technikraum'],
+    assets: [
+      { name: 'Druckluftanlage', category: 'other' },
+      { name: 'Absauganlage', category: 'ventilation' },
+      { name: 'Wärmeerzeugung', category: 'heating' },
+      { name: 'Brandmeldeanlage', category: 'fireAlarm' },
+      { name: 'Notstromaggregat', category: 'electrical' },
+      { name: 'Lüftungsanlage', category: 'ventilation' },
+    ],
+  },
+  public: {
+    label: 'Public – Gemeinde / öffentliche Hand',
+    customer: '',
+    site: '',
+    property: '',
+    building: 'Hauptgebäude',
+    city: '',
+    street: '',
+    postalCode: '',
+    rooms: ['Eingangshalle', 'Mehrzweckhalle', 'Sitzungszimmer', 'Büro', 'Technikraum', 'Archiv'],
+    assets: [
+      { name: 'Wärmeerzeugung', category: 'heating' },
+      { name: 'Lüftungsanlage', category: 'ventilation' },
+      { name: 'Personenaufzug', category: 'elevator' },
+      { name: 'Brandmeldeanlage', category: 'fireAlarm' },
+      { name: 'Warmwasseraufbereitung', category: 'plumbing' },
+      { name: 'Notstromaggregat', category: 'electrical' },
+    ],
   },
   testdata: {
     label: 'TESTDATEN – vollständiges Praxisszenario',
@@ -136,7 +173,11 @@ const TEMPLATES: Record<TemplateKind, TemplateDefinition> = {
     street: 'Teststrasse 365',
     postalCode: '6000',
     rooms: ['TEST – Empfang', 'TEST – Büro', 'TEST – Technikraum', 'TEST – Lager', 'TEST – Sitzungszimmer', 'TEST – Sanitär'],
-    assets: ['TEST – Heizung', 'TEST – Lüftung', 'TEST – Sicherheitsanlage'],
+    assets: [
+      { name: 'TEST – Heizung', category: 'heating' },
+      { name: 'TEST – Lüftung', category: 'ventilation' },
+      { name: 'TEST – Sicherheitsanlage', category: 'security' },
+    ],
   },
 };
 
@@ -153,7 +194,7 @@ const checklist = (text: string) => [
 
 export function PropertyTemplateDialog() {
   const [open, setOpen] = useState(false);
-  const [kind, setKind] = useState<TemplateKind>('care');
+  const [kind, setKind] = useState<TemplateKind>('property');
   const access = useAccess();
   const { settings } = useSettings();
   const customers = useCollection('customers');
@@ -341,7 +382,7 @@ export function PropertyTemplateDialog() {
       return;
     }
     const address = addressOf(template);
-    const marker = 'Vorlage – ';
+    const marker = '';
     const customer = customers.create({
       name: template.customer,
       firstName: '',
@@ -402,7 +443,7 @@ export function PropertyTemplateDialog() {
       name: template.building,
       propertyId: property.id,
       address,
-      yearBuilt: '2020',
+      yearBuilt: '',
       area: 1820,
       status: 'active',
       description: `${marker}${template.label}`,
@@ -427,21 +468,21 @@ export function PropertyTemplateDialog() {
       }, actor),
     );
 
-    const createdAssets: Asset[] = template.assets.map((name, index) =>
+    const createdAssets: Asset[] = template.assets.map((entry, index) =>
       assets.create({
-        name,
-        category: index === 0 ? 'Heizung' : index === 1 ? 'Lüftung' : 'Sicherheit',
-        manufacturer: 'Vorlagenhersteller',
-        model: `V-${index + 1}00`,
-        serialNumber: `${kind.toUpperCase()}-${index + 1}`,
+        name: entry.name,
+        category: entry.category,
+        manufacturer: '',
+        model: '',
+        serialNumber: '',
         propertyId: property.id,
         buildingId: building.id,
-        roomId: createdRooms[index + 1].id,
-        location: createdRooms[index + 1].name,
+        roomId: createdRooms[(index + 1) % createdRooms.length].id,
+        location: createdRooms[(index + 1) % createdRooms.length].name,
         status: 'active',
-        manufacturedYear: '2020',
-        installedAt: '2020-06-01',
-        warrantyUntil: '2025-06-01',
+        manufacturedYear: '',
+        installedAt: '',
+        warrantyUntil: '',
         warrantyNote: '',
         maintenanceInterval: '12 Monate',
         supplierId: '',
@@ -515,8 +556,8 @@ export function PropertyTemplateDialog() {
     } as Partial<CleaningArea>, actor);
 
     const cleaner = cleaners.create({
-      name: 'Vorlagen Reinigung',
-      firstName: 'Team',
+      name: '',
+      firstName: '',
       role: 'cleaner',
       phone: '',
       mobile: '',
@@ -634,8 +675,9 @@ export function PropertyTemplateDialog() {
             </SelectContent>
           </Select>
           <p className="text-sm text-muted-foreground">
-            Erstellt werden Kunde, Standort, Liegenschaft, Gebäude, zwei Geschosse, sechs Räume,
-            drei Anlagen, Wartungen, Kontrolle, Reinigung und Dokumentation.
+            Erstellt wird eine leere Grundstruktur passend zum Produkt: Liegenschaft, Gebäude,
+            typische Räume und Anlagen mit Wartungen, Kontrolle, Reinigung und Dokumentation –
+            bereit für die Angaben des Betriebs.
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Abbrechen</Button>
