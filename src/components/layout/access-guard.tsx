@@ -7,7 +7,7 @@
  * Adresse. Zusaetzlich hinterlegt der Wachposten die angemeldete Person fuer
  * die Aktivitaetshistorie.
  */
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
 import { PackageOpen, ShieldAlert } from 'lucide-react';
@@ -18,6 +18,7 @@ import { setActor } from '@/lib/data/actor';
 import { useT } from '@/lib/i18n/provider';
 import { MODULES } from '@/lib/modules';
 import { useSettings } from '@/lib/settings/provider';
+import { supabase } from '@/lib/supabase/client';
 
 export function AccessGuard({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -28,6 +29,32 @@ export function AccessGuard({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setActor({ id: user?.id ?? '', name: user?.name ?? '' });
+  }, [user]);
+
+  /** Selbstreparatur: wurde die eigene Rolle versehentlich eingeschraenkt,
+   *  stellt der Server sie wieder her - die Mitgliedschaft weiss, wer Inhaber
+   *  ist. Einmalig je Sitzung, Fehler bleiben still (echte Hauswarte ohne
+   *  Verwaltungsrecht bekommen einfach eine Absage). */
+  const repairTried = useRef(false);
+  useEffect(() => {
+    if (!user || repairTried.current) return;
+    if (user.role === 'orgadmin' || user.role === 'superadmin') return;
+    repairTried.current = true;
+    void (async () => {
+      try {
+        const client = await supabase();
+        const { data } = client ? await client.auth.getSession() : { data: null };
+        const token = data?.session?.access_token ?? '';
+        if (!token) return;
+        const response = await fetch('/api/fix-role', {
+          method: 'POST',
+          headers: { authorization: `Bearer ${token}` },
+        });
+        if (response.ok) window.location.reload();
+      } catch {
+        /* Selbstreparatur ist Beiwerk. */
+      }
+    })();
   }, [user]);
 
   /** Laengster passender Pfad gewinnt, damit Unterseiten richtig zugeordnet werden. */
