@@ -201,7 +201,6 @@ export function PropertyTemplateDialog() {
       auf Kunde, Standort, Liegenschaft, Gebaeude und Adresse. */
   const [customerName, setCustomerName] = useState('');
   const [propertyName, setPropertyName] = useState('');
-  const [buildingName, setBuildingName] = useState('');
   const [street, setStreet] = useState('');
   const [zip, setZip] = useState('');
   const [city, setCity] = useState('');
@@ -455,7 +454,7 @@ export function PropertyTemplateDialog() {
     }, actor);
 
     const building = buildings.create({
-      name: buildingName || template.building,
+      name: template.building,
       propertyId: property.id,
       address,
       yearBuilt: '',
@@ -690,73 +689,68 @@ export function PropertyTemplateDialog() {
             </SelectContent>
           </Select>
           {kind === 'testdata' ? null : (
-            <div className="grid gap-3" data-testid="template-setup-sheet">
+            <div className="grid gap-4" data-testid="template-setup-sheet">
               <div className="grid gap-1.5">
-                <Label htmlFor="template-customer">Name des Kunden</Label>
+                <Label htmlFor="template-customer" className="text-base">1. Wie heisst der Kunde?</Label>
                 <Input
                   id="template-customer"
                   value={customerName}
                   onChange={(event) => setCustomerName(event.target.value)}
                   placeholder="z. B. Muster Immobilien AG"
+                  className="h-12 text-base"
                   data-testid="template-customer-name"
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="template-property">Name der Liegenschaft</Label>
+                <Label htmlFor="template-property" className="text-base">2. Wie heisst die Liegenschaft?</Label>
                 <Input
                   id="template-property"
                   value={propertyName}
                   onChange={(event) => setPropertyName(event.target.value)}
                   placeholder="z. B. Wohnüberbauung Sonnenmatt"
+                  className="h-12 text-base"
                   data-testid="template-property-name"
                 />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="template-building">Name des Gebäudes</Label>
-                <Input
-                  id="template-building"
-                  value={buildingName}
-                  onChange={(event) => setBuildingName(event.target.value)}
-                  placeholder="Hauptgebäude"
-                  data-testid="template-building-name"
-                />
-              </div>
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <div className="grid gap-1.5 sm:col-span-2">
-                  <Label htmlFor="template-street">Strasse</Label>
+                <Label htmlFor="template-street" className="text-base">3. Wo ist sie? (Strasse, PLZ und Ort)</Label>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_90px_1fr]">
                   <Input
                     id="template-street"
                     value={street}
                     onChange={(event) => setStreet(event.target.value)}
+                    placeholder="Musterweg 7"
+                    className="h-12 text-base"
                     data-testid="template-street"
                   />
-                </div>
-                <div className="grid gap-1.5">
-                  <Label htmlFor="template-zip">PLZ</Label>
                   <Input
                     id="template-zip"
                     value={zip}
                     onChange={(event) => setZip(event.target.value)}
                     inputMode="numeric"
+                    placeholder="6003"
+                    className="h-12 text-base"
                     data-testid="template-zip"
+                  />
+                  <Input
+                    id="template-city"
+                    value={city}
+                    onChange={(event) => setCity(event.target.value)}
+                    placeholder="Luzern"
+                    className="h-12 text-base"
+                    data-testid="template-city"
                   />
                 </div>
               </div>
-              <div className="grid gap-1.5">
-                <Label htmlFor="template-city">Ort</Label>
-                <Input
-                  id="template-city"
-                  value={city}
-                  onChange={(event) => setCity(event.target.value)}
-                  data-testid="template-city"
-                />
-              </div>
+              <p className="text-xs text-muted-foreground">
+                Das ist alles – Räume, Anlagen und Wartungen erstellt die Vorlage selbst.
+                Was fehlt, kann später ergänzt werden.
+              </p>
             </div>
           )}
           <p className="text-sm text-muted-foreground">
-            Erstellt wird die Grundstruktur passend zum Produkt: Liegenschaft, Gebäude,
-            typische Räume und Anlagen mit Wartungen, Kontrolle, Reinigung und Dokumentation.
-            Die Angaben oben verteilt die App automatisch – was fehlt, kann später ergänzt werden.
+            Die Vorlage erstellt Gebäude, typische Räume und Anlagen mit Wartungen,
+            Kontrolle, Reinigung und Dokumentation – alles schon verknüpft.
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Abbrechen</Button>
