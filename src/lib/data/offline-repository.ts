@@ -686,6 +686,10 @@ export const watchConnection = (
   onSynced: () => void,
 ): (() => void) => {
   if (typeof window === "undefined") return () => undefined;
+  /** Bei jedem vollstaendigen Laden der App duerfen aufgebrauchte Vorgaenge
+   *  einen neuen Anlauf erhalten - sonst bleibt ein einmal gescheiterter
+   *  Vorgang fuer immer liegen, auch wenn die Ursache laengst behoben ist. */
+  if (readQueue().some((op) => op.attempts >= MAX_ATTEMPTS)) resetAttempts();
   const update = () => {
     setState({ online: navigator.onLine });
     if (!navigator.onLine) return;
