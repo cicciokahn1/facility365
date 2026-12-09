@@ -409,7 +409,9 @@ export const flushQueue = async (remote: Repository): Promise<boolean> => {
           if (
             op.kind === "save" &&
             error instanceof Error &&
-            error.message.startsWith("23505:")
+            ((error as { code?: string }).code === "23505" ||
+              error.message.startsWith("23505:") ||
+              error.message.includes("duplicate key"))
           ) {
             const freshId = reIdLocalItem(op.collection, op.item.id);
             try {

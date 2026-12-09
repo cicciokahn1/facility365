@@ -75,6 +75,14 @@ const TABLE_NAMES: Partial<Record<CollectionKey, string>> = {
 
 const tableOf = (collection: CollectionKey): string => TABLE_NAMES[collection] ?? collection;
 
+/** Fehler der Datenbank weiterreichen, ohne den Fehlercode zu verlieren -
+ *  die Warteschlange braucht ihn, um Schluesselkonflikte selbst zu loesen. */
+const asError = (error: { code?: string; message: string }): Error => {
+  const wrapped = new Error(error.message) as Error & { code?: string };
+  if (error.code) wrapped.code = error.code;
+  return wrapped;
+};
+
 const rowOf = <K extends CollectionKey>(item: EntityOf<K>, userId: string, tenantId: string) => ({
   id: item.id,
   user_id: userId,
@@ -115,7 +123,7 @@ export const supabaseRepository: Repository = {
         .from(tableOf(collection))
         .insert(rowOf(item, userId, tenantId));
       /** Schon vorhanden = bereits synchronisiert, kein Fehler. */
-      if (error && error.code !== '23505') throw new Error(error.message);
+      if (error && error.code !== '23505') throw asError(error);
       return;
     }
     /** ignoreDuplicates verhindert einen 409, wenn ein anderer eindeutiger
@@ -143,16 +151,16 @@ export const supabaseRepository: Repository = {
         .eq('tenant_id', tenantId)
         .eq('id', item.id)
         .select('id');
-      if (updateError) throw new Error(updateError.message);
+      if (updateError) throw asError(updateError);
       if (updated && updated.length > 0) return;
-      throw new Error(error.message);
+      throw asError(error);
     }
     if (error?.code === '23505' && error.message.includes('number')) {
       const { data: taken, error: readError } = await (await client())
         .from(tableOf(collection))
         .select('number')
         .eq('tenant_id', tenantId);
-      if (readError) throw new Error(readError.message);
+      if (readError) throw asError(readError);
       const renumbered = {
         ...item,
         number: nextNumber(
@@ -164,10 +172,10 @@ export const supabaseRepository: Repository = {
       const { error: retryError } = await (await client())
         .from(tableOf(collection))
         .insert(rowOf(renumbered, userId, tenantId));
-      if (retryError) throw new Error(retryError.message);
+      if (retryError) throw asError(retryError);
       return;
     }
-    if (error) throw new Error(error.message);
+    if (error) throw asError(error);
     if (!written || written.length === 0) {
       const { data: updated, error: updateError } = await (await client())
         .from(tableOf(collection))
@@ -175,7 +183,7 @@ export const supabaseRepository: Repository = {
         .eq('tenant_id', tenantId)
         .eq('id', item.id)
         .select('id');
-      if (updateError) throw new Error(updateError.message);
+      if (updateError) throw asError(updateError);
       if (!updated || updated.length === 0) {
         throw new Error('fremder Datensatz mit gleicher id');
       }
