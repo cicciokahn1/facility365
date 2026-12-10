@@ -482,184 +482,8 @@ export function PropertyTemplateDialog() {
       }, actor),
     );
 
-    const createdAssets: Asset[] = template.assets.map((entry, index) =>
-      assets.create({
-        name: entry.name,
-        category: entry.category,
-        manufacturer: '',
-        model: '',
-        serialNumber: '',
-        propertyId: property.id,
-        buildingId: building.id,
-        roomId: createdRooms[(index + 1) % createdRooms.length].id,
-        location: createdRooms[(index + 1) % createdRooms.length].name,
-        status: 'active',
-        manufacturedYear: '',
-        installedAt: '',
-        warrantyUntil: '',
-        warrantyNote: '',
-        maintenanceInterval: '12 Monate',
-        supplierId: '',
-        lifecycle: 'inOperation',
-        criticality: index === 0 ? 'high' : 'medium',
-        notes: `${marker}${template.label}`,
-      } as Partial<Asset>, actor),
-    );
-
-    createdAssets.forEach((asset, index) => {
-      maintenances.create({
-        title: `${marker}${asset.name} – Jahreswartung`,
-        description: 'Wartung gemäss Vorlage, nach der Erstellung vollständig bearbeitbar.',
-        status: 'planned',
-        interval: index === 0 ? 'semiannual' : 'annual',
-        propertyId: property.id,
-        buildingId: building.id,
-        assetId: asset.id,
-        company: 'Interne Technik',
-        supplierId: '',
-        responsible: actor,
-        assigneeUserId: '',
-        assigneeTeam: 'Technik',
-        lastDate: '',
-        nextDate: new Date().toISOString().slice(0, 10),
-        checklist: checklist('Sichtprüfung und Funktionstest'),
-        notes: `${marker}${template.label}`,
-      } as Partial<Maintenance>, actor);
-    });
-
-    inspections.create({
-      title: `${marker}Sicherheitskontrolle Gebäude`,
-      type: 'safety',
-      customType: '',
-      organizationId: '',
-      siteId: site.id,
-      propertyId: property.id,
-      buildingId: building.id,
-      roomId: '',
-      assetId: createdAssets[2].id,
-      date: new Date().toISOString().slice(0, 10),
-      tester: actor,
-      supplierId: '',
-      assigneeUserId: '',
-      assigneeTeam: 'Technik',
-      interval: 'annual',
-      nextDate: new Date().toISOString().slice(0, 10),
-      result: 'pending',
-      status: 'open',
-      measures: '',
-      legalBasis: 'Betreiberpflichten',
-      dutyCategory: 'Sicherheit',
-      notes: `${marker}${template.label}`,
-    } as Partial<Inspection>, actor);
-
-    const area = cleaningareas.create({
-      name: `${marker}Gemeinschafts- und Verkehrsflächen`,
-      type: 'office',
-      propertyId: property.id,
-      buildingId: building.id,
-      roomId: createdRooms[0].id,
-      location: 'Erdgeschoss und Treppenhaus',
-      area: 180,
-      floorCovering: 'Hartbelag',
-      minutesPer100m2: 45,
-      responsibleId: '',
-      status: 'active',
-      description: 'Reinigungsbereich aus der Liegenschaftsvorlage.',
-      checklist: checklist('Böden reinigen und Abfall entsorgen'),
-      notes: `${marker}${template.label}`,
-    } as Partial<CleaningArea>, actor);
-
-    const cleaner = cleaners.create({
-      name: '',
-      firstName: '',
-      role: 'cleaner',
-      phone: '',
-      mobile: '',
-      email: '',
-      supplierId: '',
-      status: 'active',
-      notes: `${marker}${template.label}`,
-    }, actor);
-
-    const plan = cleaningplans.create({
-      title: `${marker}Wöchentliche Grundreinigung`,
-      areaId: area.id,
-      cleanerId: cleaner.id,
-      responsibleId: '',
-      interval: 'weekly',
-      timeStart: '18:00',
-      startDate: new Date().toISOString().slice(0, 10),
-      nextDate: new Date().toISOString().slice(0, 10),
-      status: 'active',
-      checklist: checklist('Reinigungscheckliste abarbeiten'),
-      tour: 'Standardtour',
-      tourOrder: 1,
-      durationMinutes: 90,
-      notes: `${marker}${template.label}`,
-    } as Partial<CleaningPlan>, actor);
-
-    cleaningtasks.create({
-      title: `${marker}Erste Reinigungsaufgabe`,
-      planId: plan.id,
-      areaId: area.id,
-      propertyId: property.id,
-      buildingId: building.id,
-      roomId: createdRooms[0].id,
-      cleanerId: cleaner.id,
-      responsibleId: '',
-      assigneeUserId: '',
-      assigneeTeam: 'Reinigung',
-      date: new Date().toISOString().slice(0, 10),
-      status: 'open',
-      workStart: '',
-      workEnd: '',
-      breakMinutes: 0,
-      completedAt: '',
-      checklist: checklist('Bereich kontrollieren'),
-      materials: [],
-      notes: `${marker}${template.label}`,
-    } as Partial<CleaningTask>, actor);
-
-    documents.create({
-      title: `${marker}${template.building} – Grunddokumentation`,
-      category: 'technical',
-      organizationId: '',
-      siteId: site.id,
-      customerId: customer.id,
-      propertyId: property.id,
-      buildingId: building.id,
-      roomId: '',
-      assetId: '',
-      orderId: '',
-      maintenanceId: '',
-      validUntil: '',
-      sharedWithCustomer: false,
-      safetyEvidence: true,
-      versions: [],
-      notes: `${marker}${template.label} – Dokument kann nachträglich ergänzt werden.`,
-    } as Partial<DocumentEntity>, actor);
-
-    documents.create({
-      title: `${marker}Raumbuch und Flächenübersicht`,
-      category: 'other',
-      organizationId: '',
-      siteId: site.id,
-      customerId: customer.id,
-      propertyId: property.id,
-      buildingId: building.id,
-      roomId: '',
-      assetId: '',
-      orderId: '',
-      maintenanceId: '',
-      validUntil: '',
-      sharedWithCustomer: false,
-      safetyEvidence: false,
-      versions: [],
-      notes: `${marker}${template.label}`,
-    } as Partial<DocumentEntity>, actor);
-
     setOpen(false);
-    toast.success(`${template.label} wurde als Liegenschaftsvorlage erstellt.`);
+    toast.success(`${template.label}: Grundstruktur erstellt.`);
   };
 
   return (
@@ -673,7 +497,7 @@ export function PropertyTemplateDialog() {
           <DialogHeader>
             <DialogTitle>Liegenschaft aus Vorlage erstellen</DialogTitle>
             <DialogDescription>
-              Die Vorlage erstellt eine bearbeitbare Grundstruktur mit Verknüpfungen von Kunde bis Dokumentation.
+              Die Vorlage erstellt eine schlanke Grundstruktur – nichts, das du wieder löschen musst.
             </DialogDescription>
           </DialogHeader>
           <Select value={kind} onValueChange={(value) => setKind(value as TemplateKind)}>
@@ -743,14 +567,15 @@ export function PropertyTemplateDialog() {
                 </div>
               </div>
               <p className="text-xs text-muted-foreground">
-                Das ist alles – Räume, Anlagen und Wartungen erstellt die Vorlage selbst.
+                Das ist alles – die Vorlage erstellt Gebäude und Räume, mehr nicht.
                 Was fehlt, kann später ergänzt werden.
               </p>
             </div>
           )}
           <p className="text-sm text-muted-foreground">
-            Die Vorlage erstellt Gebäude, typische Räume und Anlagen mit Wartungen,
-            Kontrolle, Reinigung und Dokumentation – alles schon verknüpft.
+            Die Vorlage erstellt nur die Grundstruktur: Liegenschaft, Gebäude und die
+            typischen Räume – fertig. Anlagen und Wartungen traegst du nur dort ein,
+            wo es sie wirklich gibt.
           </p>
           <DialogFooter>
             <Button variant="outline" onClick={() => setOpen(false)}>Abbrechen</Button>
