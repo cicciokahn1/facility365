@@ -548,13 +548,25 @@ export function ModuleList({
                 className="flex h-full flex-col gap-2 rounded-xl border bg-card p-4 pl-10 transition-colors hover:border-primary/40 hover:bg-accent/40"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <div className="min-w-0">
-                    <p className="font-mono text-xs text-muted-foreground">
-                      {item.number}
-                    </p>
-                    <p className="truncate font-medium">
-                      {titleOfEntity(collection, item)}
-                    </p>
+                  <div className="flex min-w-0 items-start gap-3">
+                    {Array.isArray((item as { photos?: { url: string }[] }).photos) &&
+                    (item as { photos?: { url: string }[] }).photos!.length > 0 ? (
+                      // eslint-disable-next-line @next/next/no-img-element -- Data-URL aus der eigenen Galerie
+                      <img
+                        src={(item as { photos: { url: string }[] }).photos[0].url}
+                        alt=""
+                        className="size-12 shrink-0 rounded-lg border object-cover"
+                        data-testid="card-photo"
+                      />
+                    ) : null}
+                    <div className="min-w-0">
+                      <p className="font-mono text-xs text-muted-foreground">
+                        {item.number}
+                      </p>
+                      <p className="truncate font-medium">
+                        {titleOfEntity(collection, item)}
+                      </p>
+                    </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1">
                     {config.statusField && config.statusOptions ? (
