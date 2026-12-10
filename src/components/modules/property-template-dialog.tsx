@@ -50,6 +50,7 @@ type TemplateKind =
   | 'hospital'
   | 'industry'
   | 'public'
+  | 'institution'
   | 'testdata';
 
 type SnapshotRecord = Record<string, unknown>;
@@ -163,6 +164,25 @@ const TEMPLATES: Record<TemplateKind, TemplateDefinition> = {
       { name: 'Brandmeldeanlage', category: 'fireAlarm' },
       { name: 'Warmwasseraufbereitung', category: 'plumbing' },
       { name: 'Notstromaggregat', category: 'electrical' },
+    ],
+  },
+  institution: {
+    label: 'Institutionen – Schule / Heim / Verwaltung',
+    customer: '',
+    site: '',
+    property: '',
+    building: 'Hauptgebäude',
+    city: '',
+    street: '',
+    postalCode: '',
+    rooms: ['Eingangshalle', 'Mehrzweckraum', 'Küche', 'Speisesaal', 'Technikraum', 'Treppenhaus'],
+    assets: [
+      { name: 'Wärmeerzeugung', category: 'heating' },
+      { name: 'Lüftungsanlage', category: 'ventilation' },
+      { name: 'Personenaufzug', category: 'elevator' },
+      { name: 'Brandmeldeanlage', category: 'fireAlarm' },
+      { name: 'Warmwasseraufbereitung', category: 'plumbing' },
+      { name: 'Elektroinstallation', category: 'electrical' },
     ],
   },
   testdata: {
