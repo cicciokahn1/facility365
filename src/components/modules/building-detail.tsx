@@ -12,6 +12,13 @@ import { FloorEditor } from '@/components/modules/floor-editor';
 import { PlanManager } from '@/components/modules/plan-manager';
 import { useCollection, useCollectionItems } from '@/lib/data/store';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { Plus } from 'lucide-react';
 import { useT } from '@/lib/i18n/provider';
 import { parseIfcStructure, exportBuildingIfc } from '@/lib/integrations/ifc';
@@ -78,11 +85,14 @@ function IfcTools({ building, update }: { building: Parameters<typeof exportBuil
 
 /** Raeume direkt am Gebaeude erfassen: Name eintippen, Stockwerk waehlen,
     hinzufuegen - ohne Umweg ueber das Raummodul. */
-function RoomQuickAdd({ building }: { building: { id: string; floors: { id: string; name: string }[] } }) {
+function RoomQuickAdd({ building }: { building: { id: string; floors: { id: string; name: string; level: number }[] } }) {
   const t = useT();
   const { items: rooms, create } = useCollection('rooms');
   const [name, setName] = useState('');
+  const [floorId, setFloorId] = useState('');
   const own = rooms.filter((room) => room.buildingId === building.id);
+  const sortedFloors = [...building.floors].sort((a, b) => b.level - a.level);
+  const floorName = (id: string) => building.floors.find((floor) => floor.id === id)?.name ?? '';
 
   const add = () => {
     const trimmed = name.trim();
@@ -91,7 +101,7 @@ function RoomQuickAdd({ building }: { building: { id: string; floors: { id: stri
       name: trimmed,
       roomNumber: '',
       buildingId: building.id,
-      floorId: building.floors[0]?.id ?? '',
+      floorId,
       type: '',
       sia416AreaType: 'NF',
       din277AreaType: 'NUF',
@@ -123,6 +133,18 @@ function RoomQuickAdd({ building }: { building: { id: string; floors: { id: stri
           className="h-12 text-base"
           data-testid="room-quick-name"
         />
+        <Select value={floorId} onValueChange={setFloorId}>
+          <SelectTrigger className="h-12 sm:w-56" data-testid="room-quick-floor">
+            <SelectValue placeholder={t('building.roomFloorPlaceholder')} />
+          </SelectTrigger>
+          <SelectContent>
+            {sortedFloors.map((floor) => (
+              <SelectItem key={floor.id} value={floor.id}>
+                {floor.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Button onClick={add} disabled={!name.trim()} className="h-12" data-testid="room-quick-submit">
           <Plus className="size-4" aria-hidden />
           {t('action.add')}
@@ -137,6 +159,11 @@ function RoomQuickAdd({ building }: { building: { id: string; floors: { id: stri
             <li key={room.id} className="flex items-center gap-3 p-3 text-sm">
               <span className="font-mono text-xs text-muted-foreground">{room.number}</span>
               <span className="font-medium">{room.name}</span>
+              {room.floorId && floorName(room.floorId) ? (
+                <span className="ml-auto rounded-full border px-2 py-0.5 text-xs text-muted-foreground" data-testid="room-floor-badge">
+                  {floorName(room.floorId)}
+                </span>
+              ) : null}
             </li>
           ))}
         </ul>

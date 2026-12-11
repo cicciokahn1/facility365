@@ -2233,6 +2233,7 @@ export const table: Record<string, string> = {
   "building.ifcImport": "IFC import",
   "building.roomNamePlaceholder": "Type the room name, e.g. laundry room",
   "building.roomQuickHint": "Type and add – the room belongs to this building right away. Floor and details can be added later.",
+  "building.roomFloorPlaceholder": "Choose floor",
   "building.ifcImported": "IFC imported",
   "list.selectAll": "All",
   "list.select": "Select",

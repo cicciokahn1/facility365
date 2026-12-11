@@ -10834,6 +10834,7 @@ export const dictionary = {
   "building.ifcImport": { de: "IFC-Import", fr: "Import IFC", it: "Importazione IFC", en: "IFC import" },
   "building.roomNamePlaceholder": { de: "Raumname eintippen, z. B. Waschküche", fr: "Saisir le nom du local, p. ex. buanderie", it: "Digitare il nome del locale, es. lavanderia", en: "Type the room name, e.g. laundry room" },
   "building.roomQuickHint": { de: "Tippen und hinzufügen – der Raum gehört sofort zu diesem Gebäude. Stockwerk und Details können später ergänzt werden.", fr: "Saisir et ajouter – le local appartient immédiatement à ce bâtiment. L'étage et les détails peuvent être complétés plus tard.", it: "Digita e aggiungi – il locale appartiene subito a questo edificio. Piano e dettagli possono essere integrati in seguito.", en: "Type and add – the room belongs to this building right away. Floor and details can be added later." },
+  "building.roomFloorPlaceholder": { de: "Stockwerk wählen", fr: "Choisir l'étage", it: "Scegliere il piano", en: "Choose floor" },
   "building.ifcImported": { de: "IFC importiert", fr: "IFC importé", it: "IFC importato", en: "IFC imported" },
   "list.selectAll": { de: "Alle", fr: "Tous", it: "Tutti", en: "All" },
   "list.select": { de: "Auswählen", fr: "Sélectionner", it: "Seleziona", en: "Select" },
