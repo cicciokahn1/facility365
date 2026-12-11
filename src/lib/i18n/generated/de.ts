@@ -2234,6 +2234,8 @@ export const table: Record<string, string> = {
   "building.roomNamePlaceholder": "Raumname eintippen, z. B. Waschküche",
   "building.roomQuickHint": "Tippen und hinzufügen – der Raum gehört sofort zu diesem Gebäude. Stockwerk und Details können später ergänzt werden.",
   "building.roomFloorPlaceholder": "Stockwerk wählen",
+  "building.roomNoFloorsHint": "Zuerst im Reiter «Stockwerke» die Etagen anlegen – dann lassen sich die Räume zuordnen.",
+  "building.roomNoFloor": "Kein Stockwerk",
   "building.ifcImported": "IFC importiert",
   "list.selectAll": "Alle",
   "list.select": "Auswählen",

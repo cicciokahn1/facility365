@@ -87,7 +87,7 @@ function IfcTools({ building, update }: { building: Parameters<typeof exportBuil
     hinzufuegen - ohne Umweg ueber das Raummodul. */
 function RoomQuickAdd({ building }: { building: { id: string; floors: { id: string; name: string; level: number }[] } }) {
   const t = useT();
-  const { items: rooms, create } = useCollection('rooms');
+  const { items: rooms, create, update } = useCollection('rooms');
   const [name, setName] = useState('');
   const [floorId, setFloorId] = useState('');
   const own = rooms.filter((room) => room.buildingId === building.id);
@@ -151,6 +151,11 @@ function RoomQuickAdd({ building }: { building: { id: string; floors: { id: stri
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">{t('building.roomQuickHint')}</p>
+      {sortedFloors.length === 0 ? (
+        <p className="rounded-lg border border-dashed p-3 text-sm text-muted-foreground" data-testid="room-no-floors-hint">
+          {t('building.roomNoFloorsHint')}
+        </p>
+      ) : null}
       {own.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('list.empty')}</p>
       ) : (
@@ -158,11 +163,26 @@ function RoomQuickAdd({ building }: { building: { id: string; floors: { id: stri
           {own.map((room) => (
             <li key={room.id} className="flex items-center gap-3 p-3 text-sm">
               <span className="font-mono text-xs text-muted-foreground">{room.number}</span>
-              <span className="font-medium">{room.name}</span>
-              {room.floorId && floorName(room.floorId) ? (
-                <span className="ml-auto rounded-full border px-2 py-0.5 text-xs text-muted-foreground" data-testid="room-floor-badge">
-                  {floorName(room.floorId)}
-                </span>
+              <span className="min-w-0 flex-1 truncate font-medium">{room.name}</span>
+              {sortedFloors.length > 0 ? (
+                <Select
+                  value={room.floorId || 'none'}
+                  onValueChange={(value) =>
+                    update(room.id, { floorId: value === 'none' ? '' : value })
+                  }
+                >
+                  <SelectTrigger className="h-9 w-44" data-testid={`room-floor-assign-${room.id}`}>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="none">{t('building.roomNoFloor')}</SelectItem>
+                    {sortedFloors.map((floor) => (
+                      <SelectItem key={floor.id} value={floor.id}>
+                        {floor.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               ) : null}
             </li>
           ))}

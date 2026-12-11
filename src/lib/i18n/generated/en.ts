@@ -2234,6 +2234,8 @@ export const table: Record<string, string> = {
   "building.roomNamePlaceholder": "Type the room name, e.g. laundry room",
   "building.roomQuickHint": "Type and add – the room belongs to this building right away. Floor and details can be added later.",
   "building.roomFloorPlaceholder": "Choose floor",
+  "building.roomNoFloorsHint": "Create the floors in the «Floors» tab first – then rooms can be assigned.",
+  "building.roomNoFloor": "No floor",
   "building.ifcImported": "IFC imported",
   "list.selectAll": "All",
   "list.select": "Select",

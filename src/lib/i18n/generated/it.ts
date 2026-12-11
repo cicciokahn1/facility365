@@ -2234,6 +2234,8 @@ export const table: Record<string, string> = {
   "building.roomNamePlaceholder": "Digitare il nome del locale, es. lavanderia",
   "building.roomQuickHint": "Digita e aggiungi – il locale appartiene subito a questo edificio. Piano e dettagli possono essere integrati in seguito.",
   "building.roomFloorPlaceholder": "Scegliere il piano",
+  "building.roomNoFloorsHint": "Crea prima i piani nella scheda «Piani» – poi i locali possono essere assegnati.",
+  "building.roomNoFloor": "Nessun piano",
   "building.ifcImported": "IFC importato",
   "list.selectAll": "Tutti",
   "list.select": "Seleziona",
