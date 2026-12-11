@@ -2242,6 +2242,8 @@ export const table: Record<string, string> = {
   "list.field": "Field",
   "list.value": "Value",
   "floor.floors": "Floors",
+  "floor.namePlaceholder": "Type the floor, e.g. basement or ground floor",
+  "floor.quickHint": "Just name and level – nothing more needed. Areas can be added later if needed.",
   "onboarding.title": "Setup",
   "onboarding.hint": "The essential steps for a good start.",
   "onboarding.complete": "Complete",

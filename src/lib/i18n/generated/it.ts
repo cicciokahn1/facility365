@@ -2242,6 +2242,8 @@ export const table: Record<string, string> = {
   "list.field": "Campo",
   "list.value": "Valore",
   "floor.floors": "Piani",
+  "floor.namePlaceholder": "Digitare il piano, es. cantina o pianterreno",
+  "floor.quickHint": "Solo nome e piano – non serve altro. Le superfici possono essere integrate in seguito se necessario.",
   "onboarding.title": "Configurazione",
   "onboarding.hint": "I passaggi essenziali per iniziare bene.",
   "onboarding.complete": "Completato",

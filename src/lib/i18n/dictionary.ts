@@ -10843,6 +10843,8 @@ export const dictionary = {
   "list.field": { de: "Feld", fr: "Champ", it: "Campo", en: "Field" },
   "list.value": { de: "Wert", fr: "Valeur", it: "Valore", en: "Value" },
   "floor.floors": { de: "Stockwerke", fr: "Étages", it: "Piani", en: "Floors" },
+  "floor.namePlaceholder": { de: "Stockwerk eintippen, z. B. Keller oder Erdgeschoss", fr: "Saisir l'étage, p. ex. cave ou rez-de-chaussée", it: "Digitare il piano, es. cantina o pianterreno", en: "Type the floor, e.g. basement or ground floor" },
+  "floor.quickHint": { de: "Nur Name und Etage – mehr braucht es nicht. Flächen können bei Bedarf später ergänzt werden.", fr: "Seulement le nom et l'étage – rien de plus n'est nécessaire. Les surfaces peuvent être complétées plus tard si besoin.", it: "Solo nome e piano – non serve altro. Le superfici possono essere integrate in seguito se necessario.", en: "Just name and level – nothing more needed. Areas can be added later if needed." },
   "onboarding.title": { de: "Einrichtung", fr: "Mise en place", it: "Configurazione", en: "Setup" },
   "onboarding.hint": {
     de: "Die wichtigsten Schritte für einen guten Start.",

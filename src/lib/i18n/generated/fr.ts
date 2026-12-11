@@ -2242,6 +2242,8 @@ export const table: Record<string, string> = {
   "list.field": "Champ",
   "list.value": "Valeur",
   "floor.floors": "Étages",
+  "floor.namePlaceholder": "Saisir l'étage, p. ex. cave ou rez-de-chaussée",
+  "floor.quickHint": "Seulement le nom et l'étage – rien de plus n'est nécessaire. Les surfaces peuvent être complétées plus tard si besoin.",
   "onboarding.title": "Mise en place",
   "onboarding.hint": "Les étapes essentielles pour bien démarrer.",
   "onboarding.complete": "Terminé",

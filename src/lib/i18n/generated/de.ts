@@ -2242,6 +2242,8 @@ export const table: Record<string, string> = {
   "list.field": "Feld",
   "list.value": "Wert",
   "floor.floors": "Stockwerke",
+  "floor.namePlaceholder": "Stockwerk eintippen, z. B. Keller oder Erdgeschoss",
+  "floor.quickHint": "Nur Name und Etage – mehr braucht es nicht. Flächen können bei Bedarf später ergänzt werden.",
   "onboarding.title": "Einrichtung",
   "onboarding.hint": "Die wichtigsten Schritte für einen guten Start.",
   "onboarding.complete": "Erledigt",

@@ -117,11 +117,15 @@ export function FloorEditor({
         </ul>
       )}
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-8">
+      <div className="flex flex-col gap-2 sm:flex-row">
         <Input
-          placeholder={t('common.name')}
+          placeholder={t('floor.namePlaceholder')}
           value={draft.name}
           onChange={(event) => setDraft({ ...draft, name: event.target.value })}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') add();
+          }}
+          className="h-12 text-base"
           data-testid="floor-name"
         />
         <Input
@@ -129,63 +133,15 @@ export function FloorEditor({
           placeholder={t('floor.level')}
           value={draft.level}
           onChange={(event) => setDraft({ ...draft, level: event.target.value })}
+          className="h-12 text-base sm:w-28"
           data-testid="floor-level"
         />
-        <Input
-          inputMode="decimal"
-          placeholder={t('common.area')}
-          value={draft.area}
-          onChange={(event) => setDraft({ ...draft, area: event.target.value })}
-        />
-        <Input
-          inputMode="decimal"
-          placeholder="GF m²"
-          value={draft.grossArea}
-          onChange={(event) => setDraft({ ...draft, grossArea: event.target.value })}
-        />
-        <Input
-          inputMode="decimal"
-          placeholder="NF m²"
-          value={draft.netArea}
-          onChange={(event) => setDraft({ ...draft, netArea: event.target.value })}
-        />
-        <Input
-          inputMode="decimal"
-          placeholder="HNF m²"
-          value={draft.usableArea}
-          onChange={(event) => setDraft({ ...draft, usableArea: event.target.value })}
-        />
-        <Input
-          inputMode="decimal"
-          placeholder="VF m²"
-          value={draft.trafficArea}
-          onChange={(event) => setDraft({ ...draft, trafficArea: event.target.value })}
-        />
-        <Input
-          inputMode="decimal"
-          placeholder="FF m²"
-          value={draft.functionalArea}
-          onChange={(event) => setDraft({ ...draft, functionalArea: event.target.value })}
-        />
-        <Input
-          inputMode="decimal"
-          placeholder="KF m²"
-          value={draft.secondaryArea}
-          onChange={(event) => setDraft({ ...draft, secondaryArea: event.target.value })}
-        />
-        <Input
-          inputMode="decimal"
-          placeholder="EBF m²"
-          value={draft.energyReferenceArea}
-          onChange={(event) =>
-            setDraft({ ...draft, energyReferenceArea: event.target.value })
-          }
-        />
-        <Button onClick={add} data-testid="floor-add">
+        <Button onClick={add} className="h-12" data-testid="floor-add">
           <Plus className="size-4" aria-hidden />
           {t('action.add')}
         </Button>
       </div>
+      <p className="text-xs text-muted-foreground">{t('floor.quickHint')}</p>
     </section>
   );
 }
