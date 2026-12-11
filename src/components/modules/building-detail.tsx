@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef } from 'react';
+import { useRef, useState } from 'react';
 import { Download, Upload } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -11,6 +11,8 @@ import { AreaOverview } from '@/components/modules/area-overview';
 import { FloorEditor } from '@/components/modules/floor-editor';
 import { PlanManager } from '@/components/modules/plan-manager';
 import { useCollection, useCollectionItems } from '@/lib/data/store';
+import { Input } from '@/components/ui/input';
+import { Plus } from 'lucide-react';
 import { useT } from '@/lib/i18n/provider';
 import { parseIfcStructure, exportBuildingIfc } from '@/lib/integrations/ifc';
 import { newId } from '@/lib/utils/id';
@@ -74,6 +76,75 @@ function IfcTools({ building, update }: { building: Parameters<typeof exportBuil
   );
 }
 
+/** Raeume direkt am Gebaeude erfassen: Name eintippen, Stockwerk waehlen,
+    hinzufuegen - ohne Umweg ueber das Raummodul. */
+function RoomQuickAdd({ building }: { building: { id: string; floors: { id: string; name: string }[] } }) {
+  const t = useT();
+  const { items: rooms, create } = useCollection('rooms');
+  const [name, setName] = useState('');
+  const own = rooms.filter((room) => room.buildingId === building.id);
+
+  const add = () => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    create({
+      name: trimmed,
+      roomNumber: '',
+      buildingId: building.id,
+      floorId: building.floors[0]?.id ?? '',
+      type: '',
+      sia416AreaType: 'NF',
+      din277AreaType: 'NUF',
+      workplaceList: [],
+      status: 'active',
+      description: '',
+      conditionStatus: 'good',
+      renewalRequired: false,
+      renewalCost: 0,
+      plannedRenewalYear: '',
+      renewalPriority: 'medium',
+      responsible: '',
+      conditionNote: '',
+    } as Partial<Room>);
+    setName('');
+    toast.success(t('toast.saved'));
+  };
+
+  return (
+    <div className="flex flex-col gap-4" data-testid="room-quick-add">
+      <div className="flex flex-col gap-2 sm:flex-row">
+        <Input
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') add();
+          }}
+          placeholder={t('building.roomNamePlaceholder')}
+          className="h-12 text-base"
+          data-testid="room-quick-name"
+        />
+        <Button onClick={add} disabled={!name.trim()} className="h-12" data-testid="room-quick-submit">
+          <Plus className="size-4" aria-hidden />
+          {t('action.add')}
+        </Button>
+      </div>
+      <p className="text-xs text-muted-foreground">{t('building.roomQuickHint')}</p>
+      {own.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('list.empty')}</p>
+      ) : (
+        <ul className="divide-y rounded-xl border bg-card">
+          {own.map((room) => (
+            <li key={room.id} className="flex items-center gap-3 p-3 text-sm">
+              <span className="font-mono text-xs text-muted-foreground">{room.number}</span>
+              <span className="font-medium">{room.name}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function BuildingDetail({ id }: { id: string }) {
   const rooms = useCollectionItems('rooms');
   const assets = useCollectionItems('assets');
@@ -98,13 +169,16 @@ export function BuildingDetail({ id }: { id: string }) {
           labelKey: 'tab.floors',
           content: <FloorEditor floors={building.floors} onChange={(floors) => update({ floors })} />,
         },
-        ...(hasLinked(rooms, building.id)
-          ? [{
-              value: 'rooms',
-              labelKey: 'module.rooms' as const,
-              content: <RelatedList collection="rooms" field="buildingId" value={building.id} />,
-            }]
-          : []),
+        {
+          value: 'rooms',
+          labelKey: 'module.rooms' as const,
+          content: (
+            <div className="flex flex-col gap-4">
+              <RoomQuickAdd building={building} />
+              <RelatedList collection="rooms" field="buildingId" value={building.id} />
+            </div>
+          ),
+        },
         {
           value: 'areas',
           labelKey: 'tab.areas',

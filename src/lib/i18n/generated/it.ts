@@ -2231,6 +2231,8 @@ export const table: Record<string, string> = {
   "building.ifc": "IFC",
   "building.ifcExport": "Esportazione IFC",
   "building.ifcImport": "Importazione IFC",
+  "building.roomNamePlaceholder": "Digitare il nome del locale, es. lavanderia",
+  "building.roomQuickHint": "Digita e aggiungi – il locale appartiene subito a questo edificio. Piano e dettagli possono essere integrati in seguito.",
   "building.ifcImported": "IFC importato",
   "list.selectAll": "Tutti",
   "list.select": "Seleziona",
