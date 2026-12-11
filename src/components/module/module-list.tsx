@@ -11,6 +11,16 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { CopyPlus, Plus } from "lucide-react";
 import { toast } from "sonner";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 import { EmptyState } from "@/components/common/empty-state";
 import { FavoriteButton } from "@/components/common/favorite-button";
@@ -109,7 +119,7 @@ export function ModuleList({
     ? moduleByKey(moduleKey)
     : moduleByCollection(collection);
   const config = configOf(collection);
-  const { items: all, create, update } = useCollection(collection);
+  const { items: all, create, update, remove } = useCollection(collection);
   const store = useCompleteStore();
   const markDone = useMarkDone(collection as CompletableKey);
   const access = useAccess();
@@ -119,6 +129,7 @@ export function ModuleList({
     [access, all, collection],
   );
   const mayWrite = access.canWrite(moduleDef.key);
+  const mayDelete = access.canDelete(moduleDef.key);
   const { settings } = useSettings();
 
   /** Erledigte Datensaetze bleiben erhalten, sind aber zuerst ausgeblendet. */
@@ -151,6 +162,7 @@ export function ModuleList({
   /** Serienerfassung: eine Kontrolle fuer viele Raeume oder Anlagen zugleich. */
   const [bulkOpen, setBulkOpen] = useState(false);
   const [massOpen, setMassOpen] = useState(false);
+  const [massDeleteOpen, setMassDeleteOpen] = useState(false);
   const [selected, setSelected] = useState<string[]>([]);
   const [massField, setMassField] = useState("");
   const [massValue, setMassValue] = useState("");
@@ -362,6 +374,15 @@ export function ModuleList({
                 {selected.length > 0 ? (
                   <Button variant="outline" onClick={() => setMassOpen(true)}>
                     {t("list.bulkEdit")} ({selected.length})
+                  </Button>
+                ) : null}
+                {selected.length > 0 && mayDelete ? (
+                  <Button
+                    variant="destructive"
+                    onClick={() => setMassDeleteOpen(true)}
+                    data-testid="bulk-delete"
+                  >
+                    {t("action.delete")} ({selected.length})
                   </Button>
                 ) : null}
                 {selected.length > 0 && isCompletable(collection) ? (
@@ -600,6 +621,30 @@ export function ModuleList({
           onOpenChange={setBulkOpen}
         />
       ) : null}
+
+      <AlertDialog open={massDeleteOpen} onOpenChange={setMassDeleteOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("list.bulkDeleteTitle")}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {t("list.bulkDeleteText").replace("{count}", String(selected.length))}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("action.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              data-testid="confirm-bulk-delete"
+              onClick={() => {
+                selected.forEach((id) => remove(id));
+                toast.success(t("toast.deleted"));
+                setSelected([]);
+              }}
+            >
+              {t("action.delete")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
 
       <Dialog open={massOpen} onOpenChange={setMassOpen}>
         <DialogContent>

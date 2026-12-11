@@ -10836,6 +10836,8 @@ export const dictionary = {
   "list.selectAll": { de: "Alle", fr: "Tous", it: "Tutti", en: "All" },
   "list.select": { de: "Auswählen", fr: "Sélectionner", it: "Seleziona", en: "Select" },
   "list.bulkEdit": { de: "Massenbearbeitung", fr: "Modification en masse", it: "Modifica in massa", en: "Bulk edit" },
+  "list.bulkDeleteTitle": { de: "Markierte löschen?", fr: "Supprimer la sélection ?", it: "Eliminare la selezione?", en: "Delete selected?" },
+  "list.bulkDeleteText": { de: "{count} markierte Einträge werden in den Papierkorb gelegt. Dort können sie wiederhergestellt werden.", fr: "{count} éléments sélectionnés seront déplacés vers la corbeille, d'où ils peuvent être restaurés.", it: "{count} elementi selezionati verranno spostati nel cestino, da cui possono essere ripristinati.", en: "{count} selected entries will be moved to the trash, where they can be restored." },
   "list.field": { de: "Feld", fr: "Champ", it: "Campo", en: "Field" },
   "list.value": { de: "Wert", fr: "Valeur", it: "Valore", en: "Value" },
   "floor.floors": { de: "Stockwerke", fr: "Étages", it: "Piani", en: "Floors" },

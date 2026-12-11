@@ -2235,6 +2235,8 @@ export const table: Record<string, string> = {
   "list.selectAll": "Tous",
   "list.select": "Sélectionner",
   "list.bulkEdit": "Modification en masse",
+  "list.bulkDeleteTitle": "Supprimer la sélection ?",
+  "list.bulkDeleteText": "{count} éléments sélectionnés seront déplacés vers la corbeille, d'où ils peuvent être restaurés.",
   "list.field": "Champ",
   "list.value": "Valeur",
   "floor.floors": "Étages",
