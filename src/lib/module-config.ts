@@ -1651,6 +1651,7 @@ const FIRE_INTERVALS: Record<string, MaintenanceInterval> = {
   extinguishingWater: "annual",
   signage: "semiannual",
   firing: "annual",
+  training: "annual",
   custom: "annual",
 };
 
@@ -1789,11 +1790,26 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
     },
     text("inspector", "fire.inspector"),
     {
+      kind: "textarea",
+      name: "participants",
+      labelKey: "fire.participants",
+      span: 2,
+      visibleWhen: (values) => values.type === "training",
+    },
+    {
+      kind: "textarea",
+      name: "topics",
+      labelKey: "fire.topics",
+      span: 2,
+      visibleWhen: (values) => values.type === "training",
+    },
+    {
       kind: "select",
       name: "condition",
       labelKey: "fire.conditionLabel",
       options: FIRE_CONDITION_OPTIONS,
       filter: true,
+      visibleWhen: (values) => values.type !== "training",
     },
     {
       kind: "relation",
@@ -1818,12 +1834,19 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
       collection: "users",
     },
     { kind: "date", name: "dueDate", labelKey: "fire.dueDate" },
-    { kind: "textarea", name: "defects", labelKey: "fire.defects", span: 2 },
+    {
+      kind: "textarea",
+      name: "defects",
+      labelKey: "fire.defects",
+      span: 2,
+      visibleWhen: (values) => values.type !== "training",
+    },
     {
       kind: "textarea",
       name: "measures",
       labelKey: "legionella.measures",
       span: 2,
+      visibleWhen: (values) => values.type !== "training",
     },
     { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
   ],
@@ -1837,6 +1860,8 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
       check.firingSystem,
       check.sweeper,
       check.defects,
+      check.participants,
+      check.topics,
     ]
       .filter(Boolean)
       .join(" "),

@@ -5823,6 +5823,9 @@ export const dictionary = {
     it: "Controllo della combustione",
     en: "Combustion inspection",
   },
+  "fire.type.training": { de: "Brandschutzschulung", fr: "Formation incendie", it: "Formazione antincendio", en: "Fire safety training" },
+  "fire.participants": { de: "Teilnehmende (ein Name pro Zeile)", fr: "Participants (un nom par ligne)", it: "Partecipanti (un nome per riga)", en: "Participants (one name per line)" },
+  "fire.topics": { de: "Behandelte Themen", fr: "Thèmes traités", it: "Argomenti trattati", en: "Topics covered" },
   "fire.type.custom": {
     de: "Individuelle Prüfung",
     fr: "Contrôle individuel",

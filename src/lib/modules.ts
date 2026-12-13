@@ -109,7 +109,6 @@ export const SIMPLE_HIDDEN_KEYS: ReadonlySet<ModuleKey> = new Set([
   "sites",
   "legionella",
   "rcd",
-  "firechecks",
   "playgroundchecks",
   "audit",
   "walkthrough",

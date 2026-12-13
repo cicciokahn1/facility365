@@ -971,6 +971,7 @@ export type FireCheckType =
   | "extinguishingWater"
   | "signage"
   | "firing"
+  | "training"
   | "custom";
 
 /** Brennstoff einer Feuerungsanlage. */
@@ -1024,6 +1025,10 @@ export interface FireCheck extends BaseEntity {
   measurements: string;
   /** Festgestellte Maengel im Klartext. */
   defects: string;
+  /** Teilnehmer einer Brandschutzschulung, ein Name pro Zeile. */
+  participants: string;
+  /** Behandelte Themen der Schulung im Klartext. */
+  topics: string;
   measures: string;
   /** Frist fuer die Behebung der Maengel. */
   dueDate: string;

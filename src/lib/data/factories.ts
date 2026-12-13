@@ -519,6 +519,8 @@ export const emptyFireCheck = (): Omit<FireCheck, "id" | "number"> => ({
   efficiency: 0,
   measurements: "",
   defects: "",
+  participants: "",
+  topics: "",
   measures: "",
   dueDate: "",
   interval: "annual",

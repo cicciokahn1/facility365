@@ -600,6 +600,7 @@ export const FIRE_TYPE_OPTIONS: SelectOption[] = [
   option("extinguishingWater", "fire.type.extinguishingWater"),
   option("signage", "fire.type.signage"),
   option("firing", "fire.type.firing"),
+  option("training", "fire.type.training"),
   option("custom", "fire.type.custom"),
 ];
 
