@@ -58,6 +58,7 @@ import {
   ABSENCE_TYPE_OPTIONS,
   ABSENCE_STATUS_OPTIONS,
   WARRANTY_TYPE_OPTIONS,
+  TRAINING_KIND_OPTIONS,
   METER_TYPE_OPTIONS,
   METER_UNIT_OPTIONS,
   METER_UNIT_BY_TYPE,
@@ -1651,7 +1652,6 @@ const FIRE_INTERVALS: Record<string, MaintenanceInterval> = {
   extinguishingWater: "annual",
   signage: "semiannual",
   firing: "annual",
-  training: "annual",
   custom: "annual",
 };
 
@@ -1790,26 +1790,11 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
     },
     text("inspector", "fire.inspector"),
     {
-      kind: "textarea",
-      name: "participants",
-      labelKey: "fire.participants",
-      span: 2,
-      visibleWhen: (values) => values.type === "training",
-    },
-    {
-      kind: "textarea",
-      name: "topics",
-      labelKey: "fire.topics",
-      span: 2,
-      visibleWhen: (values) => values.type === "training",
-    },
-    {
       kind: "select",
       name: "condition",
       labelKey: "fire.conditionLabel",
       options: FIRE_CONDITION_OPTIONS,
       filter: true,
-      visibleWhen: (values) => values.type !== "training",
     },
     {
       kind: "relation",
@@ -1834,19 +1819,12 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
       collection: "users",
     },
     { kind: "date", name: "dueDate", labelKey: "fire.dueDate" },
-    {
-      kind: "textarea",
-      name: "defects",
-      labelKey: "fire.defects",
-      span: 2,
-      visibleWhen: (values) => values.type !== "training",
-    },
+    { kind: "textarea", name: "defects", labelKey: "fire.defects", span: 2 },
     {
       kind: "textarea",
       name: "measures",
       labelKey: "legionella.measures",
       span: 2,
-      visibleWhen: (values) => values.type !== "training",
     },
     { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2 },
   ],
@@ -1860,8 +1838,6 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
       check.firingSystem,
       check.sweeper,
       check.defects,
-      check.participants,
-      check.topics,
     ]
       .filter(Boolean)
       .join(" "),
@@ -3664,6 +3640,26 @@ const meterReadingsConfig: ModuleConfig<"meterreadings"> = {
   searchOf: (entry) => [entry.number, entry.meterNumber, entry.location].filter(Boolean).join(" "),
 };
 
+const trainingsConfig: ModuleConfig<"trainings"> = {
+  collection: "trainings",
+  titleOf: (entry) => entry.title || entry.number,
+  statusField: "kind",
+  statusOptions: TRAINING_KIND_OPTIONS,
+  fields: [
+    text("title", "common.title", { required: true, span: 2 }),
+    { kind: "select", name: "kind", labelKey: "training.kind", options: TRAINING_KIND_OPTIONS, filter: true },
+    { kind: "date", name: "date", labelKey: "training.date", required: true },
+    text("instructor", "training.instructor"),
+    { kind: "textarea", name: "participants", labelKey: "training.participants", span: 2 },
+    { kind: "textarea", name: "topics", labelKey: "training.topics", span: 2 },
+    { kind: "relation", name: "propertyId", labelKey: "module.properties.singular", collection: "properties", filter: true },
+    { kind: "date", name: "nextDate", labelKey: "training.nextDate" },
+    { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2, advanced: true },
+  ],
+  searchOf: (entry) =>
+    [entry.number, entry.title, entry.instructor, entry.participants, entry.topics].filter(Boolean).join(" "),
+};
+
 export const MODULE_CONFIGS: { [K in CollectionKey]: ModuleConfig<K> } = {
   customers: customersConfig,
   suppliers: suppliersConfig,
@@ -3719,6 +3715,7 @@ export const MODULE_CONFIGS: { [K in CollectionKey]: ModuleConfig<K> } = {
   pests: pestsConfig,
   absences: absencesConfig,
   warranties: warrantiesConfig,
+  trainings: trainingsConfig,
   meterreadings: meterReadingsConfig,
 };
 

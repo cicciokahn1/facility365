@@ -62,4 +62,5 @@ export const COLLECTIONS: CollectionKey[] = [
   "absences",
   "warranties",
   "meterreadings",
+  "trainings",
 ];

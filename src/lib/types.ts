@@ -80,7 +80,8 @@ export type ModuleKey =
   | "pests"
   | "absences"
   | "warranties"
-  | "meterreadings";
+  | "meterreadings"
+  | "trainings";
 
 /** Sammlungen, die Datensaetze fuehren. */
 export type CollectionKey = Exclude<
@@ -971,7 +972,6 @@ export type FireCheckType =
   | "extinguishingWater"
   | "signage"
   | "firing"
-  | "training"
   | "custom";
 
 /** Brennstoff einer Feuerungsanlage. */
@@ -1025,10 +1025,6 @@ export interface FireCheck extends BaseEntity {
   measurements: string;
   /** Festgestellte Maengel im Klartext. */
   defects: string;
-  /** Teilnehmer einer Brandschutzschulung, ein Name pro Zeile. */
-  participants: string;
-  /** Behandelte Themen der Schulung im Klartext. */
-  topics: string;
   measures: string;
   /** Frist fuer die Behebung der Maengel. */
   dueDate: string;
@@ -2126,6 +2122,7 @@ export interface CollectionMap {
   absences: Absence;
   warranties: Warranty;
   meterreadings: MeterReading;
+  trainings: Training;
 }
 
 /** Geplante, groessere Arbeit oder Investition in der Jahresplanung. */
@@ -2192,6 +2189,23 @@ export interface MeterReading extends BaseEntity {
   readingAt: string;
   value: number;
   unit: string;
+}
+
+/** Schulung oder Weiterbildung von Personen, z. B. Brandschutz oder Erste Hilfe. */
+export interface Training extends BaseEntity {
+  title: string;
+  /** Art der Schulung (Brandschutz, Erste Hilfe, Arbeitssicherheit ...). */
+  kind: string;
+  date: string;
+  /** Kursleiterin oder Kursleiter bzw. Schulungsfirma. */
+  instructor: string;
+  /** Teilnehmende, ein Name pro Zeile. */
+  participants: string;
+  /** Behandelte Themen im Klartext. */
+  topics: string;
+  propertyId: string;
+  /** Naechster geplanter Termin, falls wiederkehrend. */
+  nextDate: string;
 }
 
 export type EntityOf<K extends CollectionKey> = CollectionMap[K];

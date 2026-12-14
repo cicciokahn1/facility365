@@ -600,7 +600,6 @@ export const FIRE_TYPE_OPTIONS: SelectOption[] = [
   option("extinguishingWater", "fire.type.extinguishingWater"),
   option("signage", "fire.type.signage"),
   option("firing", "fire.type.firing"),
-  option("training", "fire.type.training"),
   option("custom", "fire.type.custom"),
 ];
 
@@ -943,6 +942,16 @@ export const WARRANTY_TYPE_OPTIONS: SelectOption[] = [
 ];
 
 /** Einheit eines Zaehlerstands. */
+/** Art einer Schulung. */
+export const TRAINING_KIND_OPTIONS: SelectOption[] = [
+  option("fire", "training.kind.fire"),
+  option("firstaid", "training.kind.firstaid"),
+  option("safety", "training.kind.safety"),
+  option("hygiene", "training.kind.hygiene"),
+  option("machinery", "training.kind.machinery"),
+  option("other", "training.kind.other"),
+];
+
 export const METER_UNIT_OPTIONS: SelectOption[] = [
   option("kwh", "meter.unit.kwh"),
   option("m3", "meter.unit.m3"),

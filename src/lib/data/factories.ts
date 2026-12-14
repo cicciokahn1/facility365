@@ -63,6 +63,7 @@ import {
   PestCase,
   Absence,
   Warranty,
+  Training,
   MeterReading,
 } from "@/lib/types";
 
@@ -138,6 +139,7 @@ export const NUMBER_PREFIX: Record<CollectionKey, string> = {
   pests: "UN",
   absences: "AB",
   warranties: "GA",
+  trainings: "SU",
   meterreadings: "ZS",
 };
 
@@ -519,8 +521,6 @@ export const emptyFireCheck = (): Omit<FireCheck, "id" | "number"> => ({
   efficiency: 0,
   measurements: "",
   defects: "",
-  participants: "",
-  topics: "",
   measures: "",
   dueDate: "",
   interval: "annual",
@@ -1158,6 +1158,18 @@ export const emptyWarranty = (): Omit<Warranty, "id" | "number"> => ({
   endAt: "",
 });
 
+export const emptyTraining = (): Omit<Training, "id" | "number"> => ({
+  ...base(),
+  title: "",
+  kind: "fire",
+  date: new Date().toISOString().slice(0, 10),
+  instructor: "",
+  participants: "",
+  topics: "",
+  propertyId: "",
+  nextDate: "",
+});
+
 export const emptyMeterReading = (): Omit<MeterReading, "id" | "number"> => ({
   ...base(),
   meterType: "electricity",
@@ -1225,6 +1237,7 @@ const FACTORIES = {
   pests: emptyPestCase,
   absences: emptyAbsence,
   warranties: emptyWarranty,
+  trainings: emptyTraining,
   meterreadings: emptyMeterReading,
 } as const;
 
