@@ -48,7 +48,8 @@ export interface InputField extends FieldBase {
     | "date"
     | "month"
     | "email"
-    | "tel";
+    | "tel"
+    | "participants";
 }
 
 export interface SelectField extends FieldBase {

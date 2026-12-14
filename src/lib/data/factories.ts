@@ -1164,7 +1164,7 @@ export const emptyTraining = (): Omit<Training, "id" | "number"> => ({
   kind: "fire",
   date: new Date().toISOString().slice(0, 10),
   instructor: "",
-  participants: "",
+  participantRows: [],
   topics: "",
   propertyId: "",
   nextDate: "",

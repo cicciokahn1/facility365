@@ -3650,14 +3650,14 @@ const trainingsConfig: ModuleConfig<"trainings"> = {
     { kind: "select", name: "kind", labelKey: "training.kind", options: TRAINING_KIND_OPTIONS, filter: true },
     { kind: "date", name: "date", labelKey: "training.date", required: true },
     text("instructor", "training.instructor"),
-    { kind: "textarea", name: "participants", labelKey: "training.participants", span: 2 },
+    { kind: "participants", name: "participantRows", labelKey: "training.participants", span: 2 },
     { kind: "textarea", name: "topics", labelKey: "training.topics", span: 2 },
     { kind: "relation", name: "propertyId", labelKey: "module.properties.singular", collection: "properties", filter: true },
     { kind: "date", name: "nextDate", labelKey: "training.nextDate" },
     { kind: "textarea", name: "notes", labelKey: "common.notes", span: 2, advanced: true },
   ],
   searchOf: (entry) =>
-    [entry.number, entry.title, entry.instructor, entry.participants, entry.topics].filter(Boolean).join(" "),
+    [entry.number, entry.title, entry.instructor, ...(entry.participantRows ?? []).map((row) => row.name), entry.topics].filter(Boolean).join(" "),
 };
 
 export const MODULE_CONFIGS: { [K in CollectionKey]: ModuleConfig<K> } = {

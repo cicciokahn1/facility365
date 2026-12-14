@@ -8,7 +8,7 @@
  */
 import { useMemo, useRef, useState } from "react";
 
-import { Download, Trash2, Upload } from "lucide-react";
+import { Download, Plus, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { RelationSelect } from "@/components/module/relation-select";
@@ -318,6 +318,80 @@ function FieldControl({
           onChange={(event) => onChange(event.target.value)}
         />
       );
+    case "participants": {
+      const rows = Array.isArray(raw)
+        ? (raw as { name?: string; detail?: string }[]).map((row) => ({
+            name: row?.name ?? "",
+            detail: row?.detail ?? "",
+          }))
+        : [];
+      const setRows = (next: { name: string; detail: string }[]) => onChange(next);
+      return (
+        <div className="flex flex-col gap-2" data-testid="participants-editor">
+          {rows.length > 0 ? (
+            <div className="divide-y rounded-lg border">
+              <div className="grid grid-cols-[1fr_1fr_2.25rem] gap-2 px-2 py-1 text-xs font-medium text-muted-foreground">
+                <span>{t("training.participantName")}</span>
+                <span>{t("training.participantDetail")}</span>
+                <span />
+              </div>
+              {rows.map((row, index) => (
+                <div key={index} className="grid grid-cols-[1fr_1fr_2.25rem] items-center gap-2 px-2 py-1">
+                  <Input
+                    value={row.name}
+                    onChange={(event) =>
+                      setRows(rows.map((entry, i) => (i === index ? { ...entry, name: event.target.value } : entry)))
+                    }
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        setRows([...rows, { name: "", detail: "" }]);
+                      }
+                    }}
+                    className="h-9"
+                    data-testid={`participant-name-${index}`}
+                  />
+                  <Input
+                    value={row.detail}
+                    onChange={(event) =>
+                      setRows(rows.map((entry, i) => (i === index ? { ...entry, detail: event.target.value } : entry)))
+                    }
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter") {
+                        event.preventDefault();
+                        setRows([...rows, { name: "", detail: "" }]);
+                      }
+                    }}
+                    className="h-9"
+                    data-testid={`participant-detail-${index}`}
+                  />
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="ghost"
+                    aria-label={t("action.delete")}
+                    onClick={() => setRows(rows.filter((_, i) => i !== index))}
+                  >
+                    <Trash2 className="size-4 text-destructive" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          ) : null}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="self-start"
+            onClick={() => setRows([...rows, { name: "", detail: "" }])}
+            data-testid="participant-add"
+          >
+            <Plus className="size-4" aria-hidden />
+            {t("training.addParticipant")}
+          </Button>
+        </div>
+      );
+    }
     case "select":
       return (
         <Select value={asString(raw)} onValueChange={onChange}>

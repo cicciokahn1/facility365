@@ -2199,8 +2199,8 @@ export interface Training extends BaseEntity {
   date: string;
   /** Kursleiterin oder Kursleiter bzw. Schulungsfirma. */
   instructor: string;
-  /** Teilnehmende, ein Name pro Zeile. */
-  participants: string;
+  /** Teilnehmende als einzelne Zeilen (Name, Firma/Funktion). */
+  participantRows: { name: string; detail: string }[];
   /** Behandelte Themen im Klartext. */
   topics: string;
   propertyId: string;
