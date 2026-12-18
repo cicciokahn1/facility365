@@ -192,17 +192,17 @@ export const PACKAGE_PRICES: Partial<
   Record<Exclude<IndustryPackage, ''>, PackagePrice>
 > = {
   /** Einstiegspaket fuer einzelne Hauswarte und kleine Betriebe. */
-  starter: { currency: 'CHF', yearly: 1690 },
-  property: { currency: 'CHF', yearly: 5860 },
-  industry: { currency: 'CHF', yearly: 7560 },
-  care: { currency: 'CHF', yearly: 8420 },
+  starter: { currency: 'CHF', yearly: 1500 },
+  property: { currency: 'CHF', yearly: 5220 },
+  industry: { currency: 'CHF', yearly: 6730 },
+  care: { currency: 'CHF', yearly: 7490 },
   /** Legacy-Preis fuer bestehende Institution-Mandanten; nicht mehr verkauft. */
-  institution: { currency: 'CHF', yearly: 10120 },
-  public: { currency: 'CHF', yearly: 10960 },
+  institution: { currency: 'CHF', yearly: 9010 },
+  public: { currency: 'CHF', yearly: 9750 },
   /** Spitaeler: Einstiegspreis, groessere Betreiber individuell. */
-  hospital: { currency: 'CHF', yearly: 12660 },
+  hospital: { currency: 'CHF', yearly: 11270 },
   /** Komplettpaket: hoechste Stufe mit festem Preis. */
-  professional: { currency: 'CHF', yearly: 15220 },
+  professional: { currency: 'CHF', yearly: 13550 },
   /** Enterprise: Kunde stellt das Paket selbst zusammen, Preis individuell. */
   enterprise: { currency: 'CHF' },
 };
