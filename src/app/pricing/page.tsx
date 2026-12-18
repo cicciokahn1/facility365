@@ -86,6 +86,18 @@ const SELLABLE: PackageKey[] = [
   'professional',
 ];
 
+/** Auf der Preisseite gezeigte Pakete: bewusst wenige, klare Angebote.
+    Industry, Institution und Hospital bleiben im System bestehen und werden
+    bei Bedarf individuell offeriert - sie ueberladen die Seite sonst. */
+const DISPLAY_PACKAGES: PackageKey[] = [
+  'starter',
+  'property',
+  'care',
+  'public',
+  'professional',
+  'enterprise',
+];
+
 const money = (value: number | null): string =>
   value === null ? 'Auf Anfrage' : formatMoney(value);
 
@@ -234,7 +246,7 @@ export default function PricingPage() {
 
         {/* Paketkarten */}
         <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-          {CATALOG_ORDER.map((key) => {
+          {DISPLAY_PACKAGES.map((key) => {
             const pkg = PACKAGE_INFO[key];
             const selected = key === selectedPackage;
             const setup = SETUP_FEES[key];
@@ -310,7 +322,6 @@ export default function PricingPage() {
                           : formatMoney(total)}
                     </p>
                   </div>
-                  <p className="text-xs text-muted-foreground">{pkg.whyThis}</p>
                   <div className="mt-auto flex flex-col gap-2">
                     <Button
                       variant={selected ? 'default' : 'outline'}
@@ -326,6 +337,11 @@ export default function PricingPage() {
           })}
         </section>
 
+        <p className="text-center text-sm text-muted-foreground">
+          Sie betreiben eine Industrieanlage, eine Institution oder ein Spital? Für diese
+          Bereiche erstellen wir gerne ein individuelles Angebot – einfach unten anfragen.
+        </p>
+
         {/* Vergleichstabelle */}
         <Card>
           <CardHeader>
@@ -336,7 +352,7 @@ export default function PricingPage() {
               <thead className="border-b text-muted-foreground">
                 <tr>
                   <th className="px-3 py-3 font-medium">Bereich</th>
-                  {CATALOG_ORDER.map((key) => (
+                  {DISPLAY_PACKAGES.map((key) => (
                     <th key={key} className="px-3 py-3 font-medium">
                       {t(packageLabelKey(key)).replace('Facility365 ', '')}
                     </th>
@@ -348,7 +364,7 @@ export default function PricingPage() {
                   (groupKey) => (
                     <tr key={groupKey} className="border-b">
                       <td className="px-3 py-3 font-medium">{MODULE_GROUPS[groupKey].title}</td>
-                      {CATALOG_ORDER.map((key) => (
+                      {DISPLAY_PACKAGES.map((key) => (
                         <td key={key} className="px-3 py-3">
                           {PACKAGE_INFO[key].groups.includes(groupKey) ? (
                             <Check className="size-4 text-primary" aria-label="enthalten" />
@@ -376,7 +392,7 @@ export default function PricingPage() {
                     <td className="px-3 py-3 font-medium">
                       {t(moduleByKey(module).labelKey)}
                     </td>
-                    {CATALOG_ORDER.map((key) => (
+                    {DISPLAY_PACKAGES.map((key) => (
                       <td key={key} className="px-3 py-3">
                         {!disabledByPackage(key).includes(module) ? (
                           <Check className="size-4 text-primary" aria-label="enthalten" />
@@ -391,7 +407,7 @@ export default function PricingPage() {
                 ))}
                 <tr className="border-b">
                   <td className="px-3 py-3 font-medium">Monatspreis</td>
-                  {CATALOG_ORDER.map((key) => (
+                  {DISPLAY_PACKAGES.map((key) => (
                     <td key={key} className="px-3 py-3">
                       {money(monthlyPrice(key))}
                     </td>
@@ -399,7 +415,7 @@ export default function PricingPage() {
                 </tr>
                 <tr className="border-b">
                   <td className="px-3 py-3 font-medium">Jahrespreis</td>
-                  {CATALOG_ORDER.map((key) => (
+                  {DISPLAY_PACKAGES.map((key) => (
                     <td key={key} className="px-3 py-3">
                       {PACKAGE_INFO[key].priceFrom && yearlyPrice(key) !== null
                         ? `ab ${money(yearlyPrice(key))}`
@@ -409,7 +425,7 @@ export default function PricingPage() {
                 </tr>
                 <tr>
                   <td className="px-3 py-3 font-medium">Einrichtung (einmalig)</td>
-                  {CATALOG_ORDER.map((key) => (
+                  {DISPLAY_PACKAGES.map((key) => (
                     <td key={key} className="px-3 py-3">
                       {SETUP_FEES[key] === null ? 'im Angebot' : formatMoney(SETUP_FEES[key]!)}
                     </td>
