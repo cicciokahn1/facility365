@@ -86,14 +86,15 @@ const SELLABLE: PackageKey[] = [
   'professional',
 ];
 
-/** Auf der Preisseite gezeigte Pakete: bewusst wenige, klare Angebote.
-    Industry, Institution und Hospital bleiben im System bestehen und werden
-    bei Bedarf individuell offeriert - sie ueberladen die Seite sonst. */
+/** Alle Pakete in klarer Reihenfolge: vom kleinen Einstieg bis zum Baukasten. */
 const DISPLAY_PACKAGES: PackageKey[] = [
   'starter',
   'property',
+  'industry',
   'care',
+  'institution',
   'public',
+  'hospital',
   'professional',
   'enterprise',
 ];
@@ -336,11 +337,6 @@ export default function PricingPage() {
             );
           })}
         </section>
-
-        <p className="text-center text-sm text-muted-foreground">
-          Sie betreiben eine Industrieanlage, eine Institution oder ein Spital? Für diese
-          Bereiche erstellen wir gerne ein individuelles Angebot – einfach unten anfragen.
-        </p>
 
         {/* Vergleichstabelle */}
         <Card>
