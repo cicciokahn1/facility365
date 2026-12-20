@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, Circle } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { DemoDataButton } from "@/components/modules/demo-data-button";
 import { useAccess } from "@/lib/auth/scope";
 import { useCollectionItems } from "@/lib/data/store";
 import { useT } from "@/lib/i18n/provider";
@@ -44,7 +45,12 @@ export function OnboardingChecklist() {
         <CardTitle className="text-base">{t("onboarding.title")}</CardTitle>
         <p className="text-sm text-muted-foreground">{t("onboarding.hint")}</p>
       </CardHeader>
-      <CardContent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <CardContent className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-primary/40 bg-primary/5 px-3 py-2">
+          <p className="flex-1 text-sm text-muted-foreground">{t("onboarding.demo.hint")}</p>
+          <DemoDataButton />
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {visibleSteps.map((step) => {
           const done =
             collections[step.module].filter((item) => access.visible(step.module, item)).length > 0;
@@ -64,6 +70,7 @@ export function OnboardingChecklist() {
             </Link>
           );
         })}
+        </div>
       </CardContent>
     </Card>
   );
