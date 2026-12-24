@@ -10,6 +10,7 @@ import Link from 'next/link';
 import { Building2, UserPlus, QrCode, X, PlayCircle } from 'lucide-react';
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { DemoDataButton } from '@/components/modules/demo-data';
 import { useCollectionItems } from '@/lib/data/store';
 import { useT } from '@/lib/i18n/provider';
 
@@ -70,6 +71,10 @@ export function OnboardingCard() {
         </button>
       </CardHeader>
       <CardContent className="grid gap-2 sm:grid-cols-3">
+        <div className="flex flex-wrap items-center gap-3 rounded-lg border border-dashed border-primary/40 bg-primary/5 p-3 sm:col-span-3">
+          <p className="flex-1 text-sm text-muted-foreground">{t('onboarding.demo.hint')}</p>
+          <DemoDataButton />
+        </div>
         {steps.map((step, index) => {
           const Icon = step.icon;
           return (

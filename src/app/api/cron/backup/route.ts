@@ -7,9 +7,10 @@ import { createClient } from '@supabase/supabase-js';
     Cron-Geheimnis aufrufen; der Schluessel liegt ausschliesslich serverseitig. */
 
 const COLLECTIONS = [
-  'tenants', 'tenant_members', 'tenant_settings',
+  'tenants', 'memberships', 'tenant_settings', 'settings', 'invitations',
+  'offer_requests',
   'customers', 'suppliers', 'sources', 'organizations', 'sites',
-  'properties', 'buildings', 'rooms', 'plans', 'assets', 'maintenances',
+  'properties', 'buildings', 'rooms', 'assets', 'maintenances',
   'inspections', 'legionella', 'rcd', 'firechecks', 'playgroundchecks',
   'damages', 'orders', 'tickets', 'reports', 'quotes', 'invoices',
   'appointments', 'documents', 'energy', 'solarplants', 'solaryields',
@@ -74,5 +75,9 @@ export async function GET(request: Request) {
   const counts = Object.fromEntries(
     Object.entries(backup).map(([table, rows]) => [table, rows.length]),
   );
-  return NextResponse.json({ ok: true, path, counts, errors });
+  if (errors.length > 0) console.error('Backup unvollstaendig:', errors);
+  return NextResponse.json(
+    { ok: errors.length === 0, path, counts, errors },
+    { status: errors.length === 0 ? 200 : 500 },
+  );
 }

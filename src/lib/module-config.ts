@@ -495,7 +495,7 @@ const buildingsConfig: ModuleConfig<"buildings"> = {
       filter: true,
       advanced: true,
     },
-    { ...text("responsible", "common.responsible", { advanced: true }), advanced: true },
+    { ...text("responsible", "common.responsible"), advanced: true },
     { ...text("conditionNote", "renewal.reason", { span: 2 }), advanced: true },
     {
       kind: "textarea",
@@ -540,15 +540,17 @@ const roomsConfig: ModuleConfig<"rooms"> = {
       name: "sia416AreaType",
       labelKey: "area.sia416.type",
       options: SIA416_AREA_OPTIONS,
+      advanced: true,
     },
     {
       kind: "select",
       name: "din277AreaType",
       labelKey: "area.din277.type",
       options: DIN277_AREA_OPTIONS,
+      advanced: true,
     },
-    { kind: "number", name: "workplaces", labelKey: "room.workplaces" },
-    text("occupant", "room.occupant"),
+    { kind: "number", name: "workplaces", labelKey: "room.workplaces", advanced: true },
+    text("occupant", "room.occupant", { advanced: true }),
     {
       kind: "select",
       name: "conditionStatus",
@@ -993,7 +995,7 @@ const appointmentsConfig: ModuleConfig<"appointments"> = {
       collection: "properties",
       filter: true,
     },
-    text("assignee", "common.assignee", { advanced: true }),
+    text("assignee", "common.assignee"),
     {
       kind: "relation",
       name: "assigneeUserId",
@@ -1116,7 +1118,7 @@ const ordersConfig: ModuleConfig<"orders"> = {
       collection: "suppliers",
       filter: true,
     },
-    text("assignee", "common.assignee"),
+    text("assignee", "common.assignee", { advanced: true }),
     {
       kind: "relation",
       name: "assigneeUserId",
@@ -2545,7 +2547,7 @@ const damagesConfig: ModuleConfig<"damages"> = {
       collection: "users",
       filter: true,
     },
-    text("assigneeTeam", "user.team"),
+    text("assigneeTeam", "user.team", { advanced: true }),
     { kind: "money", name: "estimatedCost", labelKey: "common.amount", advanced: true },
     { kind: "switch", name: "insuranceCase", labelKey: "common.type", advanced: true },
     {

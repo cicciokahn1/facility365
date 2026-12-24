@@ -100,7 +100,7 @@ function FormBody({
   const visibleFields =
     showAllFields
       ? availableFields
-      : simpleFields.length <= 5
+      : simpleFields.length <= 5 || fields.some((field) => field.advanced)
         ? simpleFields
         : simpleFields.filter((field, index) => field.required || index < 5);
 
