@@ -1295,13 +1295,15 @@ const legionellaConfig: ModuleConfig<"legionella"> = {
         withNextDate({ ...values, interval: value }),
     },
     { kind: "date", name: "nextDate", labelKey: "legionella.nextControl" },
-    text("responsible", "common.responsible"),
+    text("responsible", "common.responsible", { advanced: true }),
+
     { kind: "number", name: "hotTemp", labelKey: "legionella.hotTemp" },
     { kind: "number", name: "coldTemp", labelKey: "legionella.coldTemp" },
     { kind: "number", name: "cfu", labelKey: "legionella.cfu" },
     {
       kind: "textarea",
       name: "measures",
+      advanced: true,
       labelKey: "legionella.measures",
       span: 2,
     },
@@ -1329,6 +1331,7 @@ const rcdConfig: ModuleConfig<"rcd"> = {
     {
       kind: "select",
       name: "status",
+      advanced: true,
       labelKey: "common.status",
       options: RCD_STATUS_OPTIONS,
       filter: true,
@@ -1359,10 +1362,12 @@ const rcdConfig: ModuleConfig<"rcd"> = {
     {
       kind: "relation",
       name: "assetId",
+      advanced: true,
       labelKey: "module.assets.singular",
       collection: "assets",
     },
-    text("distribution", "rcd.distribution"),
+    text("distribution", "rcd.distribution", { advanced: true }),
+
     text("device", "rcd.device"),
     {
       kind: "date",
@@ -1370,7 +1375,8 @@ const rcdConfig: ModuleConfig<"rcd"> = {
       labelKey: "rcd.testDate",
       applyChange: (value, values) => withNextDate({ ...values, date: value }),
     },
-    text("tester", "rcd.tester"),
+    text("tester", "rcd.tester", { advanced: true }),
+
     {
       kind: "select",
       name: "interval",
@@ -1415,6 +1421,7 @@ const inspectionsConfig: ModuleConfig<"inspections"> = {
     {
       kind: "select",
       name: "status",
+      advanced: true,
       labelKey: "common.status",
       options: RCD_STATUS_OPTIONS,
       filter: true,
@@ -1445,6 +1452,7 @@ const inspectionsConfig: ModuleConfig<"inspections"> = {
     {
       kind: "relation",
       name: "roomId",
+      advanced: true,
       labelKey: "module.rooms.singular",
       collection: "rooms",
       parentValueField: "buildingId",
@@ -1483,6 +1491,7 @@ const inspectionsConfig: ModuleConfig<"inspections"> = {
     {
       kind: "select",
       name: "assetKind",
+      advanced: true,
       labelKey: "inspection.assetKind",
       options: ASSET_KIND_OPTIONS,
       visibleWhen: (values) => values.type === "asset",
@@ -1496,12 +1505,16 @@ const inspectionsConfig: ModuleConfig<"inspections"> = {
       labelKey: "rcd.testDate",
       applyChange: (value, values) => withNextDate({ ...values, date: value }),
     },
-    text("tester", "rcd.tester"),
-    text("legalBasis", "operator.legalBasis"),
-    text("dutyCategory", "operator.dutyCategory"),
+    text("tester", "rcd.tester", { advanced: true }),
+
+    text("legalBasis", "operator.legalBasis", { advanced: true }),
+
+    text("dutyCategory", "operator.dutyCategory", { advanced: true }),
+
     {
       kind: "relation",
       name: "supplierId",
+      advanced: true,
       labelKey: "module.suppliers.singular",
       collection: "suppliers",
     },
@@ -1518,12 +1531,14 @@ const inspectionsConfig: ModuleConfig<"inspections"> = {
     {
       kind: "relation",
       name: "assigneeUserId",
+      advanced: true,
       labelKey: "user.assignee",
       collection: "users",
     },
     {
       kind: "textarea",
       name: "measures",
+      advanced: true,
       labelKey: "legionella.measures",
       span: 2,
     },
@@ -1577,6 +1592,7 @@ const playgroundChecksConfig: ModuleConfig<"playgroundchecks"> = {
     {
       kind: "select",
       name: "status",
+      advanced: true,
       labelKey: "common.status",
       options: RCD_STATUS_OPTIONS,
       filter: true,
@@ -1605,7 +1621,8 @@ const playgroundChecksConfig: ModuleConfig<"playgroundchecks"> = {
       applyChange: (value, values) =>
         withPlaygroundNextDate({ ...values, date: value }),
     },
-    text("inspector", "playground.inspector"),
+    text("inspector", "playground.inspector", { advanced: true }),
+
     {
       kind: "select",
       name: "condition",
@@ -1616,6 +1633,7 @@ const playgroundChecksConfig: ModuleConfig<"playgroundchecks"> = {
     {
       kind: "relation",
       name: "supplierId",
+      advanced: true,
       labelKey: "module.suppliers.singular",
       collection: "suppliers",
     },
@@ -1632,6 +1650,7 @@ const playgroundChecksConfig: ModuleConfig<"playgroundchecks"> = {
     {
       kind: "relation",
       name: "assigneeUserId",
+      advanced: true,
       labelKey: "user.assignee",
       collection: "users",
     },
@@ -1709,6 +1728,7 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
     {
       kind: "select",
       name: "status",
+      advanced: true,
       labelKey: "common.status",
       options: RCD_STATUS_OPTIONS,
       filter: true,
@@ -1732,15 +1752,18 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
     {
       kind: "relation",
       name: "roomId",
+      advanced: true,
       labelKey: "module.rooms.singular",
       collection: "rooms",
       parentValueField: "buildingId",
       parentKey: "buildingId",
     },
-    text("area", "fire.area"),
+    text("area", "fire.area", { advanced: true }),
+
     {
       kind: "relation",
       name: "assetId",
+      advanced: true,
       labelKey: "module.assets.singular",
       collection: "assets",
     },
@@ -1750,6 +1773,7 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
     {
       kind: "select",
       name: "fuel",
+      advanced: true,
       labelKey: "firing.fuel",
       options: FIRING_FUEL_OPTIONS,
       visibleWhen: (values) => values.type === "firing",
@@ -1760,6 +1784,7 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
     {
       kind: "select",
       name: "firingScope",
+      advanced: true,
       labelKey: "firing.scope",
       options: FIRING_SCOPE_OPTIONS,
       visibleWhen: (values) => values.type === "firing",
@@ -1767,30 +1792,35 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
     {
       kind: "number",
       name: "coValue",
+      advanced: true,
       labelKey: "firing.co",
       visibleWhen: (values) => values.type === "firing",
     },
     {
       kind: "number",
       name: "sootNumber",
+      advanced: true,
       labelKey: "firing.soot",
       visibleWhen: (values) => values.type === "firing",
     },
     {
       kind: "number",
       name: "exhaustTemperature",
+      advanced: true,
       labelKey: "firing.exhaust",
       visibleWhen: (values) => values.type === "firing",
     },
     {
       kind: "number",
       name: "efficiency",
+      advanced: true,
       labelKey: "firing.efficiency",
       visibleWhen: (values) => values.type === "firing",
     },
     {
       kind: "textarea",
       name: "measurements",
+      advanced: true,
       labelKey: "firing.measurements",
       span: 2,
       visibleWhen: (values) => values.type === "firing",
@@ -1802,7 +1832,8 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
       applyChange: (value, values) =>
         withFireNextDate({ ...values, date: value }),
     },
-    text("inspector", "fire.inspector"),
+    text("inspector", "fire.inspector", { advanced: true }),
+
     {
       kind: "select",
       name: "condition",
@@ -1813,6 +1844,7 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
     {
       kind: "relation",
       name: "supplierId",
+      advanced: true,
       labelKey: "module.suppliers.singular",
       collection: "suppliers",
     },
@@ -1829,10 +1861,11 @@ const fireChecksConfig: ModuleConfig<"firechecks"> = {
     {
       kind: "relation",
       name: "assigneeUserId",
+      advanced: true,
       labelKey: "fire.responsible",
       collection: "users",
     },
-    { kind: "date", name: "dueDate", labelKey: "fire.dueDate" },
+    { kind: "date", name: "dueDate", labelKey: "fire.dueDate" , advanced: true },
     { kind: "textarea", name: "defects", labelKey: "fire.defects", span: 2 },
     {
       kind: "textarea",
