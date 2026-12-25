@@ -7113,6 +7113,11 @@ export const dictionary = {
     it: "Nessun accesso alla fotocamera – verificare i permessi.",
     en: "No camera access – check the permission.",
   },
+  "scanner.actionInspection": { de: "Kontrolle erfassen", fr: "Saisir un contrôle", it: "Registra controllo", en: "Record inspection" },
+  "scanner.actionMaintenance": { de: "Wartung erfassen", fr: "Saisir une maintenance", it: "Registra manutenzione", en: "Record maintenance" },
+  "scanner.actionDamage": { de: "Schaden melden", fr: "Signaler un dommage", it: "Segnala danno", en: "Report damage" },
+  "scanner.actionOpen": { de: "Anlage öffnen", fr: "Ouvrir l'installation", it: "Apri impianto", en: "Open asset" },
+  "scanner.whatNext": { de: "Was möchten Sie tun?", fr: "Que souhaitez-vous faire ?", it: "Cosa vuoi fare?", en: "What would you like to do?" },
   "scanner.noMatch": {
     de: "Kein passender Datensatz gefunden.",
     fr: "Aucun enregistrement correspondant.",
