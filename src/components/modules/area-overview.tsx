@@ -9,7 +9,7 @@
  */
 import { useMemo } from 'react';
 import Link from 'next/link';
-import { ChevronRight, LayoutGrid, Ruler, Users } from 'lucide-react';
+import { ChevronRight, LayoutGrid, Ruler } from 'lucide-react';
 
 import { EmptyState } from '@/components/common/empty-state';
 import { useCollectionItems } from '@/lib/data/store';
@@ -37,7 +37,6 @@ const bucketsOf = (
     const bucket = map.get(key) ?? { key, label, rooms: 0, area: 0, workplaces: 0 };
     bucket.rooms += 1;
     bucket.area = Math.round((bucket.area + (room.area ?? 0)) * 100) / 100;
-    bucket.workplaces += room.workplaces ?? 0;
     map.set(key, bucket);
   });
   return [...map.values()].sort((a, b) => b.area - a.area);
@@ -76,11 +75,6 @@ const Table = ({ title, buckets }: { title: string; buckets: Bucket[] }) => {
             <span className="text-muted-foreground">
               {bucket.rooms} {t('module.rooms')}
             </span>
-            {bucket.workplaces > 0 ? (
-              <span className="text-muted-foreground">
-                {bucket.workplaces} {t('room.workplaces')}
-              </span>
-            ) : null}
             <span className="w-24 text-right tabular-nums">{bucket.area} m²</span>
           </li>
         ))}
@@ -120,33 +114,10 @@ export function AreaOverview({
       rooms: own,
       buildingArea: sum(scope.map((building) => building.area ?? 0)),
       roomArea: sum(own.map((room) => room.area ?? 0)),
-      workplaces: own.reduce((total, room) => total + (room.workplaces ?? 0), 0),
       byFloor: bucketsOf(own, floorName),
       byType: bucketsOf(own, (room) => ({
         key: room.type || 'none',
         label: room.type || t('area.noType'),
-      })),
-      bySia416: bucketsOf(own, (room) => ({
-        key: room.sia416AreaType || 'none',
-        label: room.sia416AreaType
-          ? t(`area.sia416.${room.sia416AreaType.toLowerCase()}` as Parameters<typeof t>[0])
-          : t('area.noType'),
-      })),
-      byDin277: bucketsOf(own, (room) => ({
-        key: room.din277AreaType || 'none',
-        label: room.din277AreaType
-          ? t(`area.din277.${room.din277AreaType.toLowerCase()}` as Parameters<typeof t>[0])
-          : t('area.noType'),
-      })),
-      energyReferenceArea: sum(
-        scope.flatMap((building) =>
-          building.floors.map((floor) => floor.energyReferenceArea ?? 0),
-        ),
-      ),
-      energyByBuilding: scope.map((building) => ({
-        id: building.id,
-        name: building.name,
-        area: sum(building.floors.map((floor) => floor.energyReferenceArea ?? 0)),
       })),
       missing: own.filter((room) => !room.area),
     };
@@ -170,33 +141,10 @@ export function AreaOverview({
           label={t('module.rooms')}
           value={String(data.rooms.length)}
         />
-        <Metric
-          icon={Users}
-          label={t('room.workplaces')}
-          value={String(data.workplaces)}
-        />
       </div>
 
       <Table title={t('area.byFloor')} buckets={data.byFloor} />
       <Table title={t('area.byType')} buckets={data.byType} />
-      <Table title={t('area.sia416.type')} buckets={data.bySia416} />
-      <Table title={t('area.din277.type')} buckets={data.byDin277} />
-      <Metric
-        icon={Ruler}
-        label={t('area.energyReferenceArea')}
-        value={`${data.energyReferenceArea} m²`}
-      />
-      <section className="flex flex-col gap-2">
-        <h3 className="text-xs font-semibold text-muted-foreground">{t('area.energyByBuilding')}</h3>
-        <ul className="divide-y rounded-xl border bg-card text-sm">
-          {data.energyByBuilding.map((building) => (
-            <li key={building.id} className="flex items-center justify-between gap-3 p-3">
-              <span>{building.name}</span>
-              <span className="tabular-nums">{building.area} m²</span>
-            </li>
-          ))}
-        </ul>
-      </section>
 
       {data.missing.length > 0 ? (
         <section className="flex flex-col gap-2">
