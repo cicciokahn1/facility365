@@ -277,8 +277,12 @@ export function DataProvider({ children }: { children: React.ReactNode }) {
         );
       };
       try {
-        await ensureTestData(`${scope}:technical-assets-v3`, repository).catch(() => undefined);
-        await ensureModuleExamples(`${scope}:v4`, repository).catch(() => undefined);
+        /** Automatische Testdaten nur im Geraetemodus: bei angemeldeten
+         *  Konten duerfen keine Beispiel-Rechnungen im echten Bestand landen. */
+        if (scope === "local") {
+          await ensureTestData(`${scope}:technical-assets-v3`, repository).catch(() => undefined);
+          await ensureModuleExamples(`${scope}:v4`, repository).catch(() => undefined);
+        }
         await read(CORE_COLLECTIONS);
       } catch (error) {
         if (!cancelled)
