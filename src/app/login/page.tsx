@@ -106,7 +106,7 @@ function LoginForm() {
   }
 
   return (
-    <Card className="w-full max-w-sm rounded-2xl border-0 shadow-xl ring-1 ring-black/5" data-testid="login-card">
+    <Card className="w-full max-w-sm shadow-lg" data-testid="login-card">
       <CardHeader>
         <CardTitle>
           {mode === "signIn"
@@ -251,28 +251,30 @@ export default function LoginPage() {
       {/* Marken-Panel: nur auf grossen Bildschirmen sichtbar. */}
       <BrandPanel />
 
-      <div className="relative flex flex-1 flex-col items-center justify-center gap-5 overflow-hidden p-4 sm:p-8">
+      <div className="relative flex flex-1 flex-col items-center justify-center gap-8 overflow-hidden p-4 sm:p-8">
+        {/* Dunkelblauer Farbbalken in Markenfarbe ganz oben. */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-1.5 bg-primary" />
         {/* Dezenter Hintergrund: auf Mobil sichtbar, auf Desktop vom Marken-Panel abgedeckt. */}
         <div
           aria-hidden
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-primary/15 via-primary/5 to-transparent lg:hidden"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-primary/25 via-primary/10 to-transparent lg:hidden"
         />
         <div
           aria-hidden
-          className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl lg:hidden"
+          className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-primary/20 blur-3xl lg:hidden"
         />
         {/* Kompaktes Branding auf kleinen Bildschirmen. */}
-        <div className="relative flex flex-col items-center gap-1 text-center lg:hidden">
+        <div className="relative flex flex-col items-center gap-2 text-center lg:hidden">
           {/* eslint-disable-next-line @next/next/no-img-element -- statische Marke ohne Groessenwechsel */}
           <img
             src={BRAND_LOGO_SRC}
             alt="Facility365"
             data-testid="login-logo"
-            className="h-20 w-auto max-w-[230px] rounded-2xl object-contain drop-shadow-sm dark:bg-white/95 dark:p-2"
+            className="h-16 w-auto max-w-[220px] rounded object-contain drop-shadow-sm dark:bg-white/95 dark:p-2"
           />
-          <h1 className="mt-1 text-xl font-bold text-primary">
-            {t("auth.heroTitle")}
-          </h1>
+          <p className="text-xs font-semibold uppercase tracking-widest text-primary">
+            Facility Management einfach gemacht
+          </p>
         </div>
 
         <LanguagePicker />
@@ -283,24 +285,17 @@ export default function LoginPage() {
           </Suspense>
         </div>
 
-        {/* Kurze Staerken unter der Karte: nur auf kleinen Bildschirmen,
-            auf grossen stehen sie im Marken-Panel. */}
-        <ul className="relative flex w-full max-w-sm flex-col gap-2 lg:hidden">
+        <div className="relative flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-muted-foreground lg:hidden">
           {[
-            { icon: Sparkles, text: t("auth.heroReinigung") },
-            { icon: ShieldAlert, text: t("auth.heroPikett") },
-          ].map(({ icon: Icon, text }) => (
-            <li
-              key={text}
-              className="flex items-center gap-3 rounded-xl bg-white/70 px-4 py-2.5 text-sm text-foreground shadow-sm ring-1 ring-black/5 backdrop-blur dark:bg-card/70"
-            >
-              <span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                <Icon className="size-3.5" aria-hidden />
-              </span>
+            t("auth.heroReinigung"),
+            t("auth.heroPikett"),
+          ].map((text) => (
+            <span key={text} className="flex items-center gap-1.5">
+              <span aria-hidden className="size-1.5 rounded-full bg-action" />
               {text}
-            </li>
+            </span>
           ))}
-        </ul>
+        </div>
 
         <p className="relative text-xs text-muted-foreground">
           © {new Date().getFullYear()} Facility365

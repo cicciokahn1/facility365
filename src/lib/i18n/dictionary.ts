@@ -7081,6 +7081,9 @@ export const dictionary = {
     it: "Riduci",
     en: "Zoom out",
   },
+  "plan.loading": { de: "Plan wird geladen …", fr: "Chargement du plan …", it: "Caricamento planimetria …", en: "Loading plan …" },
+  "plan.pagePrev": { de: "Vorherige Seite", fr: "Page précédente", it: "Pagina precedente", en: "Previous page" },
+  "plan.pageNext": { de: "Nächste Seite", fr: "Page suivante", it: "Pagina successiva", en: "Next page" },
   "plan.previewUnavailable": {
     de: "Vorschau nicht möglich – Datei herunterladen.",
     fr: "Aperçu impossible – télécharger le fichier.",

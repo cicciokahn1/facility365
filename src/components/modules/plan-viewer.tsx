@@ -37,6 +37,77 @@ import { newId } from '@/lib/utils/id';
 
 const ZOOM_STEPS = [1, 1.5, 2, 3, 4];
 
+/** Einmalige pdfjs-Einrichtung und Seitenbilder aus einer PDF-Data-URL. */
+const pdfDataToBytes = (dataUrl: string): Uint8Array => {
+  const base64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes;
+};
+
+interface PdfRender {
+  pageCount: number;
+  renderPage: (page: number) => Promise<string>;
+}
+
+const pdfCache = new Map<string, Promise<PdfRender>>();
+
+const loadPdf = (dataUrl: string): Promise<PdfRender> => {
+  const cached = pdfCache.get(dataUrl);
+  if (cached) return cached;
+  const task = (async (): Promise<PdfRender> => {
+    const pdfjs = await import('pdfjs-dist');
+    pdfjs.GlobalWorkerOptions.workerSrc = '/pdf.worker.min.mjs';
+    const document_ = await pdfjs.getDocument({ data: pdfDataToBytes(dataUrl) }).promise;
+    return {
+      pageCount: document_.numPages,
+      renderPage: async (pageNumber: number) => {
+        const page = await document_.getPage(pageNumber);
+        const viewport = page.getViewport({ scale: 2 });
+        const canvas = window.document.createElement('canvas');
+        canvas.width = viewport.width;
+        canvas.height = viewport.height;
+        const context = canvas.getContext('2d');
+        if (!context) return '';
+        await page.render({ canvasContext: context, viewport }).promise;
+        return canvas.toDataURL('image/png');
+      },
+    };
+  })();
+  pdfCache.set(dataUrl, task);
+  return task;
+};
+
+/** Erste PDF-Seite als Bild, damit Zoom und Marker wie bei Bildplaenen laufen. */
+function usePdfPage(version: PlanVersion | undefined, pdf: boolean, pageNumber: number) {
+  const [state, setState] = useState<{ image: string; pageCount: number; error: boolean }>({
+    image: '',
+    pageCount: 1,
+    error: false,
+  });
+  useEffect(() => {
+    if (!pdf || !version) return;
+    let cancelled = false;
+    setState((current) => ({ ...current, image: '', error: false }));
+    loadPdf(version.url)
+      .then(async (render) => {
+        const page = Math.min(pageNumber, render.pageCount);
+        const image = await render.renderPage(page);
+        if (!cancelled) setState({ image, pageCount: render.pageCount, error: !image });
+      })
+      .catch(() => {
+        if (!cancelled) setState({ image: '', pageCount: 1, error: true });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [pdf, version, pageNumber]);
+  return state;
+}
+
+
+
 export const currentVersionOf = (plan: Plan): PlanVersion | undefined =>
   plan.versions.find((version) => version.id === plan.currentVersionId) ??
   plan.versions[plan.versions.length - 1];
@@ -81,10 +152,14 @@ export function PlanViewer({
   const [movingId, setMovingId] = useState('');
   const version = currentVersionOf(plan);
   const pdf = version ? isPdf(version.mimeType, version.fileName) : false;
+  const [pdfPage, setPdfPage] = useState(1);
+  const pdfRender = usePdfPage(version, pdf, pdfPage);
+  /** PDF-Plaene zeigen das gerenderte Seitenbild, Bildplaene ihr Bild direkt. */
+  const planImage = pdf ? pdfRender.image : version?.url || '';
 
   const blobUrl = useMemo(
-    () => (version && pdf ? dataUrlToBlobUrl(version.url, version.mimeType) : null),
-    [version, pdf],
+    () => (version && pdf && pdfRender.error ? dataUrlToBlobUrl(version.url, version.mimeType) : null),
+    [version, pdf, pdfRender.error],
   );
 
   useEffect(() => () => {
@@ -197,16 +272,10 @@ export function PlanViewer({
     const heading = document.createElement('h1');
     heading.textContent = plan.title;
     document.body.appendChild(heading);
-    if (pdf) {
-      const frame = document.createElement('iframe');
-      frame.src = version.url;
-      document.body.appendChild(frame);
-    } else {
-      const image = document.createElement('img');
-      image.src = version.url;
-      image.alt = plan.title;
-      document.body.appendChild(image);
-    }
+    const image = document.createElement('img');
+    image.src = pdf && pdfRender.image ? pdfRender.image : version.url;
+    image.alt = plan.title;
+    document.body.appendChild(image);
     if (plan.markers.length > 0) {
       const list = document.createElement('ul');
       plan.markers.forEach((marker) => {
@@ -289,8 +358,7 @@ export function PlanViewer({
             </Select>
           ) : null}
 
-          {!pdf ? (
-            <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1">
               <Button
                 size="icon"
                 variant="outline"
@@ -338,6 +406,32 @@ export function PlanViewer({
                 setMarkerMode((value) => value === 'measure' ? false : 'measure');
               }}>{t('plan.measure')}</Button>
             </div>
+
+          {pdf && pdfRender.pageCount > 1 ? (
+            <div className="flex items-center gap-1">
+              <Button
+                size="icon"
+                variant="outline"
+                aria-label={t('plan.pagePrev')}
+                disabled={pdfPage <= 1}
+                onClick={() => setPdfPage((page) => Math.max(1, page - 1))}
+              >
+                <Minus className="size-4" />
+              </Button>
+              <span className="w-14 text-center text-sm tabular-nums">
+                {pdfPage} / {pdfRender.pageCount}
+              </span>
+              <Button
+                size="icon"
+                variant="outline"
+                aria-label={t('plan.pageNext')}
+                data-testid="plan-page-next"
+                disabled={pdfPage >= pdfRender.pageCount}
+                onClick={() => setPdfPage((page) => Math.min(pdfRender.pageCount, page + 1))}
+              >
+                <Plus className="size-4" />
+              </Button>
+            </div>
           ) : null}
 
           <Button
@@ -363,11 +457,13 @@ export function PlanViewer({
         </div>
 
         <div className="max-h-[70dvh] overflow-auto rounded-lg border bg-muted/40">
-          {pdf ? (
+          {pdf && !pdfRender.image ? (
             blobUrl ? (
               <iframe src={blobUrl} title={plan.title} className="h-[70dvh] w-full" />
             ) : (
-              <p className="p-6 text-sm text-muted-foreground">{t('plan.previewUnavailable')}</p>
+              <p className="p-6 text-sm text-muted-foreground">
+                {pdfRender.error ? t('plan.previewUnavailable') : t('plan.loading')}
+              </p>
             )
           ) : (
             <div
@@ -377,7 +473,7 @@ export function PlanViewer({
               data-testid="plan-canvas"
             >
               {/* eslint-disable-next-line @next/next/no-img-element -- Plan liegt als Data-URL vor */}
-              <img src={version.url} alt={plan.title} className="w-full select-none" />
+              <img src={planImage} alt={plan.title} className="w-full select-none" />
               {plan.markers
                 .filter(
                   (marker) =>
