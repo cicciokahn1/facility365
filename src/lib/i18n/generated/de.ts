@@ -1572,6 +1572,7 @@ export const table: Record<string, string> = {
   "auth.checkMail": "E-Mail gesendet – bitte Posteingang prüfen und das Konto über den Link aktivieren.",
   "auth.notConfigured": "Es ist kein Konto-Dienst hinterlegt; die Daten bleiben auf diesem Gerät.",
   "auth.continueLocal": "Lokal weiterarbeiten",
+  "auth.videoIntro": "So sieht die App aus – Erklärvideo (5 Minuten):",
   "auth.forgot": "Passwort vergessen?",
   "auth.heroTitle": "Facility Management einfach gemacht.",
   "auth.heroWartung": "Wartung, Rapporte und Mängel im Griff",

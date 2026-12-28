@@ -7674,6 +7674,7 @@ export const dictionary = {
     it: "Continua in locale",
     en: "Continue locally",
   },
+  "auth.videoIntro": { de: "So sieht die App aus – Erklärvideo (5 Minuten):", fr: "Voici l'application – vidéo explicative (5 minutes) :", it: "Ecco l'app – video esplicativo (5 minuti):", en: "This is what the app looks like – explainer video (5 minutes):" },
   "auth.forgot": {
     de: "Passwort vergessen?",
     fr: "Mot de passe oublié ?",

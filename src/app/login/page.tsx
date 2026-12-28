@@ -285,6 +285,22 @@ export default function LoginPage() {
           </Suspense>
         </div>
 
+        {/* Erklaervideo: kleiner Vorschaubereich, oeffnet gross. */}
+        <div className="relative w-full max-w-sm px-4 lg:max-w-md" data-testid="login-video">
+          <p className="mb-1.5 text-center text-xs font-medium text-muted-foreground">
+            {t("auth.videoIntro")}
+          </p>
+          <video
+            controls
+            preload="metadata"
+            poster="/help/video/facility365-in-2-minuten.jpg"
+            className="aspect-video w-full rounded-xl border shadow-md"
+          >
+            <source src="/help/video/facility365-in-2-minuten.mp4" type="video/mp4" />
+            <track kind="captions" srcLang="de" label="Deutsch" src="/help/video/captions/de.vtt" default />
+          </video>
+        </div>
+
         <div className="relative flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-xs text-muted-foreground lg:hidden">
           {[
             t("auth.heroReinigung"),
