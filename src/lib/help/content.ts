@@ -134,12 +134,12 @@ export const HELP_CATEGORIES: HelpCategory[] = [
       },
       {
         id: "plans",
-        title: "Gebäudepläne, Flächen und Arbeitsplätze",
+        title: "Gebäudepläne und Flächen",
         summary: "Pläne nutzen, Räume und Anlagen darauf setzen.",
         paragraphs: [
-          "Zu jedem Gebäude und jeder Liegenschaft lassen sich Pläne hinterlegen (Bild oder PDF), je Stockwerk und mit Fassungen - eine neue Fassung ersetzt die alte nicht, sondern legt sich darüber.",
-          "Auf Bildplänen können Räume und Anlagen als Markierung gesetzt, verschoben, bearbeitet und wieder entfernt werden. Ein Klick auf die Markierung führt direkt zum Raum oder zur Anlage.",
-          "Flächen werden beim Gebäude, beim Stockwerk und beim Raum erfasst; beim Raum zusätzlich die Anzahl Arbeitsplätze und die Nutzung. Der Reiter «Flächen» wertet das aus: Gesamtfläche, Fläche je Stockwerk und je Raumart, Anzahl Arbeitsplätze und fehlende Flächen.",
+          "Zu jedem Gebäude und jeder Liegenschaft lassen sich Pläne hinterlegen (Bild oder PDF), je Stockwerk und mit Fassungen - eine neue Fassung ersetzt die alte nicht, sondern legt sich darüber. Hat ein Geschäft oder eine Verwaltung ihre Pläne nur als PDF, einfach die PDF hochladen - sie wird direkt in der App angezeigt.",
+          "Auf Plänen können Räume und Anlagen als Markierung gesetzt, verschoben, bearbeitet und wieder entfernt werden - bei Bildern genauso wie bei PDF, ohne Umweg. Ein Klick auf die Markierung führt direkt zum Raum oder zur Anlage. Hat die PDF mehrere Seiten, blättert man oben mit «1/2» weiter.",
+          "Flächen werden beim Gebäude und beim Raum erfasst. Der Reiter «Flächen» zeigt die einfache Übersicht: Gebäudefläche, Raumflächen, Fläche je Stockwerk und je Raumart sowie Räume ohne Flächenangabe.",
         ],
         path: "/buildings",
         keywords: [
@@ -403,6 +403,18 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         keywords: ["mieter", "aushang", "mitteilung", "pdf", "treppenhaus", "bewohner", "ankündigung"],
       },
       {
+        id: "scan",
+        title: "QR-Rundgang: scannen und erfassen",
+        summary: "Anlage scannen - Kontrolle, Wartung oder Schaden sofort erfassen.",
+        paragraphs: [
+          "Der schnellste Weg im Gebäude: QR-Code der Anlage mit dem QR-Symbol oben in der Kopfzeile scannen. Die App erkennt die Anlage und zeigt drei grosse Auswahlknöpfe: «Kontrolle erfassen», «Wartung erfassen» oder «Schaden melden» - Liegenschaft, Gebäude, Raum und Anlage sind dabei schon eingetragen.",
+          "So wird der Rundgang zur Arbeitsweise: an die Heizung gehen, Code scannen, Kontrolle abhaken, weiter zur nächsten Anlage. Kein Suchen in Listen, kein Tippen unterwegs.",
+          "Die QR-Etiketten druckt man im Anlagenmodul über «Kartenexport» aus und bringt sie an den Anlagen an. Für Mieter und Bewohner gibt es separate Melde-QR-Codes je Liegenschaft - die landen ohne Anmeldung als Schaden in der App.",
+        ],
+        path: "/assets",
+        keywords: ["qr", "scan", "rundgang", "etikett", "kontrolle", "scan rundgang"],
+      },
+      {
         id: "walkthrough",
         title: "Rundgang und Prüfmappe",
         summary: "Kontrollgänge ohne Umwege.",
@@ -488,6 +500,16 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         ],
         path: "/buildings",
         keywords: ["gebäude", "haus", "stockwerk", "adresse", "baujahr"],
+      },
+      {
+        id: "organizations",
+        title: "Organisationen",
+        summary: "Mehrere Verwaltungen oder Kundenorganisationen in einem Konto.",
+        paragraphs: [
+          "Wer für mehrere Verwaltungen oder Eigentümer arbeitet, legt je eine Organisation an. Liegenschaften und Kunden lassen sich so zuordnen, und Auswertungen bleiben sauber getrennt.",
+        ],
+        path: "/organizations",
+        keywords: ["organisation", "verwaltung", "eigentümer", "mandant"],
       },
       {
         id: "sites",
@@ -767,6 +789,16 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         keywords: ["offerte", "angebot", "preis", "mwst", "assistent"],
       },
       {
+        id: "budgets",
+        title: "Budgets",
+        summary: "Jahresbudget je Liegenschaft oder Kostenstelle im Blick.",
+        paragraphs: [
+          "Budgets halten fest, wie viel Geld pro Jahr für Unterhalt, Reparaturen oder Projekte vorgesehen ist - je Liegenschaft oder Kostenstelle. Ausgaben aus Aufträgen und Rechnungen lassen sich dagegenhalten.",
+        ],
+        path: "/budgets",
+        keywords: ["budget", "kosten", "kostenstelle", "jahr"],
+      },
+      {
         id: "analytics",
         title: "Berichte, Auswertungen und Audit",
         summary: "Zahlen für Kunden und Leitung.",
@@ -966,7 +998,7 @@ export const HELP_CATEGORIES: HelpCategory[] = [
         keywords: ["zähler", "ablesen", "strom", "wasser", "gas", "verbrauch", "heizung"],
       },
       {
-        id: "emergency",
+        id: "emergency-folder",
         title: "Notfall-Ordner (PDF)",
         summary: "Aushang mit den wichtigsten Notfall-Kontakten.",
         paragraphs: [
@@ -1150,6 +1182,17 @@ export const HELP_CATEGORIES: HelpCategory[] = [
     title: "Benutzer und Administration",
     description: "Rollen, Rechte, Einstellungen und Papierkorb.",
     articles: [
+      {
+        id: "trainings",
+        title: "Schulungen und Unterweisungen",
+        summary: "Wer wurde wann geschult - mit Teilnehmerliste.",
+        paragraphs: [
+          "Schulungen dokumentieren alle Unterweisungen: Sicherheitsunterweisung, Leiterunterricht, Brandschutz, Einweisung neuer Mitarbeitender. Die Teilnehmenden werden mit Namen in der eigenen Tabelle eingetragen - so ist jederzeit nachweisbar, wer dabei war.",
+          "Die wichtigsten Felder stehen vorne: Titel, Art, Datum, Kursleitung und Teilnehmende. Selteneres wie die Liegenschaft oder die nächste Wiederholung steckt hinter «Mehr anzeigen».",
+        ],
+        path: "/trainings",
+        keywords: ["schulung", "unterweisung", "kurs", "teilnehmer", "sicherheitsunterweisung"],
+      },
       {
         id: "users",
         title: "Benutzer, Rollen und Rechte",
