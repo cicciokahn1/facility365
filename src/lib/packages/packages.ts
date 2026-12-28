@@ -194,10 +194,10 @@ export const PACKAGE_PRICES: Partial<
   /** Einstiegspaket fuer einzelne Hauswarte und kleine Betriebe. */
   starter: { currency: 'CHF', yearly: 1500 },
   property: { currency: 'CHF', yearly: 5220 },
-  industry: { currency: 'CHF', yearly: 6730 },
+  industry: { currency: 'CHF', yearly: 9010 },
   care: { currency: 'CHF', yearly: 7490 },
   /** Legacy-Preis fuer bestehende Institution-Mandanten; nicht mehr verkauft. */
-  institution: { currency: 'CHF', yearly: 9010 },
+  institution: { currency: 'CHF', yearly: 6730 },
   public: { currency: 'CHF', yearly: 9750 },
   /** Spitaeler: Einstiegspreis, groessere Betreiber individuell. */
   hospital: { currency: 'CHF', yearly: 11270 },
