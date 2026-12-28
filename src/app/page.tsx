@@ -167,6 +167,26 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Erklaervideo */}
+      <section className="mx-auto max-w-5xl px-4 pb-14">
+        <h2 className="text-2xl font-bold text-[#1E2A5A]">Die App in 5 Minuten erleben</h2>
+        <p className="mt-2 text-slate-600">
+          Ein kompletter Auftrag von der Meldung bis zur Rechnung – in der echten App aufgenommen.
+        </p>
+        <div className="mt-6 overflow-hidden rounded-2xl border shadow-lg">
+          <video
+            controls
+            preload="metadata"
+            poster="/help/video/facility365-in-2-minuten.jpg"
+            className="aspect-video w-full bg-black"
+            data-testid="landing-video"
+          >
+            <source src="/help/video/facility365-in-2-minuten.mp4" type="video/mp4" />
+            <track kind="captions" srcLang="de" label="Deutsch" src="/help/video/captions/de.vtt" default />
+          </video>
+        </div>
+      </section>
+
       {/* Aufruf */}
       <section className="mx-auto max-w-5xl px-4 py-16 text-center">
         <h2 className="text-2xl font-bold text-[#1E2A5A]">In 2 Minuten starten</h2>
