@@ -11,6 +11,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { Button } from '@/components/ui/button';
+import { AccountDeleteCard } from '@/components/modules/account-delete-card';
 import { DemoDataButton, DemoDataRemoveButton } from '@/components/modules/demo-data';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
@@ -717,6 +718,8 @@ function SettingsForm({ settings }: { settings: AppSettings }) {
           </ul>
         </CardContent>
       </Card>
+
+      <AccountDeleteCard />
         </>
       ) : null}
 

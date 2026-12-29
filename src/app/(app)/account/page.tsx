@@ -7,7 +7,6 @@
  * Datenuebernahme und Datenexport an einem Ort. Ohne Konto-Dienst laeuft die
  * Anwendung unveraendert lokal weiter; die Karten sagen das deutlich.
  */
-import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -31,7 +30,6 @@ import {
 import { useCompleteStore, useReloadData, useRepository } from '@/lib/data/store';
 import { useT } from '@/lib/i18n/provider';
 import { useSettings } from '@/lib/settings/provider';
-import { supabase } from '@/lib/supabase/client';
 import { USER_ROLE_OPTIONS } from '@/lib/schema';
 import { formatDateTime } from '@/lib/utils/format';
 
@@ -39,15 +37,12 @@ export default function AccountPage() {
   const t = useT();
   const auth = useAuth();
   const { settings } = useSettings();
-  const router = useRouter();
   const store = useCompleteStore();
   const repository = useRepository();
   const reload = useReloadData();
 
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
-  const [deleteEmail, setDeleteEmail] = useState('');
-  const [deleting, setDeleting] = useState(false);
   const [last, setLast] = useState<string>('');
   const [deviceCount, setDeviceCount] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -61,42 +56,6 @@ export default function AccountPage() {
     if (!auth.enabled) return;
     void deviceSnapshot().then((snapshot) => setDeviceCount(snapshotSize(snapshot)));
   }, [auth.enabled]);
-
-  const isOwner = ['orgadmin', 'superadmin'].includes(auth.membership?.role ?? '');
-
-  const deleteAccount = async () => {
-    if (deleting) return;
-    setDeleting(true);
-    try {
-      const client = await supabase();
-      const {
-        data: { session },
-      } = (await client?.auth.getSession()) ?? { data: { session: null } };
-      if (!session?.access_token) throw new Error('session');
-      const response = await fetch('/api/account/delete', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          authorization: `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({ email: deleteEmail.trim().toLowerCase() }),
-      });
-      const result = (await response.json().catch(() => null)) as {
-        ok?: boolean;
-        error?: string;
-      } | null;
-      if (!response.ok || result?.ok !== true) {
-        throw new Error(result?.error ?? `HTTP ${response.status}`);
-      }
-      toast.success(t('account.deleted'));
-      await auth.signOut();
-      router.replace('/login');
-    } catch {
-      toast.error(t('auth.errorGeneric'));
-    } finally {
-      setDeleting(false);
-    }
-  };
 
   const changePassword = async () => {
     const weak = passwordProblem(password);
@@ -341,46 +300,6 @@ export default function AccountPage() {
         </CardContent>
       </Card>
 
-      {auth.enabled && auth.user ? (
-        <Card className="border-destructive/40">
-          <CardHeader>
-            <CardTitle className="text-base text-destructive">
-              {t('account.dangerTitle')}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="flex flex-col items-start gap-3">
-            <p className="text-sm text-muted-foreground">{t('account.dangerHint')}</p>
-            {isOwner ? (
-              <>
-                <div className="flex w-full flex-col gap-1.5">
-                  <Label htmlFor="account-delete-email">{t('account.deleteConfirm')}</Label>
-                  <Input
-                    id="account-delete-email"
-                    type="email"
-                    autoComplete="off"
-                    value={deleteEmail}
-                    onChange={(event) => setDeleteEmail(event.target.value)}
-                    data-testid="account-delete-email"
-                  />
-                </div>
-                <Button
-                  variant="destructive"
-                  disabled={
-                    deleting ||
-                    deleteEmail.trim().toLowerCase() !== (auth.user.email ?? '').toLowerCase()
-                  }
-                  onClick={() => void deleteAccount()}
-                  data-testid="account-delete"
-                >
-                  {t('account.deleteButton')}
-                </Button>
-              </>
-            ) : (
-              <p className="text-sm text-muted-foreground">{t('account.deleteOwnerOnly')}</p>
-            )}
-          </CardContent>
-        </Card>
-      ) : null}
     </div>
   );
 }
