@@ -7912,6 +7912,42 @@ export const dictionary = {
     it: "Senza servizio account i dati restano su questo dispositivo.",
     en: "Without an account service the data stays on this device.",
   },
+  "account.dangerTitle": {
+    de: "Konto und Organisation löschen",
+    fr: "Supprimer le compte et l’organisation",
+    it: "Eliminare account e organizzazione",
+    en: "Delete account and organization",
+  },
+  "account.dangerHint": {
+    de: "Löscht alle Daten dieser Organisation unwiderruflich: Liegenschaften, Aufträge, Kontrollen, Dokumente und alle Benutzerkonten. Das kann nicht rückgängig gemacht werden. Lade vorher einen Datenexport herunter.",
+    fr: "Supprime définitivement toutes les données de cette organisation : immeubles, interventions, contrôles, documents et tous les comptes utilisateurs. Action irréversible. Télécharge d’abord un export des données.",
+    it: "Elimina definitivamente tutti i dati di questa organizzazione: immobili, interventi, controlli, documenti e tutti gli account utente. Azione irreversibile. Scarica prima un’esportazione dei dati.",
+    en: "Permanently deletes all data of this organization: properties, orders, inspections, documents and all user accounts. This cannot be undone. Download a data export first.",
+  },
+  "account.deleteOwnerOnly": {
+    de: "Nur die Inhaberin oder der Inhaber der Organisation kann das Konto löschen.",
+    fr: "Seul le propriétaire de l’organisation peut supprimer le compte.",
+    it: "Solo il proprietario dell’organizzazione può eliminare l’account.",
+    en: "Only the owner of the organization can delete the account.",
+  },
+  "account.deleteConfirm": {
+    de: "Zur Bestätigung deine E-Mail-Adresse eingeben",
+    fr: "Saisis ton adresse e-mail pour confirmer",
+    it: "Inserisci il tuo indirizzo e-mail per confermare",
+    en: "Enter your email address to confirm",
+  },
+  "account.deleteButton": {
+    de: "Endgültig löschen",
+    fr: "Supprimer définitivement",
+    it: "Elimina definitivamente",
+    en: "Delete permanently",
+  },
+  "account.deleted": {
+    de: "Konto gelöscht",
+    fr: "Compte supprimé",
+    it: "Account eliminato",
+    en: "Account deleted",
+  },
 
   "settings.account": {
     de: "Konto und Sicherung",
