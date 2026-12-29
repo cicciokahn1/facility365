@@ -6,7 +6,7 @@
  * Datum, danach Angaben, Text, Tabellen, Checklisten, Fotos und Unterschrift;
  * in der Fusszeile Firma, Erstellungsdatum und Seitenzahl.
  */
-import { jsPDF } from 'jspdf';
+import type { jsPDF } from 'jspdf';
 
 import { drawLogo } from '@/lib/branding/pdf-logo';
 
@@ -347,7 +347,8 @@ const drawFooters = (doc: jsPDF, data: DocumentPdfData, branding: DocumentPdfBra
   }
 };
 
-export const buildDocumentPdf = (data: DocumentPdfData, branding: DocumentPdfBranding): jsPDF => {
+export const buildDocumentPdf = async (data: DocumentPdfData, branding: DocumentPdfBranding): Promise<jsPDF> => {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   doc.setProperties({ title: `${data.kind} ${data.number}`.trim(), creator: 'Facility365' });
   let y = drawHeader(doc, data, branding);

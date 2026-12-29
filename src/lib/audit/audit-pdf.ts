@@ -5,7 +5,7 @@
  * Ampel, Nummer, Bezeichnung, Datum und Status. Dient dem Auditbericht und
  * dem Uebergabebericht.
  */
-import { jsPDF } from 'jspdf';
+import type { jsPDF } from 'jspdf';
 
 import { drawLogo } from '@/lib/branding/pdf-logo';
 
@@ -336,11 +336,12 @@ const drawFooters = (doc: jsPDF, labels: AuditPdfLabels): void => {
   }
 };
 
-export const buildAuditPdf = (
+export const buildAuditPdf = async (
   data: AuditPdfData,
   labels: AuditPdfLabels,
   branding: AuditPdfBranding,
-): jsPDF => {
+): Promise<jsPDF> => {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
   let y = drawHeader(doc, data, labels, branding);
   if (data.showSummary !== false) y = drawSummary(doc, data, labels, y);
@@ -359,10 +360,10 @@ export const buildAuditPdf = (
 export const auditPdfFileName = (data: AuditPdfData): string =>
   `${data.fileBaseName ?? 'Auditbericht'}-${data.createdAt.replace(/[^0-9]/g, '') || 'aktuell'}.pdf`;
 
-export const downloadAuditPdf = (
+export const downloadAuditPdf = async (
   data: AuditPdfData,
   labels: AuditPdfLabels,
   branding: AuditPdfBranding,
-): void => {
-  buildAuditPdf(data, labels, branding).save(auditPdfFileName(data));
+): Promise<void> => {
+  (await buildAuditPdf(data, labels, branding)).save(auditPdfFileName(data));
 };

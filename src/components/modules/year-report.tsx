@@ -157,7 +157,7 @@ export function YearReport({ property }: { property: Property }) {
       }
 
       const address = settings.companyAddress;
-      const doc = buildDocumentPdf(
+      const doc = await buildDocumentPdf(
         {
           kind: t('yearReport.kind'),
           title: property.name || property.number,

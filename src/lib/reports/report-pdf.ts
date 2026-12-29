@@ -4,7 +4,7 @@
  * Aufbau: Kopf mit Marke und Rapportnummer, Empfaenger und Objekt, ausgefuehrte
  * Arbeiten, Arbeitszeit, Material, Bemerkungen, Fotos und Unterschrift.
  */
-import { jsPDF } from 'jspdf';
+import type { jsPDF } from 'jspdf';
 
 import { drawLogo } from '@/lib/branding/pdf-logo';
 
@@ -296,11 +296,12 @@ const drawFooters = (doc: jsPDF, data: ReportPdfData): void => {
   }
 };
 
-export const buildReportPdf = (
+export const buildReportPdf = async (
   data: ReportPdfData,
   labels: ReportPdfLabels,
   branding: ReportPdfBranding,
-): jsPDF => {
+): Promise<jsPDF> => {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
   let y = drawHeader(doc, data, labels, branding);
 
@@ -381,20 +382,20 @@ export const buildReportPdf = (
 export const reportPdfFileName = (data: ReportPdfData): string =>
   `Rapport-${data.number}.pdf`;
 
-export const downloadReportPdf = (
+export const downloadReportPdf = async (
   data: ReportPdfData,
   labels: ReportPdfLabels,
   branding: ReportPdfBranding,
-): void => {
-  buildReportPdf(data, labels, branding).save(reportPdfFileName(data));
+): Promise<void> => {
+  (await buildReportPdf(data, labels, branding)).save(reportPdfFileName(data));
 };
 
-export const printReportPdf = (
+export const printReportPdf = async (
   data: ReportPdfData,
   labels: ReportPdfLabels,
   branding: ReportPdfBranding,
-): void => {
-  const doc = buildReportPdf(data, labels, branding);
+): Promise<void> => {
+  const doc = await buildReportPdf(data, labels, branding);
   doc.autoPrint();
   window.open(doc.output('bloburl'), '_blank');
 };

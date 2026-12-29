@@ -4,7 +4,7 @@
  * Aufbau: Kopf mit Marke und Nummer, Ort und Zustaendigkeit, Arbeitszeit,
  * Checkliste, Material, Bemerkungen, Kontrollen und Fotos.
  */
-import { jsPDF } from 'jspdf';
+import type { jsPDF } from 'jspdf';
 
 import { drawLogo } from '@/lib/branding/pdf-logo';
 
@@ -410,12 +410,13 @@ const drawFooters = (doc: jsPDF, data: CleaningPdfData): void => {
   }
 };
 
-export const buildCleaningPdf = (
+export const buildCleaningPdf = async (
   data: CleaningPdfData,
   labels: CleaningPdfLabels,
   branding: CleaningPdfBranding,
   format: 'a4' | 'a3' = 'a4',
-): jsPDF => {
+): Promise<jsPDF> => {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format, orientation: 'portrait' });
   let y = drawHeader(doc, data, labels, branding);
 
@@ -491,15 +492,15 @@ export const buildCleaningPdf = (
 export const cleaningPdfFileName = (data: CleaningPdfData): string =>
   `Reinigungsrapport-${data.number}.pdf`;
 
-export const downloadCleaningPdf = (
+export const downloadCleaningPdf = async (
   data: CleaningPdfData,
   labels: CleaningPdfLabels,
   branding: CleaningPdfBranding,
   format: 'a4' | 'a3' = 'a4',
-): void => {
+): Promise<void> => {
   const mobile = window.matchMedia('(pointer: coarse)').matches;
   const viewer = mobile ? window.open('about:blank', '_blank') : null;
-  const doc = buildCleaningPdf(data, labels, branding, format);
+  const doc = await buildCleaningPdf(data, labels, branding, format);
   const url = URL.createObjectURL(doc.output('blob'));
   if (mobile) {
     if (viewer) viewer.location.href = url;
@@ -517,13 +518,13 @@ export const downloadCleaningPdf = (
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-export const printCleaningPdf = (
+export const printCleaningPdf = async (
   data: CleaningPdfData,
   labels: CleaningPdfLabels,
   branding: CleaningPdfBranding,
   format: 'a4' | 'a3' = 'a4',
-): void => {
-  const doc = buildCleaningPdf(data, labels, branding, format);
+): Promise<void> => {
+  const doc = await buildCleaningPdf(data, labels, branding, format);
   doc.autoPrint();
   window.open(doc.output('bloburl'), '_blank');
 };

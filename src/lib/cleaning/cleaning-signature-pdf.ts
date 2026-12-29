@@ -5,7 +5,7 @@
  * geplanten Tage tragen eine Zeit, alle anderen Tage sind abgeschwaecht.
  * Darunter Bemerkungen, Kontrollperson und Unterschriften.
  */
-import { jsPDF } from 'jspdf';
+import type { jsPDF } from 'jspdf';
 
 import { drawLogo } from '@/lib/branding/pdf-logo';
 import type { Language } from '@/lib/i18n/dictionary';
@@ -343,13 +343,14 @@ const drawHeader = (
   return end + 3 * l.scale;
 };
 
-export const buildCleaningSignaturePdf = (
+export const buildCleaningSignaturePdf = async (
   sheet: CleaningSignatureSheet,
   labels: CleaningSignatureLabels,
   branding: CleaningSignatureBranding,
   format: CleaningSheetFormat = 'a4',
-): jsPDF => {
+): Promise<jsPDF> => {
   const l = layoutFor(format);
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format, orientation: 'landscape' });
   const entries = new Map(sheet.entries.map((entry) => [entry.date, entry]));
 
@@ -390,15 +391,15 @@ export const buildCleaningSignaturePdf = (
   return doc;
 };
 
-export const downloadCleaningSignaturePdf = (
+export const downloadCleaningSignaturePdf = async (
   sheet: CleaningSignatureSheet,
   labels: CleaningSignatureLabels,
   branding: CleaningSignatureBranding,
   format: CleaningSheetFormat = 'a4',
-): void => {
+): Promise<void> => {
   const mobile = window.matchMedia('(pointer: coarse)').matches;
   const viewer = mobile ? window.open('about:blank', '_blank') : null;
-  const doc = buildCleaningSignaturePdf(sheet, labels, branding, format);
+  const doc = await buildCleaningSignaturePdf(sheet, labels, branding, format);
   const url = URL.createObjectURL(doc.output('blob'));
   const filename = `facility365-reinigung-kontrollblatt-${sheet.title || 'liste'}-${format}.pdf`
     .replace(/[^\w.-]+/g, '-')

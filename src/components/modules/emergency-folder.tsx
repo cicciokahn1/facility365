@@ -53,7 +53,7 @@ export function EmergencyFolder({ property }: { property: Property }) {
         ];
       });
       const kind = t('emergency.title');
-      const doc = buildDocumentPdf(
+      const doc = await buildDocumentPdf(
         {
           kind,
           title: propertyLine,

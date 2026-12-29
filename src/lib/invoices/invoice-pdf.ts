@@ -4,8 +4,7 @@
  * Aufbau: Kopf mit Marke und Rechnungsnummer, Rechnungsadresse, Bezuege
  * (Kunde, Objekt, Auftrag, Rapport), Positionen, MwSt. und Gesamttotal.
  */
-import { jsPDF } from 'jspdf';
-import QRCode from 'qrcode';
+import type { jsPDF } from 'jspdf';
 
 import { drawLogo } from '@/lib/branding/pdf-logo';
 
@@ -277,6 +276,7 @@ const drawPaymentPart = async (
   data: InvoicePdfData,
   labels: InvoicePdfLabels,
 ): Promise<void> => {
+  const QRCode = (await import('qrcode')).default;
   const image = await QRCode.toDataURL(data.payment.payload, {
     margin: 0,
     width: 720,
@@ -350,12 +350,13 @@ const drawFooters = (doc: jsPDF, data: InvoicePdfData, labels: InvoicePdfLabels,
   }
 };
 
-export const buildInvoicePdf = (
+export const buildInvoicePdf = async (
   data: InvoicePdfData,
   labels: InvoicePdfLabels,
   branding: InvoicePdfBranding,
 ): Promise<jsPDF> => {
   return (async () => {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
   let y = drawHeader(doc, data, labels, branding);
 
@@ -394,22 +395,22 @@ export const buildInvoicePdf = (
 
 export const invoicePdfFileName = (data: InvoicePdfData): string => `Rechnung-${data.number}.pdf`;
 
-export const downloadInvoicePdf = (
+export const downloadInvoicePdf = async (
   data: InvoicePdfData,
   labels: InvoicePdfLabels,
   branding: InvoicePdfBranding,
 ): Promise<void> => {
-  return buildInvoicePdf(data, labels, branding).then((doc) => {
+  return await buildInvoicePdf(data, labels, branding).then((doc) => {
     doc.save(invoicePdfFileName(data));
   });
 };
 
-export const printInvoicePdf = (
+export const printInvoicePdf = async (
   data: InvoicePdfData,
   labels: InvoicePdfLabels,
   branding: InvoicePdfBranding,
 ): Promise<void> => {
-  return buildInvoicePdf(data, labels, branding).then((doc) => {
+  return await buildInvoicePdf(data, labels, branding).then((doc) => {
   doc.autoPrint();
   window.open(doc.output('bloburl'), '_blank');
   });

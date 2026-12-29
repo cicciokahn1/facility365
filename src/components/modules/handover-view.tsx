@@ -140,7 +140,7 @@ export function HandoverView() {
       return;
     }
     const { buildAuditPdf, auditPdfFileName } = await import('@/lib/audit/audit-pdf');
-    const pdf = buildAuditPdf(pdfData(), pdfLabels(), branding);
+    const pdf = await buildAuditPdf(pdfData(), pdfLabels(), branding);
     const dataUrl = pdf.output('datauristring');
     const now = new Date().toISOString();
     const fileName = auditPdfFileName(pdfData());

@@ -7,7 +7,7 @@
  * Reinigungsmittel, PSA/Sicherheit, Vorarbeit, Hauptarbeit, Schlussarbeit,
  * Blick zurück/Endkontrolle. Jeder Arbeitsschritt mit Checkbox.
  */
-import { jsPDF } from 'jspdf';
+import type { jsPDF } from 'jspdf';
 
 import { drawLogo } from '@/lib/branding/pdf-logo';
 import type { CleaningPdfBranding } from '@/lib/cleaning/cleaning-pdf';
@@ -463,12 +463,13 @@ const drawFooters = (ctx: Ctx, data: CleaningInstructionData, labels: CleaningIn
   }
 };
 
-export const buildCleaningInstructionPdf = (
+export const buildCleaningInstructionPdf = async (
   data: CleaningInstructionData,
   labels: CleaningInstructionLabels,
   branding: CleaningPdfBranding,
   format: 'a4' | 'a3' = 'a4',
-): jsPDF => {
+): Promise<jsPDF> => {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format, orientation: 'portrait' });
   const l = layoutFor(format);
   const ctx: Ctx = { doc, l, y: l.top, title: data.title, workInstruction: labels.workInstruction };
@@ -484,15 +485,15 @@ export const buildCleaningInstructionPdf = (
   return doc;
 };
 
-export const downloadCleaningInstructionPdf = (
+export const downloadCleaningInstructionPdf = async (
   data: CleaningInstructionData,
   labels: CleaningInstructionLabels,
   branding: CleaningPdfBranding,
   format: 'a4' | 'a3' = 'a4',
-): void => {
+): Promise<void> => {
   const mobile = window.matchMedia('(pointer: coarse)').matches;
   const viewer = mobile ? window.open('about:blank', '_blank') : null;
-  const doc = buildCleaningInstructionPdf(data, labels, branding, format);
+  const doc = await buildCleaningInstructionPdf(data, labels, branding, format);
   const url = URL.createObjectURL(doc.output('blob'));
   if (mobile) {
     if (viewer) viewer.location.href = url;

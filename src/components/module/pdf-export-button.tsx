@@ -194,7 +194,7 @@ export function PdfExportButton({
     ]);
     const data = build();
     const address = settings.companyAddress;
-    const doc = buildDocumentPdf(data, {
+    const doc = await buildDocumentPdf(data, {
       companyName: settings.companyName || 'Facility365',
       companyAddress: [address.street, [address.zip, address.city].filter(Boolean).join(' ')]
         .filter(Boolean)

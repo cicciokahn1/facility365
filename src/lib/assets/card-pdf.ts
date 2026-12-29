@@ -4,8 +4,7 @@
  * Eine Karte je Anlage im Hochformat 105 x 148 mm, geeignet zum Ausdrucken,
  * Laminieren oder Aufkleben. Mehrere Anlagen ergeben ein mehrseitiges PDF.
  */
-import { jsPDF } from 'jspdf';
-import QRCode from 'qrcode';
+import type { jsPDF } from 'jspdf';
 
 import { assetCodeUrl } from '@/lib/assets/passport';
 import { drawLogo as drawBrandLogo } from '@/lib/branding/pdf-logo';
@@ -49,8 +48,10 @@ const INK: [number, number, number] = [20, 33, 52];
 const MUTED: [number, number, number] = [92, 104, 124];
 const ACCENT: [number, number, number] = [14, 50, 85];
 
-const qrDataUrl = (value: string): Promise<string> =>
-  QRCode.toDataURL(value, { margin: 0, width: 600, errorCorrectionLevel: 'M' });
+const qrDataUrl = async (value: string): Promise<string> => {
+  const QRCode = (await import('qrcode')).default;
+  return QRCode.toDataURL(value, { margin: 0, width: 600, errorCorrectionLevel: 'M' });
+};
 
 const drawLogo = (doc: jsPDF, branding: CardBranding): number => {
   const logoHeight = branding.logo
@@ -149,6 +150,7 @@ export const buildAssetCards = async (
   labels: CardLabels,
   branding: CardBranding,
 ): Promise<jsPDF> => {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format: [WIDTH, HEIGHT], orientation: 'portrait' });
   for (let index = 0; index < assets.length; index += 1) {
     if (index > 0) doc.addPage([WIDTH, HEIGHT], 'portrait');

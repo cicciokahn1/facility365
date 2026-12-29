@@ -1,4 +1,4 @@
-import { jsPDF } from 'jspdf';
+import type { jsPDF } from 'jspdf';
 
 import { drawLogo } from '@/lib/branding/pdf-logo';
 import { guidanceFor } from '@/lib/cleaning/checklists';
@@ -88,12 +88,13 @@ const checkbox = (doc: jsPDF, x: number, y: number, label: string): void => {
   doc.text(label, x + 8, y);
 };
 
-export const buildCleaningSchedulePdf = (
+export const buildCleaningSchedulePdf = async (
   rows: CleaningScheduleRow[],
   labels: CleaningScheduleLabels,
   branding: CleaningScheduleBranding,
   mode: 'weekly' | 'roomSheets',
-): jsPDF => {
+): Promise<jsPDF> => {
+  const { jsPDF } = await import('jspdf');
   const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
   const title = mode === 'weekly' ? labels.weeklyPlan : labels.roomSheets;
   let y = header(doc, title, branding);
@@ -178,12 +179,12 @@ export const buildCleaningSchedulePdf = (
   return doc;
 };
 
-export const downloadCleaningSchedulePdf = (
+export const downloadCleaningSchedulePdf = async (
   rows: CleaningScheduleRow[],
   labels: CleaningScheduleLabels,
   branding: CleaningScheduleBranding,
   mode: 'weekly' | 'roomSheets',
-): void => {
-  const doc = buildCleaningSchedulePdf(rows, labels, branding, mode);
+): Promise<void> => {
+  const doc = await buildCleaningSchedulePdf(rows, labels, branding, mode);
   doc.save(`facility365-reinigung-${mode}.pdf`);
 };

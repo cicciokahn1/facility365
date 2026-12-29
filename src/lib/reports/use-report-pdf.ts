@@ -186,7 +186,7 @@ export function useReportPdf(): ReportPdfApi {
         pdfModule(),
         import('@/lib/pdf/output'),
       ]);
-      openPdf(buildReportPdf(data(report), labels(), branding()));
+      openPdf(await buildReportPdf(data(report), labels(), branding()));
     },
     share: async (report) => {
       const [{ buildReportPdf, reportPdfFileName }, { sharePdf }] = await Promise.all([
@@ -195,7 +195,7 @@ export function useReportPdf(): ReportPdfApi {
       ]);
       const current = data(report);
       await sharePdf(
-        buildReportPdf(current, labels(), branding()),
+        await buildReportPdf(current, labels(), branding()),
         reportPdfFileName(current),
         `${t('module.reports.singular')} ${current.number}`,
       );

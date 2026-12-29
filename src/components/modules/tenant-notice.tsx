@@ -48,7 +48,7 @@ export function TenantNotice({ property }: { property: Property }) {
       ]
         .filter(Boolean)
         .join(' · ');
-      const doc = buildDocumentPdf(
+      const doc = await buildDocumentPdf(
         {
           kind: t('notice.title'),
           title: subject.trim(),
