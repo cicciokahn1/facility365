@@ -299,16 +299,17 @@ function HelpVideoFile({ video, src, onClose }: { video: HelpVideo; src: string;
             const element = event.currentTarget;
             if (element.duration > 0) setProgress((element.currentTime / element.duration) * 100);
           }}
-        />
-        {video.captions?.[language] ? (
-          <track
-            kind="captions"
-            src={video.captions[language]}
-            srcLang={language}
-            label={language.toUpperCase()}
-            default
-          />
-        ) : null}
+        >
+          {video.captions?.[language] ? (
+            <track
+              kind="captions"
+              src={video.captions[language]}
+              srcLang={language}
+              label={language.toUpperCase()}
+              default
+            />
+          ) : null}
+        </video>
         {!playing ? (
           <button
             type="button"

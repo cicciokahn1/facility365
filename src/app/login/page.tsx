@@ -298,6 +298,9 @@ export default function LoginPage() {
           >
             <source src="/help/video/facility365-in-2-minuten.mp4" type="video/mp4" />
             <track kind="captions" srcLang="de" label="Deutsch" src="/help/video/captions/de.vtt" default />
+            <track kind="captions" srcLang="fr" label="Français" src="/help/video/captions/fr.vtt" />
+            <track kind="captions" srcLang="it" label="Italiano" src="/help/video/captions/it.vtt" />
+            <track kind="captions" srcLang="en" label="English" src="/help/video/captions/en.vtt" />
           </video>
         </div>
 

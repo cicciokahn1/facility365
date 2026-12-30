@@ -368,6 +368,9 @@ export const helpIntroFor = (language: Language): HelpVideo => ({
   ...(INTRO_COPY[language] ?? {}),
   captions: {
     de: '/help/video/captions/de.vtt',
+    fr: '/help/video/captions/fr.vtt',
+    it: '/help/video/captions/it.vtt',
+    en: '/help/video/captions/en.vtt',
   },
 });
 
@@ -391,5 +394,8 @@ export const helpMobileFor = (language: Language): HelpVideo => ({
   ...(MOBILE_COPY[language] ?? {}),
   captions: {
     de: '/help/video/captions/de-mobile.vtt',
+    fr: '/help/video/captions/fr-mobile.vtt',
+    it: '/help/video/captions/it-mobile.vtt',
+    en: '/help/video/captions/en-mobile.vtt',
   },
 });
