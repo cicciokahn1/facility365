@@ -1,7 +1,7 @@
 /** Rechtstexte (AGB, AVV und Datenschutzerklaerung) als einfache Markdown-Bloecke. */
 export const AGB_MD = `# Allgemeine Geschäftsbedingungen (AGB) – Facility365
 
-**Version 2.0 – gültig ab Oktober 2026**
+**Version 3.0 – gültig ab Dezember 2026**
 **Betreiber: Francesco Macedonio, Guglerstrasse 31, 4512 Bellach, Schweiz – francesco.macedonio@hotmail.ch**
 
 > Hinweis: Diese Fassung wurde technisch aktualisiert. Vor dem kommerziellen Start ist eine juristische Prüfung nach Schweizer Recht empfohlen.
@@ -12,7 +12,7 @@ Diese AGB gelten für die Nutzung der Web-Anwendung «Facility365» («Dienst»)
 
 ## 2. Leistungsumfang
 
-Facility365 ist eine Software-as-a-Service zur Facility-Management-Organisation: Aufträge, Schadensmeldungen, Kontrollen, Wartungen, Rapporte, Reinigung, Rechnungen und Dokumentation. Der konkrete Leistungsumfang richtet sich nach dem gebuchten Paket auf der Preisseite (Starter, Property, Industry, Care, Public, Professional sowie individuelle Enterprise-Pakete). Zusatzmodule können einzeln zugebucht werden und werden separat verrechnet.
+Facility365 ist eine Software-as-a-Service zur Facility-Management-Organisation: Aufträge, Schadensmeldungen, Kontrollen, Wartungen, Rapporte, Reinigung, Pikettdienst, Rechnungen und Dokumentation. Über öffentliche Meldeformulare (QR-Code) können Mieter, Bewohner oder Dritte Schäden und Notfälle ohne eigenes Konto melden; der Nutzer ist für den Inhalt dieser Formulare und die Information der meldenden Personen verantwortlich. Der konkrete Leistungsumfang richtet sich nach dem gebuchten Paket auf der Preisseite (Starter, Property, Institution, Care, Industry, Public, Hospital, Professional sowie individuelle Enterprise-Pakete). Zusatzmodule können einzeln zugebucht werden und werden separat verrechnet.
 
 Der Betreiber bemüht sich um einen störungsfreien Betrieb, gewährleistet jedoch keine ununterbrochene Verfügbarkeit (z. B. Wartung, Updates, Störungen der Hosting-Partner Vercel und Supabase).
 
@@ -26,7 +26,7 @@ Neue Konten starten mit einer kostenlosen 30-tägigen Testphase. Nach deren Abla
 
 ## 5. Preise und Zahlung
 
-Die Preise ergeben sich aus der aktuellen Preisseite (CHF, inkl. MWST). Das gilt für Pakete und Zusatzmodule gleichermassen. Grundlage ist der jeweilige Jahrespreis; der auf der Preisseite angezeigte Monatsbetrag ist die Umrechnung des Jahrespreises auf zwölf Monate. Zusätzlich zum Abonnement kann eine einmalige Einrichtungsgebühr anfallen, deren Höhe im Angebot ausgewiesen wird. Datenübernahme, umfangreiche Schulungen und individuelle Konfiguration sind nicht Teil der Einrichtungspauschale und werden separat offeriert. Zahlbar innert 30 Tagen per Rechnung. Bei Zahlungsverzug kann der Zugang nach Mahnung gesperrt werden.
+Die Preise ergeben sich aus der aktuellen Preisseite (CHF). Solange der Betreiber nicht mehrwertsteuerpflichtig ist, wird keine Mehrwertsteuer erhoben; bei einer späteren Eintrittspflicht gelten die Preise zuzüglich der gesetzlichen Mehrwertsteuer. Das gilt für Pakete und Zusatzmodule gleichermassen. Grundlage ist der jeweilige Jahrespreis; der auf der Preisseite angezeigte Monatsbetrag ist die Umrechnung des Jahrespreises auf zwölf Monate. Zusätzlich zum Abonnement kann eine einmalige Einrichtungsgebühr anfallen, deren Höhe im Angebot ausgewiesen wird. Datenübernahme, umfangreiche Schulungen und individuelle Konfiguration sind nicht Teil der Einrichtungspauschale und werden separat offeriert. Zahlbar innert 30 Tagen per Rechnung. Bei Zahlungsverzug kann der Zugang nach Mahnung gesperrt werden.
 
 ## 6. Vertragsdauer und Kündigung
 
@@ -55,7 +55,7 @@ Es gilt schweizerisches Recht unter Ausschluss des UN-Kaufrechts (CISG). Gericht
 
 export const DPA_MD = `# Auftragsverarbeitungsvertrag (AVV) – Facility365
 
-**Version 2.0 – gültig ab Oktober 2026**
+**Version 3.0 – gültig ab Dezember 2026**
 zwischen **Francesco Macedonio, Guglerstrasse 31, 4512 Bellach, Schweiz** («Auftragsbearbeiter») und dem Kunden von Facility365 («Verantwortliche Stelle»).
 
 > Hinweis: Der Kunde akzeptiert diesen Vertrag mit der Nutzung der App; für grosse Kunden kann eine unterschriebene Version vereinbart werden. Juristische Prüfung vor kommerziellem Start empfohlen.
@@ -70,6 +70,8 @@ Der Auftragsbearbeiter stellt die Software Facility365 zur Verfügung und bearbe
 - Sicherung (Backup), Fehlerbehebung und Support.
 - Mitteilungen innerhalb der App (inkl. vorbereiteter Push-Mitteilungen).
 - Versand von System-E-Mails (z. B. Kontobestätigung) über den Authentifizierungsdienst.
+- Öffentliche Meldeformulare für Schäden und Pikett-Notfälle: Dritte (z. B. Mieter) können ohne Konto Angaben wie Name und Kontakt freiwillig übermitteln.
+- Optionale Microsoft-365-Anbindung: nur wenn der Kunde sie aktiviert, liest die App E-Mails des verbundenen Postfachs zur Verknüpfung mit Aufträgen. Ohne Aktivierung findet kein Zugriff statt.
 
 Es erfolgt keine Verwendung zu eigenen Zwecken, kein Verkauf und keine Weitergabe zu Werbezwecken.
 
@@ -90,6 +92,7 @@ Vertragsdauer der App-Nutzung. Nach Vertragsende stehen die Daten 90 Tage zum Ex
 - Automatische Backups des Datenbankanbieters.
 - Updates und Sicherheits-Patches des Systems.
 - Vertraulichkeitsverpflichtung des Betreibers.
+- Grundsatz des minimalen Einblicks: Der Auftragsbearbeiter schaut nicht in Kundeninhalte. Ein Zugriff auf Inhalte eines Mandanten erfolgt nur, wenn der Kunde ihn ausdrücklich für eine Support-Anfrage freigibt oder es zur Abwehr eines akuten Sicherheitsvorfalls zwingend nötig ist.
 
 ## 6. Unterauftragsbearbeiter
 
@@ -122,7 +125,7 @@ Schweizerisches Recht; Gerichtsstand wie in den AGB.
 
 export const PRIVACY_MD = `# Datenschutzerklärung – Facility365
 
-**Version 2.0 – gültig ab Oktober 2026**
+**Version 3.0 – gültig ab Dezember 2026**
 **Verantwortliche Stelle: Francesco Macedonio, Guglerstrasse 31, 4512 Bellach, Schweiz – francesco.macedonio@hotmail.ch**
 
 > Hinweis: Nach dem Schweizer Datenschutzgesetz (nDSG / revDSG). Technisch aktualisierte Fassung – juristische Prüfung empfohlen.
@@ -138,10 +141,12 @@ Wir bearbeiten Personendaten ausschliesslich im Rahmen des Schweizer Datenschutz
 - **Technische Daten:** Gerätetyp, Browser, IP-Adresse, Zugriffszeiten.
 - **Lokale Speicherung:** Für den Offline-Betrieb werden Änderungen vorübergehend im Browser-Speicher (localStorage) Ihres Geräts gehalten, bis sie mit dem Server synchronisiert sind.
 - **Push-Mitteilungen:** Browser-Abo-Kennung (Funktion vorbereitet, nur falls aktiviert).
+- **Öffentliche Meldungen ohne Konto:** Wenn Mieter, Bewohner oder Besucher über ein QR-Meldeformular einen Schaden oder Notfall melden, werden die dort freiwillig angegebenen Daten (z. B. Name, Telefon oder E-Mail, Foto) gespeichert. Rechtsgrundlage ist das berechtigte Interesse an der Schadenbehebung.
+- **Microsoft 365 (optional):** Nur wenn Sie die Anbindung selbst aktivieren, liest die App E-Mails des von Ihnen verbundenen Postfachs, um sie mit Aufträgen zu verknüpfen. Sie können die Verbindung jederzeit trennen.
 
 ## 3. Zweck
 
-Daten werden nur verwendet, um den Dienst bereitzustellen: Speicherung und Anzeige Ihrer Inhalte, Mitteilungen, Sicherungen, Fehlerbehebung und Weiterentwicklung. Es gibt **keine Weitergabe an Dritte zu Werbezwecken und kein Profiling**.
+Daten werden nur verwendet, um den Dienst bereitzustellen: Speicherung und Anzeige Ihrer Inhalte, Mitteilungen, Sicherungen, Fehlerbehebung und Weiterentwicklung. Es gibt **keine Weitergabe an Dritte zu Werbezwecken und kein Profiling**. Der Betreiber schaut nicht in Ihre Inhalte: Ein Einblick in Kundendaten erfolgt nur, wenn Sie ihn für eine Support-Anfrage ausdrücklich freigeben. Erklärvideos und Hilfeinhalte werden von unserer eigenen Installation ausgeliefert – ohne externe Videodienste und ohne Tracking.
 
 ## 4. Hosting und Auftragsbearbeiter
 
