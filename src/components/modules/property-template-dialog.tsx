@@ -26,6 +26,7 @@ import { useAccess } from '@/lib/auth/scope';
 import { useCollection } from '@/lib/data/store';
 import { COLLECTIONS } from '@/lib/data/collections';
 import { useSettings } from '@/lib/settings/provider';
+import { useT } from '@/lib/i18n/provider';
 import { newId } from '@/lib/utils/id';
 import testSnapshot from '../../../testdata/Facility365-realistische-testdaten.json';
 import type {
@@ -215,6 +216,7 @@ const checklist = (text: string) => [
 ];
 
 export function PropertyTemplateDialog() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<TemplateKind>('property');
   /** Einrichtungsblatt: einmal eintragen, die App verteilt die Angaben
@@ -515,14 +517,14 @@ export function PropertyTemplateDialog() {
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="w-[calc(100vw-1.5rem)] max-w-lg">
           <DialogHeader>
-            <DialogTitle>Liegenschaft aus Vorlage erstellen</DialogTitle>
+            <DialogTitle>{t('propertyTemplate.title')}</DialogTitle>
             <DialogDescription>
               Die Vorlage erstellt eine schlanke Grundstruktur – nichts, das du wieder löschen musst.
             </DialogDescription>
           </DialogHeader>
           <Select value={kind} onValueChange={(value) => setKind(value as TemplateKind)}>
             <SelectTrigger>
-              <SelectValue placeholder="Vorlage auswählen" />
+              <SelectValue placeholder={t('propertyTemplate.select')} />
             </SelectTrigger>
             <SelectContent>
               {Object.entries(TEMPLATES).map(([value, entry]) => (
@@ -598,8 +600,8 @@ export function PropertyTemplateDialog() {
             wo es sie wirklich gibt.
           </p>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setOpen(false)}>Abbrechen</Button>
-            <Button onClick={createTemplate}>Vorlage erstellen</Button>
+            <Button variant="outline" onClick={() => setOpen(false)}>{t('action.cancel')}</Button>
+            <Button onClick={createTemplate}>{t('propertyTemplate.create')}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

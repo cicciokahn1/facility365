@@ -146,7 +146,7 @@ export function QuickDamageDialog({
         {standalone ? (
           <div className="grid gap-3 sm:grid-cols-3">
             <div className="grid gap-1.5">
-              <Label htmlFor="quick-property">Liegenschaft</Label>
+              <Label htmlFor="quick-property">{t('module.properties.singular')}</Label>
               <RelationSelect
                 id="quick-property"
                 collection="properties"

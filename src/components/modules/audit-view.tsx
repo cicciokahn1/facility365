@@ -602,7 +602,7 @@ export function AuditView({ mode = 'audit' }: { mode?: 'audit' | 'walkthrough' }
               Rundgang speichern
             </Button>
             {walkthroughSaved ? (
-              <span className="text-sm text-success">Kontrollen und Messwerte gespeichert.</span>
+              <span className="text-sm text-success">{t('audit.savedInline')}</span>
             ) : null}
           </div>
         </CardContent>

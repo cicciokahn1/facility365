@@ -29,6 +29,7 @@ import {
 import { useAccess } from '@/lib/auth/scope';
 import { useCollection } from '@/lib/data/store';
 import { useSettings } from '@/lib/settings/provider';
+import { useT } from '@/lib/i18n/provider';
 import { ASSET_CATEGORY_OPTIONS } from '@/lib/schema';
 
 interface Row {
@@ -69,6 +70,7 @@ const parseCsv = (text: string): Row[] => {
 const EXAMPLE = 'Liegenschaft;Gebäude;Raum;Anlage;Kategorie\nWohnüberbauung Sonnenmatt;Haus A;Technikraum;Wärmepumpe;heating';
 
 export function PropertyImportDialog() {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -178,7 +180,7 @@ export function PropertyImportDialog() {
             </DialogDescription>
           </DialogHeader>
           <div className="flex flex-col gap-3">
-            <p className="text-sm font-medium">Format der Liste (vier bis fünf Spalten):</p>
+            <p className="text-sm font-medium">{t('propertyImport.formatHint')}</p>
             <pre className="overflow-x-auto rounded-lg border bg-muted p-3 text-xs">{EXAMPLE}</pre>
             <p className="text-xs text-muted-foreground">
               Spalten: Liegenschaft · Gebäude · Raum · Anlage · Kategorie (Kategorie darf leer bleiben).

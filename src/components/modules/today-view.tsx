@@ -422,7 +422,7 @@ export function TodayView() {
               className="h-auto min-h-16 flex-col gap-1 px-2 py-2 text-sm sm:h-11 sm:flex-row sm:gap-2 sm:px-3 sm:py-2"
             >
               <AlertTriangle className="size-4" aria-hidden />
-              <span className="leading-tight">Notfall</span>
+              <span className="leading-tight">{t('today.emergency')}</span>
             </Button>
             <Button
               asChild
@@ -442,7 +442,7 @@ export function TodayView() {
             >
               <>
                 <ShieldAlert className="size-4" aria-hidden />
-                <span className="leading-tight">Schaden</span>
+                <span className="leading-tight">{t('module.damages.singular')}</span>
               </>
             </Button>
             <Button

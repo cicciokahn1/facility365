@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAccess } from "@/lib/auth/scope";
 import { useCollection, useCollectionItems } from "@/lib/data/store";
+import { useT } from "@/lib/i18n/provider";
 import { formatWorkTime, workedHours } from "@/lib/reports/work-time";
 import { configOf } from "@/lib/module-config";
 import { useSettings } from "@/lib/settings/provider";
@@ -58,6 +59,7 @@ const nameOf = (
 };
 
 export function WorkPlanView({ onBack }: { onBack: () => void }) {
+  const t = useT();
   const access = useAccess();
   const { settings } = useSettings();
   const appointments = useCollection("appointments");
@@ -258,7 +260,7 @@ export function WorkPlanView({ onBack }: { onBack: () => void }) {
       .join("");
     const popup = window.open("", "_blank", "width=1200,height=800");
     if (!popup) return;
-    popup.document.write(`<html><head><title>Arbeitsplan</title><style>@page{size:${size} landscape;margin:10mm}body{font:12px Arial;color:#172b4d}h1{font-size:22px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #b8c2cc;padding:7px;text-align:left}th{background:#eaf0f5}</style></head><body><h1>Wochen-Arbeitsplan</h1><p>Woche ab ${iso(weekStart)}</p><table><thead><tr><th>Tag</th><th>Zeit</th><th>Aufgabe</th><th>Mitarbeiter</th><th>Ort</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
+    popup.document.write(`<html><head><title>Arbeitsplan</title><style>@page{size:${size} landscape;margin:10mm}body{font:12px Arial;color:#172b4d}h1{font-size:22px}table{border-collapse:collapse;width:100%}th,td{border:1px solid #b8c2cc;padding:7px;text-align:left}th{background:#eaf0f5}</style></head><body><h1>Wochen-Arbeitsplan</h1><p>Woche ab ${iso(weekStart)}</p><table><thead><tr><th>Tag</th><th>Zeit</th><th>Aufgabe</th><th>{t('workplan.employee')}</th><th>Ort</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table></body></html>`);
     popup.document.close();
     popup.focus();
     popup.print();
@@ -268,12 +270,12 @@ export function WorkPlanView({ onBack }: { onBack: () => void }) {
     <div data-work-plan className="flex flex-col gap-4">
       <header data-hide-print className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" onClick={onBack} aria-label="Zurück">
+          <Button variant="outline" size="icon" onClick={onBack} aria-label={t('action.back')}>
             <ArrowLeft className="size-4" aria-hidden />
           </Button>
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Wochen-Arbeitsplan</h1>
-            <p className="text-sm text-muted-foreground">Einsätze planen, verschieben und erledigen</p>
+            <p className="text-sm text-muted-foreground">{t('workplan.subtitle')}</p>
           </div>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -299,14 +301,14 @@ export function WorkPlanView({ onBack }: { onBack: () => void }) {
         <Button variant="outline" size="icon" onClick={() => setWeekStart((date) => new Date(date.getTime() + 7 * 86400000))}><ChevronRight className="size-4" aria-hidden /></Button>
         <Input type="date" value={iso(weekStart)} onChange={(event) => setWeekStart(mondayOf(new Date(`${event.target.value}T12:00:00`)))} className="h-11 w-40" />
         <Select value={employee} onValueChange={setEmployee}>
-          <SelectTrigger className="h-11 w-52"><SelectValue placeholder="Mitarbeiter" /></SelectTrigger>
+          <SelectTrigger className="h-11 w-52"><SelectValue placeholder={t('workplan.employee')} /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">Alle Mitarbeiter</SelectItem>
+            <SelectItem value="all">{t('workplan.allEmployees')}</SelectItem>
             {users.filter((user) => user.status === "active").map((user) => <SelectItem key={user.id} value={user.id}>{user.name || user.email}</SelectItem>)}
           </SelectContent>
         </Select>
         <Select value={property} onValueChange={setProperty}>
-          <SelectTrigger className="h-11 w-52"><SelectValue placeholder="Liegenschaft" /></SelectTrigger>
+          <SelectTrigger className="h-11 w-52"><SelectValue placeholder={t('module.properties.singular')} /></SelectTrigger>
           <SelectContent>
             <SelectItem value="all">Alle Liegenschaften</SelectItem>
             {properties.map((item) => <SelectItem key={item.id} value={item.id}>{item.name || item.number}</SelectItem>)}
@@ -357,7 +359,7 @@ export function WorkPlanView({ onBack }: { onBack: () => void }) {
                     >
                       <div className="flex items-start justify-between gap-1">
                         <strong className="line-clamp-2 text-sm">{item.title}</strong>
-                        <Button variant="ghost" size="icon-xs" onClick={() => copyItem(item)} aria-label="Kopieren"><Copy className="size-3" aria-hidden /></Button>
+                        <Button variant="ghost" size="icon-xs" onClick={() => copyItem(item)} aria-label={t('action.duplicate')}><Copy className="size-3" aria-hidden /></Button>
                       </div>
                       <p className="mt-1 text-xs text-muted-foreground">{item.timeStart || "–"}–{item.timeEnd || "–"} · {hours ? `${hours} h` : "keine Zeit"}</p>
                       <p className="truncate text-xs">{nameOf(item.assigneeUserId, users) || item.assignee || "Nicht zugeordnet"}</p>

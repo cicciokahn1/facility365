@@ -215,7 +215,7 @@ export default function PricingPage() {
         </div>
         <header className="text-center">
           <p className="text-sm font-medium text-primary">Facility365</p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight">Preise und Pakete</h1>
+          <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t('pricing.title')}</h1>
           <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
             Jedes Paket ist für eine Branche zugeschnitten – vom Starter-Paket für einzelne
             Hauswarte bis zum Komplettpaket Professional. Wählen Sie das passende Paket,
@@ -278,7 +278,7 @@ export default function PricingPage() {
                     )}
                   </div>
                   <p className="text-sm">
-                    <span className="font-medium">Für:</span> {pkg.target}
+                    <span className="font-medium">{t('pricing.forLabel')}</span> {pkg.target}
                   </p>
                   <p className="text-sm">
                     <span className="font-medium">Benutzer:</span> {pkg.users}
@@ -440,7 +440,7 @@ export default function PricingPage() {
         {/* Vergleich mit klassischen CAFM-Systemen – bewusst ohne Firmennamen */}
         <Card>
           <CardHeader>
-            <CardTitle>Facility365 oder ein klassisches CAFM-System?</CardTitle>
+            <CardTitle>{t('pricing.vsCafm')}</CardTitle>
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <p className="text-sm text-muted-foreground">

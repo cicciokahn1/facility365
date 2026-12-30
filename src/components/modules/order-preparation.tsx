@@ -16,6 +16,7 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useCollectionItems } from '@/lib/data/store';
 import { useSettings } from '@/lib/settings/provider';
+import { useT } from '@/lib/i18n/provider';
 import { BaseEntity, CollectionKey, Order } from '@/lib/types';
 import { formatDate } from '@/lib/utils/format';
 
@@ -74,6 +75,7 @@ const checklistOf = (entity: BaseEntity): string[] => {
 };
 
 export function OrderPreparation({ order }: OrderPreparationProps) {
+  const t = useT();
   const { settings } = useSettings();
   const customers = useCollectionItems('customers');
   const properties = useCollectionItems('properties');
@@ -209,7 +211,7 @@ export function OrderPreparation({ order }: OrderPreparationProps) {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
-          <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><MapPin className="size-4" aria-hidden />Objekt und Zuständigkeit</CardTitle></CardHeader>
+          <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><MapPin className="size-4" aria-hidden />{t('orderprep.objectTitle')}</CardTitle></CardHeader>
           <CardContent className="grid gap-2 text-sm">
             {objectEntries.map((entry) => (
               <div key={entry.label} className="flex justify-between gap-3">
@@ -222,7 +224,7 @@ export function OrderPreparation({ order }: OrderPreparationProps) {
         </Card>
 
         <Card>
-          <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><ClipboardCheck className="size-4" aria-hidden />Aufgabe und Arbeitsanweisung</CardTitle></CardHeader>
+          <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><ClipboardCheck className="size-4" aria-hidden />{t('orderprep.taskTitle')}</CardTitle></CardHeader>
           <CardContent className="grid gap-2 text-sm">
             <p>{order.description || sourceTexts[0] || 'Keine Arbeitsanweisung hinterlegt.'}</p>
             {instructions.length > 0 ? <ul className="grid gap-1">{instructions.map((item) => <li key={item} className="flex gap-2"><CheckCircle2 className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />{item}</li>)}</ul> : null}
@@ -230,20 +232,20 @@ export function OrderPreparation({ order }: OrderPreparationProps) {
         </Card>
 
         <Card>
-          <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><Package className="size-4" aria-hidden />Material und Werkzeuge</CardTitle></CardHeader>
+          <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><Package className="size-4" aria-hidden />{t('orderprep.materialTitle')}</CardTitle></CardHeader>
           <CardContent className="grid gap-3 text-sm">
-            {materialRows.length > 0 ? <ul className="grid gap-1">{materialRows.map((item) => <li key={item.id} className="flex justify-between gap-3"><span>{item.name || item.stockItem?.title || 'Material'}</span><span className="text-muted-foreground">{item.quantity} {item.unit}</span></li>)}</ul> : <p className="text-muted-foreground">Kein Material im Auftrag erfasst.</p>}
+            {materialRows.length > 0 ? <ul className="grid gap-1">{materialRows.map((item) => <li key={item.id} className="flex justify-between gap-3"><span>{item.name || item.stockItem?.title || 'Material'}</span><span className="text-muted-foreground">{item.quantity} {item.unit}</span></li>)}</ul> : <p className="text-muted-foreground">{t('orderprep.noMaterial')}</p>}
             <div className="border-t pt-2">
               <p className="mb-1 font-medium">Werkzeuge / Geräte</p>
-              {nearbyTools.length > 0 ? <ul className="grid gap-1">{nearbyTools.map((tool) => <li key={tool.id} className="flex items-center gap-2"><Wrench className="size-4 text-muted-foreground" aria-hidden />{tool.title}</li>)}</ul> : <p className="text-muted-foreground">Keine verknüpften Werkzeuge gefunden.</p>}
+              {nearbyTools.length > 0 ? <ul className="grid gap-1">{nearbyTools.map((tool) => <li key={tool.id} className="flex items-center gap-2"><Wrench className="size-4 text-muted-foreground" aria-hidden />{tool.title}</li>)}</ul> : <p className="text-muted-foreground">{t('orderprep.noTools')}</p>}
             </div>
           </CardContent>
         </Card>
 
         <Card>
-          <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><ShieldCheck className="size-4" aria-hidden />PSA, Kontrollen und letzte Durchführung</CardTitle></CardHeader>
+          <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><ShieldCheck className="size-4" aria-hidden />{t('orderprep.safetyTitle')}</CardTitle></CardHeader>
           <CardContent className="grid gap-2 text-sm">
-            {safety.length > 0 ? safety.map((item) => <p key={item}>{item}</p>) : <p className="text-muted-foreground">Keine PSA- oder Sicherheitshinweise verknüpft.</p>}
+            {safety.length > 0 ? safety.map((item) => <p key={item}>{item}</p>) : <p className="text-muted-foreground">{t('orderprep.noSafety')}</p>}
             <div className="border-t pt-2"><span className="text-muted-foreground">Letzte Durchführung: </span>{displayDate(source ? dateOf(source.entity) : order.completedAt || order.workDate)}</div>
             {sourceTexts.filter((item) => /mess|result|kontroll|condition|wert/i.test(item)).map((item) => <p key={item} className="text-muted-foreground">{item}</p>)}
           </CardContent>
@@ -253,11 +255,11 @@ export function OrderPreparation({ order }: OrderPreparationProps) {
       <div className="grid gap-4 lg:grid-cols-2">
         <Card>
           <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><AlertTriangle className="size-4" aria-hidden />Offene Schäden</CardTitle></CardHeader>
-          <CardContent>{openDamages.length > 0 ? <ul className="grid gap-2">{openDamages.map((damage) => <li key={damage.id}><Link className="text-primary hover:underline" href={`/damages/${damage.id}`}>{damage.title || damage.number}</Link></li>)}</ul> : <p className="text-muted-foreground">Keine offenen Schäden am Objekt.</p>}</CardContent>
+          <CardContent>{openDamages.length > 0 ? <ul className="grid gap-2">{openDamages.map((damage) => <li key={damage.id}><Link className="text-primary hover:underline" href={`/damages/${damage.id}`}>{damage.title || damage.number}</Link></li>)}</ul> : <p className="text-muted-foreground">{t('orderprep.noDamages')}</p>}</CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-3"><CardTitle className="flex items-center gap-2 text-base"><FileText className="size-4" aria-hidden />Vorhandene Dokumente</CardTitle></CardHeader>
-          <CardContent>{linkedDocuments.length > 0 ? <ul className="grid gap-2">{linkedDocuments.map((document) => <li key={document.id}><Link className="text-primary hover:underline" href={`/documents/${document.id}`}>{document.title || document.file?.name || document.number}</Link></li>)}</ul> : <p className="text-muted-foreground">Keine verknüpften Dokumente.</p>}</CardContent>
+          <CardContent>{linkedDocuments.length > 0 ? <ul className="grid gap-2">{linkedDocuments.map((document) => <li key={document.id}><Link className="text-primary hover:underline" href={`/documents/${document.id}`}>{document.title || document.file?.name || document.number}</Link></li>)}</ul> : <p className="text-muted-foreground">{t('orderprep.noDocuments')}</p>}</CardContent>
         </Card>
       </div>
     </div>
