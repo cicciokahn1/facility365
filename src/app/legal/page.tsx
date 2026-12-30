@@ -1,8 +1,11 @@
-/** Oeffentliche Rechtsseite: AGB und Datenschutzerklaerung. */
+/** Oeffentliche Rechtsseite: AGB und Datenschutzerklaerung in allen vier Sprachen. */
+'use client';
+
 import Link from 'next/link';
 
 import { LegalBackButton } from '@/components/legal-back-button';
-import { AGB_MD, DPA_MD, PRIVACY_MD } from '@/lib/legal/texts';
+import { useI18n } from '@/lib/i18n/provider';
+import { LEGAL_TEXTS } from '@/lib/legal/texts';
 
 /** Schlichte Markdown-zu-HTML-Umwandlung fuer die zwei Rechtstexte. */
 const htmlOf = (md: string): string => {
@@ -36,6 +39,8 @@ const htmlOf = (md: string): string => {
 };
 
 export default function LegalPage() {
+  const { language } = useI18n();
+  const texts = LEGAL_TEXTS[language] ?? LEGAL_TEXTS.de;
   return (
     <main className="mx-auto flex max-w-3xl flex-col gap-4 p-6 leading-relaxed">
       <nav className="flex items-center justify-between gap-3 text-sm">
@@ -46,17 +51,17 @@ export default function LegalPage() {
       </nav>
       <article
         className="flex flex-col gap-3"
-        dangerouslySetInnerHTML={{ __html: htmlOf(AGB_MD) }}
+        dangerouslySetInnerHTML={{ __html: htmlOf(texts.agb) }}
       />
       <hr className="my-8" />
       <article
         className="flex flex-col gap-3"
-        dangerouslySetInnerHTML={{ __html: htmlOf(PRIVACY_MD) }}
+        dangerouslySetInnerHTML={{ __html: htmlOf(texts.privacy) }}
       />
       <hr className="my-8" />
       <article
         className="flex flex-col gap-3"
-        dangerouslySetInnerHTML={{ __html: htmlOf(DPA_MD) }}
+        dangerouslySetInnerHTML={{ __html: htmlOf(texts.dpa) }}
       />
     </main>
   );

@@ -11485,6 +11485,8 @@ export const dictionary = {
   "reportDamage.photoLabel": { de: "Foto vom Schaden (freiwillig)", fr: "Photo du dommage (facultatif)", it: "Foto del danno (facoltativo)", en: "Photo of the damage (optional)" },
   "oncall.public.incidentTitle": { de: "Titel der Störung *", fr: "Titre de la panne *", it: "Titolo del guasto *", en: "Fault title *" },
   "oncall.public.contactHint": { de: "Telefon oder E-Mail", fr: "Téléphone ou e-mail", it: "Telefono o e-mail", en: "Phone or e-mail" },
+  "auth.viewPricing": { de: "Preise und Angebot ansehen", fr: "Voir les prix et l'offre", it: "Vedi prezzi e offerta", en: "View prices and offer" },
+  "auth.legalLink": { de: "AGB und Datenschutz", fr: "CG et protection des données", it: "CG e protezione dei dati", en: "Terms and privacy" },
 } as const satisfies Record<string, Entry>;
 
 export type TranslationKey = keyof typeof dictionary;

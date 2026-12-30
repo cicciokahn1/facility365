@@ -2847,4 +2847,6 @@ export const table: Record<string, string> = {
   "reportDamage.photoLabel": "Photo du dommage (facultatif)",
   "oncall.public.incidentTitle": "Titre de la panne *",
   "oncall.public.contactHint": "Téléphone ou e-mail",
+  "auth.viewPricing": "Voir les prix et l'offre",
+  "auth.legalLink": "CG et protection des données",
 };
