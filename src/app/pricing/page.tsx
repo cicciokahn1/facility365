@@ -596,6 +596,40 @@ export default function PricingPage() {
           </CardContent>
         </Card>
 
+        {/* Migration und Einrichtung transparent */}
+        <Card>
+          <CardHeader>
+            <CardTitle>{pt('migrationTitle', 'Migration und Einrichtung – transparent')}</CardTitle>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-4">
+            <p className="text-sm text-muted-foreground">
+              {pt('migrationIntro', 'Wir übernehmen deine bestehenden Listen und Dokumente. Festpreise, keine Überraschungen:')}
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="rounded-lg border p-4">
+                <p className="font-medium">{pt('migBasic', 'Basis-Migration')}</p>
+                <p className="mt-1 text-lg font-semibold text-primary">{pt('migBasicPrice', 'CHF 490 pauschal')}</p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {pt('migBasicDesc', 'Import deiner Listen (Excel/CSV), Hochladen der Dokumente und 2 Stunden gemeinsame Einrichtung.')}
+                </p>
+              </div>
+              <div className="rounded-lg border p-4">
+                <p className="font-medium">{pt('migLarge', 'Grosse Migration')}</p>
+                <p className="mt-1 text-lg font-semibold text-primary">{pt('migLargePrice', 'CHF 100/Stunde, mit vorher genannter Obergrenze')}</p>
+                <p className="mt-2 text-sm text-muted-foreground">
+                  {pt('migLargeDesc', 'Mehrere Standorte, Papierarchive, komplexe Strukturen – wir schätzen den Aufwand vorher und nennen ein Maximum (z. B. max. CHF 1’500).')}
+                </p>
+              </div>
+            </div>
+            <p className="rounded-lg bg-primary/10 p-3 text-sm font-medium text-primary">
+              {pt('migPilot', 'Pilotkunden 2026: Migration kostenlos im Austausch gegen eine Referenz.')}
+            </p>
+            <p className="text-xs text-muted-foreground">
+              {pt('migScanNote', 'Gut zu wissen: Papierdokumente müssen eingescannt werden – das ist die einzige echte Handarbeit. Wir empfehlen, nur das Wichtige zu übernehmen: laufende Verträge, aktuelle Kontrollen, aktive Schlüssel.')}
+            </p>
+          </CardContent>
+        </Card>
+
         {/* Angebotsformular */}
         <Card>
           <CardHeader>
