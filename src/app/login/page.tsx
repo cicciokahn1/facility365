@@ -122,11 +122,11 @@ function LoginForm() {
       <CardContent>
         <div className="mb-4 text-center text-sm">
           <Link className="text-primary underline-offset-4 hover:underline" href="/pricing">
-            Preise und Angebot ansehen
+            {t("auth.viewPricing")}
           </Link>
           {' · '}
           <Link className="text-primary underline-offset-4 hover:underline" href="/legal">
-            AGB und Datenschutz
+            {t("auth.legalLink")}
           </Link>
         </div>
         {mode !== "signUp" ? (
