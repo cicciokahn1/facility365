@@ -26,7 +26,8 @@ import {
 } from '@/lib/packages/catalog';
 import { disabledByPackage, packageLabelKey } from '@/lib/packages/packages';
 import { moduleByKey } from '@/lib/modules';
-import { useT } from '@/lib/i18n/provider';
+import { useI18n, useT } from '@/lib/i18n/provider';
+import { ADDON_DESC_I18N, GROUP_I18N, PACKAGE_INFO_I18N, PRICING_STRINGS } from '@/lib/packages/catalog-i18n';
 import type { IndustryPackage, ModuleKey } from '@/lib/types';
 
 /** Kurzbeschreibung je Zusatzmodul – ein Satz, was es bringt. */
@@ -117,6 +118,21 @@ const MonthlyPrice = ({ pkg }: { pkg: PackageKey }) => {
 };
 
 export default function PricingPage() {
+  const { language } = useI18n();
+  const lang = language === 'de' ? null : (language as 'fr' | 'it' | 'en');
+  const pt = (key: string, fallback: string): string =>
+    (lang ? PRICING_STRINGS[lang][key] : undefined) ?? fallback;
+  const pkgInfo = (key: PackageKey) =>
+    lang ? { ...PACKAGE_INFO[key], ...PACKAGE_INFO_I18N[lang][key] } : PACKAGE_INFO[key];
+  const groupInfo = (groupKey: string) => {
+    const group = MODULE_GROUPS[groupKey as keyof typeof MODULE_GROUPS];
+    const tr = lang ? GROUP_I18N[lang][groupKey] : undefined;
+    return tr ?? group;
+  };
+  const addonDesc = (module: ModuleKey): string | undefined =>
+    (lang ? ADDON_DESC_I18N[lang][module] : undefined) ?? ADDON_DESC[module];
+  const usersText = lang ? pt('usersUnlimited', 'unbegrenzt') : 'unbegrenzt';
+
   const t = useT();
   const [selectedPackage, setSelectedPackage] = useState<PackageKey>('property');
   const [selectedAddons, setSelectedAddons] = useState<ModuleKey[]>([]);
@@ -217,25 +233,22 @@ export default function PricingPage() {
           <p className="text-sm font-medium text-primary">Facility365</p>
           <h1 className="mt-2 text-3xl font-semibold tracking-tight">{t('pricing.title')}</h1>
           <p className="mx-auto mt-3 max-w-2xl text-muted-foreground">
-            Jedes Paket ist für eine Branche zugeschnitten – vom Starter-Paket für einzelne
-            Hauswarte bis zum Komplettpaket Professional. Wählen Sie das passende Paket,
-            ergänzen Sie bei Bedarf Zusatzmodule und fordern Sie ein persönliches Angebot an.
-            Alle Preise in CHF, inkl. MwSt. – Pakete und Zusatzmodule.
+{pt('intro', 'Jedes Paket ist für eine Branche zugeschnitten – vom Starter-Paket für einzelne Hauswarte bis zum Komplettpaket Professional. Wählen Sie das passende Paket, ergänzen Sie bei Bedarf Zusatzmodule und fordern Sie ein persönliches Angebot an. Alle Preise in CHF, inkl. MwSt. – Pakete und Zusatzmodule.')}
           </p>
           <div className="mx-auto mt-4 flex max-w-2xl flex-col items-center gap-1 text-sm">
             <p className="font-medium text-primary">
-              30 Tage kostenlos testen – keine Kreditkarte erforderlich
+              {pt('trial', '30 Tage kostenlos testen – keine Kreditkarte erforderlich')}
             </p>
             <p className="text-muted-foreground">
-              Einfaches Jahres-Abo · Keine Gebühren pro Gebäude oder Liegenschaft
+              {pt('sub', 'Einfaches Jahres-Abo · Keine Gebühren pro Gebäude oder Liegenschaft')}
             </p>
           </div>
           <div className="mx-auto mt-5 grid max-w-3xl gap-2 text-left text-sm sm:grid-cols-2">
             {[
-              'Ein Fixpreis für die ganze Firma – alle Gebäude inklusive',
-              'Pikett- & Notfallmeldung direkt eingebaut',
-              'Alles in einem: Rechnungen, Reinigung, Zeiterfassung integriert',
-              'Offline-fähig, 4 Sprachen (DE/FR/IT/EN), ohne App-Installation',
+              pt('point1', 'Ein Fixpreis für die ganze Firma – alle Gebäude inklusive'),
+              pt('point2', 'Pikett- & Notfallmeldung direkt eingebaut'),
+              pt('point3', 'Alles in einem: Rechnungen, Reinigung, Zeiterfassung integriert'),
+              pt('point4', 'Offline-fähig, 4 Sprachen (DE/FR/IT/EN), ohne App-Installation'),
             ].map((point) => (
               <p key={point} className="flex items-start gap-2">
                 <Check className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
@@ -248,7 +261,7 @@ export default function PricingPage() {
         {/* Paketkarten */}
         <section className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
           {DISPLAY_PACKAGES.map((key) => {
-            const pkg = PACKAGE_INFO[key];
+            const pkg = pkgInfo(key);
             const selected = key === selectedPackage;
             const setup = SETUP_FEES[key];
             const total = firstYearTotal(key);
@@ -261,7 +274,7 @@ export default function PricingPage() {
                   <CardTitle className="flex items-start justify-between gap-2 text-lg">
                     <span>{t(packageLabelKey(key))}</span>
                     <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-normal text-muted-foreground">
-                      {pkg.target.includes('Gemeinden') ? 'Öffentlich' : 'Unternehmen'}
+                      {pkg.target.includes('Gemeinden') || pkg.target.includes('communes') || pkg.target.includes('comuni') || pkg.target.includes('unicipal') ? pt('publicSector', 'Öffentlich') : pt('company', 'Unternehmen')}
                     </span>
                   </CardTitle>
                   <p className="text-sm text-muted-foreground">{pkg.summary}</p>
@@ -271,9 +284,9 @@ export default function PricingPage() {
                     <MonthlyPrice pkg={key} />
                     {yearlyPrice(key) !== null && (
                       <p className="text-xs text-muted-foreground">
-                        umgerechneter Monatspreis – Abrechnung erfolgt als Jahresrechnung (
-                        {PACKAGE_INFO[key].priceFrom ? 'ab ' : ''}
-                        {formatMoney(yearlyPrice(key)!)}/Jahr)
+                        {pt('monthlyCalc', 'umgerechneter Monatspreis – Abrechnung erfolgt als Jahresrechnung')} (
+                        {PACKAGE_INFO[key].priceFrom ? pt('from', 'ab ') : ''}
+                        {formatMoney(yearlyPrice(key)!)}{pt('perYear', '/Jahr')})
                       </p>
                     )}
                   </div>
@@ -281,45 +294,50 @@ export default function PricingPage() {
                     <span className="font-medium">{t('pricing.forLabel')}</span> {pkg.target}
                   </p>
                   <p className="text-sm">
-                    <span className="font-medium">Benutzer:</span> {pkg.users}
+                    <span className="font-medium">{pt('usersLabel', 'Benutzer:')}</span> {lang ? usersText : pkg.users}
                   </p>
                   <p className="text-sm text-muted-foreground">{pkg.benefit}</p>
                   <div className="text-sm">
-                    <p className="font-medium">Enthaltene Bereiche</p>
+                    <p className="font-medium">{pt('includedAreas', 'Enthaltene Bereiche')}</p>
                     <ul className="mt-1 space-y-1">
-                      {includedGroupsOf(key).map((group) => (
-                        <li key={group.title} className="flex items-start gap-2">
+                      {(key === 'enterprise'
+                        ? Object.keys(MODULE_GROUPS)
+                        : PACKAGE_INFO[key].groups
+                      ).map((groupKey) => {
+                        const display = groupInfo(groupKey);
+                        return (
+                        <li key={groupKey} className="flex items-start gap-2">
                           <Check className="mt-0.5 size-4 text-primary" aria-hidden />
                           <span>
-                            <span className="font-medium">{group.title}</span>{' '}
-                            <span className="text-muted-foreground">– {group.description}</span>
+                            <span className="font-medium">{display.title}</span>{' '}
+                            <span className="text-muted-foreground">– {display.description}</span>
                           </span>
                         </li>
-                      ))}
+                        );
+                      })}
                     </ul>
                     {addonModulesOf(key).length > 0 && (
                       <p className="mt-2 text-xs text-muted-foreground">
-                        <span className="font-medium text-foreground">Nicht enthalten:</span>{' '}
+                        <span className="font-medium text-foreground">{pt('notIncluded', 'Nicht enthalten:')}</span>{' '}
                         {addonModulesOf(key)
                           .slice(0, 6)
                           .map((module) => t(moduleByKey(module).labelKey))
                           .join(', ')}
-                        {addonModulesOf(key).length > 6 && ' …'} – unten als Zusatzmodul
-                        zubuchbar.
+                        {addonModulesOf(key).length > 6 && ' …'} {pt('addonBelow', '– unten als Zusatzmodul zubuchbar.')}
                       </p>
                     )}
                   </div>
                   <div className="rounded-lg bg-muted/50 p-3 text-sm">
                     <p>
-                      <span className="font-medium">Einmalige Einrichtung:</span>{' '}
-                      {setup === null ? 'im Angebot ausgewiesen' : formatMoney(setup)}
+                      <span className="font-medium">{pt('setupOnce', 'Einmalige Einrichtung:')}</span>{' '}
+                      {setup === null ? pt('inOffer', 'im Angebot ausgewiesen') : formatMoney(setup)}
                     </p>
                     <p>
-                      <span className="font-medium">Kosten Jahr 1:</span>{' '}
+                      <span className="font-medium">{pt('yearCost', 'Kosten Jahr 1:')}</span>{' '}
                       {total === null
-                        ? 'nach Angebot'
+                        ? pt('byOffer', 'nach Angebot')
                         : setup === null
-                          ? `${formatMoney(total)} + Einrichtung`
+                          ? `${formatMoney(total)} ${pt('plusSetup', '+ Einrichtung')}`
                           : formatMoney(total)}
                     </p>
                   </div>
@@ -329,7 +347,7 @@ export default function PricingPage() {
                       onClick={() => choosePackage(key)}
                       aria-pressed={selected}
                     >
-                      {selected ? 'Ausgewählt' : 'Paket wählen'}
+                      {selected ? pt('selected', 'Ausgewählt') : pt('choose', 'Paket wählen')}
                     </Button>
                   </div>
                 </CardContent>
@@ -341,13 +359,13 @@ export default function PricingPage() {
         {/* Vergleichstabelle */}
         <Card>
           <CardHeader>
-            <CardTitle>Paketvergleich</CardTitle>
+            <CardTitle>{pt('compare', 'Paketvergleich')}</CardTitle>
           </CardHeader>
           <CardContent className="overflow-x-auto">
             <table className="w-full min-w-[52rem] text-left text-sm">
               <thead className="border-b text-muted-foreground">
                 <tr>
-                  <th className="px-3 py-3 font-medium">Bereich</th>
+                  <th className="px-3 py-3 font-medium">{pt('area', 'Bereich')}</th>
                   {DISPLAY_PACKAGES.map((key) => (
                     <th key={key} className="px-3 py-3 font-medium">
                       {t(packageLabelKey(key)).replace('Facility365 ', '')}
@@ -359,13 +377,13 @@ export default function PricingPage() {
                 {(['structure', 'technics', 'controls', 'cleaning', 'commerce'] as const).map(
                   (groupKey) => (
                     <tr key={groupKey} className="border-b">
-                      <td className="px-3 py-3 font-medium">{MODULE_GROUPS[groupKey].title}</td>
+                      <td className="px-3 py-3 font-medium">{groupInfo(groupKey).title}</td>
                       {DISPLAY_PACKAGES.map((key) => (
                         <td key={key} className="px-3 py-3">
                           {PACKAGE_INFO[key].groups.includes(groupKey) ? (
-                            <Check className="size-4 text-primary" aria-label="enthalten" />
+                            <Check className="size-4 text-primary" aria-label={pt('included', 'enthalten')} />
                           ) : (
-                            <Plus className="size-4 text-muted-foreground" aria-label="Zusatzmodul" />
+                            <Plus className="size-4 text-muted-foreground" aria-label={pt('addonAria', 'Zusatzmodul')} />
                           )}
                         </td>
                       ))}
@@ -391,18 +409,18 @@ export default function PricingPage() {
                     {DISPLAY_PACKAGES.map((key) => (
                       <td key={key} className="px-3 py-3">
                         {!disabledByPackage(key).includes(module) ? (
-                          <Check className="size-4 text-primary" aria-label="enthalten" />
+                          <Check className="size-4 text-primary" aria-label={pt('included', 'enthalten')} />
                         ) : module === 'waste' ? (
                           <span className="text-muted-foreground">–</span>
                         ) : (
-                          <Plus className="size-4 text-muted-foreground" aria-label="Zusatzmodul" />
+                          <Plus className="size-4 text-muted-foreground" aria-label={pt('addonAria', 'Zusatzmodul')} />
                         )}
                       </td>
                     ))}
                   </tr>
                 ))}
                 <tr className="border-b">
-                  <td className="px-3 py-3 font-medium">Monatspreis</td>
+                  <td className="px-3 py-3 font-medium">{pt('monthlyPrice', 'Monatspreis')}</td>
                   {DISPLAY_PACKAGES.map((key) => (
                     <td key={key} className="px-3 py-3">
                       {money(monthlyPrice(key))}
@@ -410,29 +428,27 @@ export default function PricingPage() {
                   ))}
                 </tr>
                 <tr className="border-b">
-                  <td className="px-3 py-3 font-medium">Jahrespreis</td>
+                  <td className="px-3 py-3 font-medium">{pt('yearlyPrice', 'Jahrespreis')}</td>
                   {DISPLAY_PACKAGES.map((key) => (
                     <td key={key} className="px-3 py-3">
                       {PACKAGE_INFO[key].priceFrom && yearlyPrice(key) !== null
-                        ? `ab ${money(yearlyPrice(key))}`
+                        ? `${pt('from', 'ab ')}${money(yearlyPrice(key))}`
                         : money(yearlyPrice(key))}
                     </td>
                   ))}
                 </tr>
                 <tr>
-                  <td className="px-3 py-3 font-medium">Einrichtung (einmalig)</td>
+                  <td className="px-3 py-3 font-medium">{pt('setupOneTime', 'Einrichtung (einmalig)')}</td>
                   {DISPLAY_PACKAGES.map((key) => (
                     <td key={key} className="px-3 py-3">
-                      {SETUP_FEES[key] === null ? 'im Angebot' : formatMoney(SETUP_FEES[key]!)}
+                      {SETUP_FEES[key] === null ? pt('inOffer', 'im Angebot') : formatMoney(SETUP_FEES[key]!)}
                     </td>
                   ))}
                 </tr>
               </tbody>
             </table>
             <p className="mt-3 text-xs text-muted-foreground">
-              Legende: Häkchen = im Paket enthalten, Plus = als Zusatzmodul zubuchbar.
-              Grundfunktionen (Dashboard, Kalender, Kunden, Liegenschaften, Auftraege,
-              Schäden, Rapporte, Benutzer) sind in jedem Paket enthalten.
+              {pt('legend', 'Legende: Häkchen = im Paket enthalten, Plus = als Zusatzmodul zubuchbar. Grundfunktionen (Dashboard, Kalender, Kunden, Liegenschaften, Aufträge, Schäden, Rapporte, Benutzer) sind in jedem Paket enthalten.')}
             </p>
           </CardContent>
         </Card>
@@ -444,9 +460,7 @@ export default function PricingPage() {
           </CardHeader>
           <CardContent className="flex flex-col gap-4">
             <p className="text-sm text-muted-foreground">
-              Grosse CAFM-Plattformen sind für Konzerne und öffentliche Verwaltungen gebaut –
-              mit Beratungsprojekt, Schulung und individuellem Preis. Facility365 ist für
-              Hauswart-Firmen, Verwaltungen und KMU gemacht, die heute anfangen wollen.
+              {pt('cafmIntro', 'Grosse CAFM-Plattformen sind für Konzerne und öffentliche Verwaltungen gebaut – mit Beratungsprojekt, Schulung und individuellem Preis. Facility365 ist für Hauswart-Firmen, Verwaltungen und KMU gemacht, die heute anfangen wollen.')}
             </p>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[36rem] text-left text-sm">
@@ -454,17 +468,17 @@ export default function PricingPage() {
                   <tr>
                     <th className="px-3 py-3 font-medium"></th>
                     <th className="px-3 py-3 font-medium">Facility365</th>
-                    <th className="px-3 py-3 font-medium">Klassische CAFM-Systeme</th>
+                    <th className="px-3 py-3 font-medium">{pt('classicCafm', 'Klassische CAFM-Systeme')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {[
-                    ['Einstieg', 'Heute registrieren, sofort loslegen', 'Beratungsprojekt über Wochen'],
-                    ['Preis', 'Fixes Jahres-Abo, transparent', 'Individuell, oft mehrere Tausend CHF'],
-                    ['Bedienung', 'Ohne Schulung verständlich', 'Schulung und Konfiguration nötig'],
-                    ['Schadenmeldung', 'QR-Code, ohne Login für Meldende', 'Meist nur mit Konto/Service Desk'],
-                    ['Pikett & Notfall', 'Eingebaut: Plan, Meldung, Aushang', 'Selten vorhanden oder Zusatzmodul'],
-                    ['Vertrag', 'Jährlich kündbar, keine Beraterpflicht', 'Meist mehrjährig, Berater nötig'],
+                    [pt('row1a', 'Einstieg'), pt('row1b', 'Heute registrieren, sofort loslegen'), pt('row1c', 'Beratungsprojekt über Wochen')],
+                    [pt('row2a', 'Preis'), pt('row2b', 'Fixes Jahres-Abo, transparent'), pt('row2c', 'Individuell, oft mehrere Tausend CHF')],
+                    [pt('row3a', 'Bedienung'), pt('row3b', 'Ohne Schulung verständlich'), pt('row3c', 'Schulung und Konfiguration nötig')],
+                    [pt('row4a', 'Schadenmeldung'), pt('row4b', 'QR-Code, ohne Login für Meldende'), pt('row4c', 'Meist nur mit Konto/Service Desk')],
+                    [pt('row5a', 'Pikett & Notfall'), pt('row5b', 'Eingebaut: Plan, Meldung, Aushang'), pt('row5c', 'Selten vorhanden oder Zusatzmodul')],
+                    [pt('row6a', 'Vertrag'), pt('row6b', 'Jährlich kündbar, keine Beraterpflicht'), pt('row6c', 'Meist mehrjährig, Berater nötig')],
                   ].map(([label, ours, theirs]) => (
                     <tr key={label} className="border-b">
                       <td className="px-3 py-3 font-medium">{label}</td>
@@ -486,7 +500,7 @@ export default function PricingPage() {
         {/* Zusatzmodule */}
         <Card>
           <CardHeader>
-            <CardTitle>2. Zusatzmodule (optional)</CardTitle>
+            <CardTitle>{pt('addonsTitle', '2. Zusatzmodule (optional)')}</CardTitle>
           </CardHeader>
           <CardContent className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {addons
@@ -505,27 +519,27 @@ export default function PricingPage() {
                   <span className="flex-1 text-sm">
                     <span className="block font-medium">
                       {module === 'visitors' && addons.includes('parking')
-                        ? 'Besucher & Parkplätze'
+                        ? pt('visitorsParking', 'Besucher & Parkplätze')
                         : t(moduleByKey(module).labelKey)}
                     </span>
-                    {ADDON_DESC[module] ? (
-                      <span className="block text-xs text-muted-foreground">{ADDON_DESC[module]}</span>
+                    {addonDesc(module) ? (
+                      <span className="block text-xs text-muted-foreground">{addonDesc(module)}</span>
                     ) : null}
                   </span>
                   <span className="text-xs text-muted-foreground">
-                    {price === undefined ? 'auf Anfrage' : `+ ${formatMoney(price)}/Mt.`}
+                    {price === undefined ? pt('onRequest', 'auf Anfrage') : `+ ${formatMoney(price)}${pt('perMonth', '/Mt.')}`}
                   </span>
                 </label>
               );
             })}
             {addons.length === 0 && (
               <p className="text-sm text-muted-foreground sm:col-span-3">
-                Dieses Paket enthaelt bereits alle verfuegbaren Module.
+                {pt('allIncluded', 'Dieses Paket enthält bereits alle verfügbaren Module.')}
               </p>
             )}
             {addonMonthly > 0 && (
               <p className="text-sm font-medium sm:col-span-3">
-                Gewählte Zusatzmodule: + {formatMoney(addonMonthly)}/Mt.
+                {pt('chosenAddons', 'Gewählte Zusatzmodule: +')} {formatMoney(addonMonthly)}{pt('perMonth', '/Mt.')}
               </p>
             )}
           </CardContent>
@@ -534,30 +548,30 @@ export default function PricingPage() {
         {/* Preisschaetzung */}
         <Card className="border-primary/40 bg-primary/5">
           <CardHeader>
-            <CardTitle>Geschätzte Kosten</CardTitle>
+            <CardTitle>{pt('estimateTitle', 'Geschätzte Kosten')}</CardTitle>
           </CardHeader>
           <CardContent className="space-y-1 text-sm">
             {packageMonthly !== null ? (
               <>
                 <p>
-                  Paket: {formatMoney(packageMonthly)}/Mt. ({formatMoney(yearlyPrice(selectedPackage)!)}/Jahr)
+                  {pt('pkgLabel', 'Paket:')} {formatMoney(packageMonthly)}{pt('perMonth', '/Mt.')} ({formatMoney(yearlyPrice(selectedPackage)!)}{pt('perYear', '/Jahr')})
                 </p>
-                <p>Zusatzmodule: + {formatMoney(addonMonthly)}/Mt.</p>
+                <p>{pt('addonsLabel', 'Zusatzmodule: +')} {formatMoney(addonMonthly)}{pt('perMonth', '/Mt.')}</p>
                 <p className="pt-1 text-lg font-semibold">
-                  Total: {formatMoney(estimateMonthly)}/Mt. ·{' '}
-                  {formatMoney(estimateYearly)}/Jahr
+                  {pt('totalLabel', 'Total:')} {formatMoney(estimateMonthly)}{pt('perMonth', '/Mt.')} ·{' '}
+                  {formatMoney(estimateYearly)}{pt('perYear', '/Jahr')}
                 </p>
               </>
             ) : (
               <>
-                <p>Gewählte Module: {formatMoney(addonMonthly)}/Mt. (Richtwert)</p>
+                <p>{pt('chosenModules', 'Gewählte Module:')} {formatMoney(addonMonthly)}{pt('perMonth', '/Mt.')} {pt('indicative', '(Richtwert)')}</p>
                 <p className="pt-1 text-lg font-semibold">
-                  Der Gesamtpreis wird nach deiner Auswahl individuell offeriert.
+                  {pt('individualOffer', 'Der Gesamtpreis wird nach deiner Auswahl individuell offeriert.')}
                 </p>
               </>
             )}
             <p className="text-xs text-muted-foreground">
-              Schätzung ohne Einrichtung – die genauen Konditionen stehen im persönlichen Angebot.
+              {pt('estimateNote', 'Schätzung ohne Einrichtung – die genauen Konditionen stehen im persönlichen Angebot.')}
             </p>
           </CardContent>
         </Card>
@@ -565,21 +579,19 @@ export default function PricingPage() {
         {/* Einrichtung */}
         <Card>
           <CardHeader>
-            <CardTitle>Einrichtung (einmalig)</CardTitle>
+            <CardTitle>{pt('setupTitle', 'Einrichtung (einmalig)')}</CardTitle>
           </CardHeader>
           <CardContent>
             <ul className="space-y-1 text-sm">
-              {SETUP_INCLUDED.map((item) => (
+              {SETUP_INCLUDED.map((item, index) => (
                 <li key={item} className="flex items-start gap-2">
                   <Check className="mt-0.5 size-4 text-primary" aria-hidden />
-                  {item}
+                  {lang ? pt(`setup${index + 1}`, item) : item}
                 </li>
               ))}
             </ul>
             <p className="mt-3 text-xs text-muted-foreground">
-              Datenübernahme, umfangreiche Schulungen und individuelle Konfiguration werden
-              bei Bedarf separat offeriert. Die genauen Einrichtungsbeträge richten sich nach
-              Paket und Aufwand und werden transparent im persoenlichen Angebot ausgewiesen.
+              {pt('setupNote', 'Datenübernahme, umfangreiche Schulungen und individuelle Konfiguration werden bei Bedarf separat offeriert. Die genauen Einrichtungsbeträge richten sich nach Paket und Aufwand und werden transparent im persönlichen Angebot ausgewiesen.')}
             </p>
           </CardContent>
         </Card>
@@ -587,16 +599,16 @@ export default function PricingPage() {
         {/* Angebotsformular */}
         <Card>
           <CardHeader>
-            <CardTitle>3. Angebot anfordern</CardTitle>
+            <CardTitle>{pt('offerTitle', '3. Angebot anfordern')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="mb-4 text-sm text-muted-foreground">
-              Auswahl: <strong>{t(packageLabelKey(selectedPackage))}</strong>
+              {pt('selection', 'Auswahl:')} <strong>{t(packageLabelKey(selectedPackage))}</strong>
               {selectedAddons.length > 0 && ` + ${addonLabels.join(', ')}`}
             </p>
             <form className="grid gap-4 sm:grid-cols-2" onSubmit={submitOffer}>
               <div className="grid gap-2">
-                <Label htmlFor="offer-name">Name</Label>
+                <Label htmlFor="offer-name">{pt('nameLabel', 'Name')}</Label>
                 <Input
                   id="offer-name"
                   required
@@ -605,7 +617,7 @@ export default function PricingPage() {
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="offer-company">Firma</Label>
+                <Label htmlFor="offer-company">{pt('companyLabel', 'Firma')}</Label>
                 <Input
                   id="offer-company"
                   required
@@ -614,7 +626,7 @@ export default function PricingPage() {
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="offer-email">E-Mail</Label>
+                <Label htmlFor="offer-email">{pt('emailLabel', 'E-Mail')}</Label>
                 <Input
                   id="offer-email"
                   type="email"
@@ -624,7 +636,7 @@ export default function PricingPage() {
                 />
               </div>
               <div className="grid gap-2">
-                <Label htmlFor="offer-message">Nachricht (optional)</Label>
+                <Label htmlFor="offer-message">{pt('messageLabel', 'Nachricht (optional)')}</Label>
                 <Textarea
                   id="offer-message"
                   value={contact.message}
@@ -633,12 +645,11 @@ export default function PricingPage() {
               </div>
               <div className="flex flex-col gap-2 sm:col-span-2 sm:flex-row sm:items-center">
                 <Button type="submit" size="lg">
-                  Angebot anfordern
+                  {pt('requestOffer', 'Angebot anfordern')}
                 </Button>
                 {submitted && (
                   <p className="text-sm text-muted-foreground">
-                    Danke! Die Angebotsanfrage wurde gesendet. Wir melden uns mit einem
-                    persoenlichen Angebot.
+                    {pt('thanks', 'Danke! Die Angebotsanfrage wurde gesendet. Wir melden uns mit einem persönlichen Angebot.')}
                   </p>
                 )}
               </div>
@@ -648,10 +659,10 @@ export default function PricingPage() {
 
         <div className="flex justify-center gap-3">
           <Button asChild size="lg">
-            <a href={offerHref}>Auswahl per E-Mail anfordern</a>
+            <a href={offerHref}>{pt('requestByEmail', 'Auswahl per E-Mail anfordern')}</a>
           </Button>
           <Button asChild variant="outline">
-            <Link href="/login">Zur Anmeldung</Link>
+            <Link href="/login">{pt('toLogin', 'Zur Anmeldung')}</Link>
           </Button>
         </div>
       </div>
