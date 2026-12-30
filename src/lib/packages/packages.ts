@@ -124,7 +124,7 @@ const PACKAGES: Record<Exclude<IndustryPackage, '' | 'custom'>, ModuleKey[]> = {
   property: [...STRUCTURE, ...TECHNICS, ...CONTROLS, ...COMMERCE, 'vehicles'],
   /** Alters- und Pflegeheime: Hygiene, Reinigung und Nachweise. */
   care: [...STRUCTURE, ...TECHNICS, ...CONTROLS, ...CLEANING, 'contracts', 'analytics'],
-  /** Legacy-Paket (nicht mehr verkauft): Betrieb, Technik und Reinigung. */
+  /** Soziale Institutionen: Betrieb, Technik und Reinigung. */
   institution: [...STRUCTURE, ...TECHNICS, ...CONTROLS, ...CLEANING, 'contracts', 'analytics'],
   /** Industrie: Technik, Fahrzeuge, Werkzeuge, Gefahrstoffe und Kosten. */
   industry: [...STRUCTURE, ...TECHNICS, 'vehicles', ...CONTROLS, ...COMMERCE, 'hazards'],
@@ -196,7 +196,7 @@ export const PACKAGE_PRICES: Partial<
   property: { currency: 'CHF', yearly: 5220 },
   industry: { currency: 'CHF', yearly: 9010 },
   care: { currency: 'CHF', yearly: 7490 },
-  /** Legacy-Preis fuer bestehende Institution-Mandanten; nicht mehr verkauft. */
+  /** Soziale Institutionen und Wohnheime. */
   institution: { currency: 'CHF', yearly: 6730 },
   public: { currency: 'CHF', yearly: 9750 },
   /** Spitaeler: Einstiegspreis, groessere Betreiber individuell. */

@@ -129,15 +129,14 @@ export const PACKAGE_INFO: Record<Exclude<IndustryPackage, '' | 'custom'>, Packa
     groups: ['structure', 'technics', 'controls', 'cleaning'],
     extraModules: ['contracts', 'analytics'],
   },
-  /** Legacy-Paket: nicht mehr verkauft, bestehende Mandanten laufen weiter. */
   institution: {
-    summary: 'Das Paket für soziale Institutionen und Wohnheime (nicht mehr verkauft).',
+    summary: 'Das Paket für soziale Institutionen und Wohnheime.',
     target: 'Wohnheime, Werkstätten, Tagesstätten und gemeinnützige Trägerschaften.',
     users: 'unbegrenzt',
     benefit:
       'Betrieb, Technik und Reinigung in einem Werkzeug: Aufträge verteilen, Kontrollen führen und Reinigungsqualität sichern - auch mit wechselnden Teams.',
     whyThis:
-      'Wird nicht mehr angeboten: wohnorientierte Fälle laufen über Care, öffentliche und soziale Einrichtungen über Public, komplexe Fälle über Enterprise.',
+      'Gemacht für den Institutions-Alltag: Betrieb, Technik und Reinigung in einem Werkzeug - auch mit wechselnden Teams. Die vertraute Lösung für Trägerschaften, die es einfach wollen.',
     groups: ['structure', 'technics', 'controls', 'cleaning'],
     extraModules: ['contracts', 'analytics'],
   },
